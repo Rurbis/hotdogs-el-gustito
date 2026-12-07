@@ -4,6 +4,8 @@ Cada push a `main` se publica solo en `https://gustito-web.<tu-subdominio>.worke
 
 Esto se configura **una sola vez** desde el panel de Cloudflare. No hace falta crear tokens: Cloudflare los genera.
 
+> ✅ **Ya está configurado** (2026-12-07): Worker `gustito-web`, conectado a `Rurbis/hotdogs-el-gustito`, publicado en <https://gustito-web.portal-capacitacion-arca.workers.dev>. Los pasos quedan como referencia para el panel (`gustito-admin`) o para rehacerlo.
+
 > Fuente: [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) y [configuración](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) (revisado el 2026-12-07).
 
 ## Pasos (sitio público `gustito-web`)

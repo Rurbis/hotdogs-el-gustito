@@ -6,4 +6,7 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Vista previa pública en *.workers.dev y una URL por rama (Workers Builds).
+  "workers_dev": true,
+  "preview_urls": true,
 }

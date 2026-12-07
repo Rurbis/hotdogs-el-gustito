@@ -25,16 +25,18 @@
 
 **Depende de:** nada · **Archivos:** `package.json`, `apps/web/*`, `packages/shared/package.json`, `tsconfig.base.json`, `.gitignore` · **Tamaño:** M · **Skills:** `source-driven-development`, `git-workflow-and-versioning`
 
-### T2 · Primer deploy (vista previa) y publicación automática
+### T2 · Primer deploy (vista previa) y publicación automática ✅
 **Qué:** `wrangler.jsonc` de `gustito-web` y la conexión del repo a Cloudflare Workers Builds. El usuario inicia sesión y conecta el repo; Claude prepara la configuración y una guía paso a paso.
 
 **Aceptación:**
-- [ ] `https://gustito-web.<cuenta>.workers.dev` muestra la página de prueba.
-- [ ] Un push a `main` se despliega solo en menos de 3 minutos.
-- [ ] La respuesta lleva `X-Robots-Tag: noindex` y `<meta name="robots" content="noindex">`.
-- [ ] Hay un ADR con los límites gratuitos actuales de Workers, D1 y R2.
+- [x] `https://gustito-web.<cuenta>.workers.dev` muestra la página de prueba.
+- [x] Un push a `main` se despliega solo en menos de 3 minutos.
+- [x] La respuesta lleva `X-Robots-Tag: noindex` y `<meta name="robots" content="noindex">`.
+- [x] Hay un ADR con los límites gratuitos actuales de Workers, D1 y R2.
 
 **Verificar:** abrir el link en el celular; hacer un cambio de texto y ver que se publica.
+
+**Resultado:** <https://gustito-web.portal-capacitacion-arca.workers.dev> (el subdominio es el de la cuenta de Cloudflare).
 
 **Depende de:** T1 · **Archivos:** `apps/web/wrangler.jsonc`, `docs/decisions/0001-cloudflare.md`, `docs/deploy.md` · **Tamaño:** S · **Skills:** `ci-cd-and-automation`, `shipping-and-launch`
 
