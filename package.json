@@ -1,0 +1,39 @@
+{
+  "name": "hotdogs-el-gustito",
+  "private": true,
+  "type": "module",
+  "description": "Sitio web y panel de administración de Hot Dog's El Gustito (Hermosillo, Sonora).",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build --workspaces --if-present",
+    "check": "npm run check --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "eslint-plugin-astro": "3.2.3",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261201.1": true,
+    "workerd@1.20261203.1": true
+  }
+}

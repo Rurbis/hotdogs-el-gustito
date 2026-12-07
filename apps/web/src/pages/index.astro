@@ -1,0 +1,73 @@
+---
+// Página temporal mientras se construye el sitio real (se reemplaza en la T5).
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Hot Dog's El Gustito · Muy pronto"
+  description="Hot dogs estilo Sonora en Hermosillo. San Javier y Los Viñedos. Sitio en construcción."
+>
+  <main class="pronto">
+    <p class="lema">¡Date un Gustito!</p>
+    <h1>Hot Dog's El Gustito</h1>
+    <p>Hot dogs estilo Sonora, todas las noches en Hermosillo. Estamos armando la página.</p>
+    <a href="https://wa.me/526621731333">Pedir por WhatsApp</a>
+  </main>
+</Base>
+
+<style>
+  :global(html) {
+    color-scheme: light;
+  }
+  :global(body) {
+    margin: 0;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(130% 95% at 50% 30%, #fdbb45 0%, #f6961f 38%, #e2700f 78%, #c25a12 100%);
+    color: #4a1003;
+    font:
+      600 1.0625rem/1.5 system-ui,
+      sans-serif;
+  }
+  .pronto {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .lema {
+    margin: 0;
+    font:
+      italic 800 clamp(2.4rem, 8vw, 4rem) / 1 Georgia,
+      serif;
+    color: #fff3dc;
+    -webkit-text-stroke: 0.06em #4a1003;
+    paint-order: stroke fill;
+    transform: rotate(-5deg);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  p {
+    margin: 0;
+    max-width: 34ch;
+  }
+  a {
+    margin-top: 8px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: #4a1003;
+    color: #fff3dc;
+    text-decoration: none;
+    font-weight: 800;
+  }
+  a:focus-visible {
+    outline: 3px solid #4a1003;
+    outline-offset: 4px;
+  }
+</style>

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hot Dog's El Gustito · Propuesta A · Rótulo</title>
+<meta name="description" content="Dogos sonorenses de carrito en Hermosillo. Todas las noches desde las 7 en San Javier y Los Viñedos.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  :root {
+    --bg: #2b0903;          /* noche vino */
+    --surface: #3d0f06;
+    --ink: #fbf4ec;         /* crema del logo, menos amarilla */
+    --muted: #ecd3bd;
+    --accent: #fb9809;      /* ámbar de los rayos */
+    --accent-ink: #2b0903;
+    --vino: #7d1302;
+    --rojo: #f62e19;
+    --naranja: #eb6b12;
+    --pan: #faac69;
+    --crema: #f3efe9;         /* blanco cal, como la pared del mural */
+    --rojo-tinta: #c2180a;  /* rojo para texto sobre crema (5.5:1) */
+
+    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-text: "Bricolage Grotesque", system-ui, sans-serif;
+    --gap: 8px;
+    --margin: 8px;
+    --radius: 0px;
+    --s-small: 15px;
+    --s-body: 18px;
+    --s-lead: clamp(22px, 2.2vw, 32px);
+    --s-head: clamp(44px, 5vw, 72px);
+    --s-display: clamp(56px, 8.5vw, 136px);
+    --s-monument: clamp(140px, 14.4vw, 220px);
+  }
+  body { font-optical-sizing: auto; }
+
+  /* ---------- hero: name band and rails ---------- */
+  .hero { display: grid; gap: var(--gap); padding: var(--margin); height: 100svh; min-height: 680px;
+    grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 170px 64px minmax(0, 1fr); }
+  .tile { position: relative; overflow: hidden; background: var(--surface); }
+  .band { grid-column: 1 / -1; display: grid; place-items: center; background: var(--crema); }
+  .band h1 { font-size: var(--s-monument); font-weight: 600; line-height: 0.92; letter-spacing: -0.04em;
+    white-space: nowrap; color: var(--rojo); -webkit-text-stroke: 0.05em var(--accent); paint-order: stroke fill;
+    text-transform: uppercase; }
+  .links { grid-column: span 3; display: block; padding: 14px 16px; background: var(--surface); text-decoration: none;
+    font-size: var(--s-body); font-weight: 500; transition: background-color var(--t-hover) ease, color var(--t-hover) ease; }
+  .links:hover { background: var(--crema); color: var(--vino); }
+  .links:active { transform: scale(0.98); }
+  .rail-left { grid-column: 1 / span 2; display: grid; grid-template-rows: 1fr auto; gap: var(--gap); min-height: 0; }
+  .rail-left figure { min-height: 0; }
+  ul.facts { padding: 16px; background: var(--vino); font-size: var(--s-small); line-height: 1.4; }
+  .facts li + li { margin-top: 0.55em; }
+  .centre { grid-column: 3 / span 8; min-height: 0; }
+  .centre img { animation: drift 24s var(--ease-in-out) infinite alternate; }
+  .statement { position: absolute; left: 0; right: 0; bottom: 0; min-height: 33%; padding: 24px; background: var(--bg); }
+  .statement p { font-size: var(--s-lead); line-height: 1.3; letter-spacing: -0.02em; max-width: 30ch; }
+  .rail-right { grid-column: 11 / span 2; display: grid; grid-template-rows: repeat(4, 1fr) 1.4fr; gap: var(--gap); min-height: 0; }
+  .rail-right > * { padding: 14px; font-size: var(--s-small); line-height: 1.3; }
+  .r1 { background: var(--pan); color: var(--bg); }
+  .r2 { background: var(--naranja); color: var(--bg); }
+  .r3 { background: var(--rojo); color: var(--bg); }
+  .r4 { background: var(--vino); color: var(--crema); text-decoration: none; transition: background-color var(--t-hover) ease; }
+  .r4:hover { background: var(--rojo-tinta); }
+  .action { display: flex; align-items: flex-end; background: var(--accent); color: var(--accent-ink); text-decoration: none;
+    font-size: var(--s-body) !important; font-weight: 600; line-height: 1.15 !important; transition: background-color var(--t-hover) ease; }
+  .action:hover { background: var(--crema); }
+  .action:active { transform: scale(0.98); }
+  .live strong { display: block; font-size: var(--s-body); font-weight: 600; line-height: 1.1; margin-bottom: 4px; }
+  [data-abierto="si"] .live strong::before { content: ""; display: inline-block; width: 0.5em; height: 0.5em; margin-right: 0.35em;
+    border-radius: 50%; background: var(--vino); vertical-align: 0.08em; animation: pulse 1.6s ease-in-out infinite; }
+
+  /* ---------- marquee ---------- */
+  .marquee { overflow: hidden; padding-block: clamp(20px, 3vw, 40px); background: var(--accent); color: var(--vino); }
+  .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+  .marquee-track span { font-size: var(--s-display); font-weight: 600; line-height: 1; letter-spacing: -0.04em;
+    white-space: nowrap; padding-right: 0.5em; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+
+  /* ---------- menu: line-up at one type size ---------- */
+  .menu { background: var(--crema); color: var(--vino); padding: 96px 24px 140px; }
+  .menu-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+  .menu-head h2 { font-size: var(--s-head); font-weight: 600; letter-spacing: -0.035em; line-height: 1; }
+  .menu-head p { font-size: 18px; max-width: 40ch; }
+  .lineup { --size: var(--s-lead); font-size: var(--size); line-height: 1.5; }
+  .lineup h3 { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: 1fr 9ch 9ch; padding: 72px 0 20px;
+    background: var(--crema); color: var(--rojo-tinta); font-size: var(--size); font-weight: 400; letter-spacing: 0; }
+  .lineup h3 span { text-align: right; color: var(--vino); }
+  .row { display: grid; grid-template-columns: 1fr 9ch 9ch; font-variant-numeric: tabular-nums; }
+  .row span:not(:first-child) { text-align: right; }
+  .row:hover { color: var(--rojo-tinta); }
+  .note { color: #8a3b22; font-size: 18px; line-height: 1.5; padding-top: 10px; max-width: 70ch; }
+
+  /* ---------- events: one plan as a sentence ---------- */
+  .events { min-height: 86svh; display: flex; flex-direction: column; justify-content: center; padding: 120px 24px;
+    background: var(--vino); color: var(--crema); }
+  .events h2 { font-size: var(--s-display); font-weight: 600; line-height: 0.98; letter-spacing: -0.04em; }
+  .price { background: var(--accent); color: var(--accent-ink); padding: 0 0.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .events-foot { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end; margin-top: 64px; }
+  .events-foot p { grid-column: 1 / span 6; font-size: var(--s-body); line-height: 1.45; max-width: 52ch; }
+  .events-cta { grid-column: 10 / span 3; display: grid; gap: 14px; justify-items: end; }
+  .button { min-height: 56px; padding: 0 28px; font-size: 18px; font-weight: 600; }
+  .button:hover { background: var(--crema); }
+
+  /* ---------- gallery strip ---------- */
+  .strip { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--gap); padding: var(--gap); }
+  .strip figure { aspect-ratio: 4 / 5; overflow: hidden; }
+  .strip figure:first-child { aspect-ratio: auto; }
+  .strip img { transition: transform 900ms var(--ease-out); }
+  .strip figure:hover img { transform: scale(1.04); }
+
+  /* ---------- footer: name first, places under it ---------- */
+  footer { background: var(--crema); color: var(--vino); padding: 24px 24px 32px; overflow: hidden; }
+  .footer-name { font-size: var(--s-monument); font-weight: 600; line-height: 0.82; letter-spacing: -0.055em;
+    white-space: nowrap; text-transform: uppercase; margin-left: -0.04em; }
+  .places { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; margin-top: 40px; font-size: 18px; line-height: 1.45; }
+  .places > div { grid-column: span 4; }
+  .places h3 { font-size: var(--s-lead); font-weight: 600; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .places a { text-underline-offset: 0.2em; }
+  .credits { margin-top: 48px; font-size: var(--s-small); color: #8a3b22; }
+
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  @keyframes drift { from { transform: scale(1); } to { transform: scale(1.08) translate(-1.5%, -1%); } }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track, .centre img, [data-abierto="si"] .live strong::before { animation: none; }
+  }
+
+  @media (max-width: 1000px) {
+    .events-foot p, .events-cta { grid-column: 1 / -1; justify-items: start; }
+  }
+
+  /* ---------- phone ---------- */
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr 1fr; grid-template-rows: auto; gap: 6px; padding: 6px; height: auto; min-height: 0; }
+    .band { grid-column: 1 / -1; height: 96px; }
+    .band h1 { font-size: 19.5vw; }
+    .links { grid-column: span 1; padding: 12px 14px; }
+    .centre { grid-column: 1 / -1; }
+    .centre > img { height: auto; aspect-ratio: 4 / 3; }
+    .statement { position: static; padding: 18px 4px 10px; background: transparent; }
+    
+    .rail-right { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; grid-template-rows: auto; order: 3; }
+    .rail-right > * { padding: 12px; min-height: 84px; }
+    .action { grid-column: 1 / -1; min-height: 64px !important; align-items: center; }
+    .rail-left { grid-column: 1 / -1; grid-template-rows: auto; grid-template-columns: 1fr 1fr; order: 4; }
+    .rail-left figure { aspect-ratio: 3 / 4; }
+    .menu { padding: 64px 16px 96px; }
+    .lineup { --size: var(--s-body); }
+    .lineup h3, .row { grid-template-columns: 1fr 5ch 6ch; column-gap: 10px; }
+    .lineup h3 { font-size: var(--s-lead); padding-top: 48px; }
+    .lineup h3 span { font-size: var(--s-small); align-self: end; }
+    .events { padding: 88px 16px; min-height: 0; }
+    
+    .events-foot p, .events-cta { grid-column: 1 / -1; justify-items: stretch; }
+    .events-cta .button { width: 100%; }
+    .strip { grid-template-columns: 1fr 1fr; }
+    .strip figure:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+    footer { padding: 16px 16px 28px; }
+    .places > div { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero" id="inicio">
+  <div class="tile band" data-rise style="--i:0">
+    <h1>El Gustito</h1>
+  </div>
+  <a class="links" href="#menu" data-rise style="--i:1">Menú</a>
+  <a class="links" href="#sucursales" data-rise style="--i:2">Sucursales</a>
+  <a class="links" href="#eventos" data-rise style="--i:3">Eventos</a>
+  <a class="links" href="https://wa.me/526621731333?text=%C2%A1Hola%2C%20El%20Gustito!%20Quiero%20pedir%20a%20domicilio." data-rise style="--i:4">A domicilio</a>
+
+  <div class="rail-left">
+    <figure class="tile" data-rise style="--i:5"><img class="cover" src="../_ref/ig/carrito-mural.jpg" width="640" height="1136" alt="El carrito de El Gustito frente al mural pintado de su local"></figure>
+    <ul class="facts" data-rise style="--i:6">
+      <li>Desde $15 el winie</li>
+      <li>13 dogos en el menú</li>
+      <li>Eventos de 60 a 200 dogos</li>
+      <li>4.7 en Google, 10 reseñas</li>
+      <li>A domicilio, área limitada</li>
+    </ul>
+  </div>
+
+  <div class="tile centre" data-rise style="--i:2">
+    <img class="cover" src="../_ref/ig/carrito-dia.jpg" width="1440" height="1080" alt="El carrito de El Gustito: toldo rojo de festón, acero inoxidable y botellas de ranch, queso cheddar y chipotle rotuladas a mano">
+    <div class="statement">
+      <p>Dogos sonorenses de carrito, todas las noches desde las 7, en San&nbsp;Javier y Los&nbsp;Viñedos.</p>
+    </div>
+  </div>
+
+  <div class="rail-right">
+    <div class="r1 live" data-rise style="--i:3"><strong data-estado="corto">Abre a las 7&nbsp;p.m.</strong><span data-estado="detalle">Todos los días</span></div>
+    <div class="r2" data-rise style="--i:4">Domingo a jueves, 7 a 11&nbsp;p.m.</div>
+    <div class="r3" data-rise style="--i:5">Viernes y sábado, hasta las 12</div>
+    <a class="r4" href="#sucursales" data-rise style="--i:6">Dos sucursales: San Javier y Los Viñedos</a>
+    <a class="action" href="https://wa.me/526621731333?text=%C2%A1Hola%2C%20El%20Gustito!%20Quiero%20hacer%20un%20pedido." data-rise style="--i:7">Pedir por WhatsApp</a>
+  </div>
+</header>
+
+
+<main>
+  <section class="menu" id="menu">
+    <div class="menu-head" data-reveal>
+      <h2>El menú</h2>
+      <p>Pan del día, salchicha con tocino y lo que le quieras poner. Precios en pesos.</p>
+    </div>
+
+    <div class="lineup">
+      <h3>Dogos <span>Solo</span><span>Con papas</span></h3>
+      <div class="row"><span>Sencillo</span><span>$60</span><span>$70</span></div>
+      <div class="row"><span>Doble</span><span>$70</span><span>$80</span></div>
+      <div class="row"><span>Jumbo</span><span>$70</span><span>$80</span></div>
+      <div class="row"><span>Hot dog triple</span><span>$80</span><span>$90</span></div>
+      <div class="row"><span>Chile dogo</span><span>$85</span><span>$95</span></div>
+      <div class="row"><span>Dogo momia</span><span>$85</span><span>$95</span></div>
+      <div class="row"><span>Dogo boneless</span><span>$90</span><span>$100</span></div>
+      <div class="row"><span>Dogo embarazado</span><span>$90</span><span>$100</span></div>
+      <div class="row"><span>Salchicha embarazada</span><span>$60</span><span>$70</span></div>
+      <div class="row"><span>Momia</span><span>$50</span><span>$60</span></div>
+      <div class="row"><span>Chile winie</span><span>$50</span><span>$60</span></div>
+      <div class="row"><span>Winie jumbo</span><span>$20</span><span></span></div>
+      <div class="row"><span>Winie rosarito</span><span>$15</span><span></span></div>
+
+      <h3>Papas <span></span><span>Precio</span></h3>
+      <div class="row"><span>Orden de papas</span><span></span><span>$60</span></div>
+      <div class="row"><span>Media orden</span><span></span><span>$45</span></div>
+      <div class="row"><span>Papas sazonadas</span><span></span><span>$75</span></div>
+      <div class="row"><span>Media orden sazonadas</span><span></span><span>$60</span></div>
+      <div class="row"><span>Salchipapas</span><span></span><span>$80</span></div>
+      <div class="row"><span>Papaboneless</span><span></span><span>$95</span></div>
+      <div class="row"><span>Salchipapa boneless</span><span></span><span>$110</span></div>
+
+      <h3>Boneless <span></span><span>Precio</span></h3>
+      <div class="row"><span>Orden de boneless</span><span></span><span>$140</span></div>
+      <div class="row"><span>Porción de boneless</span><span></span><span>$45</span></div>
+      <p class="note">Salsas: BBQ, búfalo, cookie, mango habanero y tamarindo habanero.</p>
+
+      <h3>Y para acompañar <span></span><span>Precio</span></h3>
+      <div class="row"><span>Ensalada de winies, lechuga y tomate</span><span></span><span>$70</span></div>
+      <div class="row"><span>Coca-Cola, Peñafiel de fresa, Manzanita o té Arizona</span><span></span><span>$35</span></div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Date un gustito.</span><span>Date un gustito.</span><span>Date un gustito.</span>
+      <span>Date un gustito.</span><span>Date un gustito.</span><span>Date un gustito.</span>
+    </div>
+  </div>
+
+  <section class="events" id="eventos">
+    <h2 data-reveal>Cien dogos,<br><span class="price">$3,300</span></h2>
+    <div class="events-foot" data-reveal>
+      <p>Llevamos el carrito a tu fiesta con pan del día, salchicha Rosarito con tocino, cebolla guisada, chiles toreados y barra de toppings. De 60 a 200 dogos.</p>
+      <div class="events-cta">
+        <a class="button" id="cotizar" href="#">Cotizar mi evento</a>
+        <a class="link" href="#eventos">Ver los tres paquetes</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip" aria-label="Fotos del carrito">
+    <figure data-reveal><img class="cover" src="../_ref/ig/dogo-tocino.jpg" width="1440" height="1440" loading="lazy" alt="Dogo con tocino, chorizo, mayonesa y lechuga en charola de unicel"></figure>
+    <figure data-reveal><img class="cover" src="../_ref/ig/carrito-noche.jpg" width="640" height="1136" loading="lazy" alt="El carrito encendido de noche en un evento"></figure>
+    <figure data-reveal><img class="cover" src="../_ref/ig/chile-dogo-a.jpg" width="640" height="1136" loading="lazy" alt="Preparando un chile dogo en la plancha"></figure>
+  </section>
+</main>
+
+<footer id="sucursales">
+  <p class="footer-name" aria-hidden="true">El Gustito</p>
+  <div class="places">
+    <div data-reveal>
+      <h3>San Javier</h3>
+      <p>P.º de La Vid 687, Col. San Javier.<br>Domingo a jueves de 7 a 11&nbsp;p.m.<br>Viernes y sábado de 7&nbsp;p.m. a 12.</p>
+    </div>
+    <div data-reveal>
+      <h3>Los Viñedos</h3>
+      <p>Blvd. Solidaridad 431, afuera de Zapatería Berlín.<br>Horario por confirmar.</p>
+    </div>
+    <div data-reveal>
+      <h3>Pedidos y eventos</h3>
+      <p><a href="https://wa.me/526621731333">WhatsApp 662&nbsp;173&nbsp;1333</a><br><a href="https://www.instagram.com/hotdogselgustito_/">Instagram @hotdogselgustito_</a></p>
+    </div>
+  </div>
+  <p class="credits">Propuesta A · fotos provisionales tomadas del Instagram de El Gustito.</p>
+</footer>
+
+<script src="../shared/gustito.js"></script>
+<script src="../shared/base.js"></script>
+<script>
+  document.getElementById('cotizar').href = Gustito.whatsapp(Gustito.mensajeEvento(1, 100));
+</script>
+</body>
+</html>

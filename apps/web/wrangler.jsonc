@@ -1,0 +1,9 @@
+// Worker del sitio público. Astro completa el punto de entrada y los assets al compilar.
+// Las bases de datos (D1) y las fotos (R2) se agregan en la tarea T4.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "gustito-web",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+}

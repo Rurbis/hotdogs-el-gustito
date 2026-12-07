@@ -1,0 +1,163 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "design/a-rotulo/index.html"
+        ],
+        "createdAt": "2026-12-07T20:15:08.001Z",
+        "reason": "Agent: static scan resolves base.css default tokens (#111/#fff) instead of the page's own :root; rendered scan on localhost and the taste-skill inspector measure no contrast failures"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/a-rotulo/index.html"
+        ],
+        "createdAt": "2026-12-07T20:15:08.186Z",
+        "reason": "Agent: rendered scan flags only the name band, where the monument name is cropped by its band by design (dealt 'Name band and rails' hero); facts/marquee hits are static-only"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/c-toldo/index.html"
+        ],
+        "createdAt": "2026-12-07T20:15:08.373Z",
+        "reason": "Agent: static-only; rendered scan reports none, sections are inset by var(--margin)"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "design/a-rotulo/index.html",
+          "design/b-dogo/index.html"
+        ],
+        "createdAt": "2026-12-07T20:15:08.554Z",
+        "reason": "Agent: dot appears only while the cart is open, computed from the real hours in gustito.js estado() and refreshed every 30s; disabled under reduced motion"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "design/b-dogo/index.html",
+          "design/c-toldo/index.html"
+        ],
+        "createdAt": "2026-12-07T20:15:08.748Z",
+        "reason": "Agent: crossfade stack, each photo fades in in turn; rendered scan reports none"
+      },
+      {
+        "rule": "organic-clip-path",
+        "value": "*",
+        "files": [
+          "design/b-dogo/index.html"
+        ],
+        "createdAt": "2026-12-07T20:15:08.932Z",
+        "reason": "Agent: regular sawtooth tear (20 equal teeth) on the receipt slip, geometry rather than an organic contour"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "*",
+        "files": [
+          "design/v2/index.html"
+        ],
+        "createdAt": "2026-12-07T21:26:03.897Z",
+        "reason": "Agent: direction contract sets springy pops for stickers, bites, logo and lema only; controls and slides use ease-out"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "design/v2/index.html"
+        ],
+        "createdAt": "2026-12-07T21:26:03.940Z",
+        "reason": "Agent: cream lettering carries a .06-.075em brown stroke plus brown extrusion (the poster's own lettering), and brown text on the Menú heading sits on a mustard brush image; the scan measures fill against ground only"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "design/v2/index.html"
+        ],
+        "createdAt": "2026-12-07T21:26:03.982Z",
+        "reason": "Agent: user asked for a carousel of moving photos; option 1 is the tilted strip, pauses on hover/focus and stops under reduced motion"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "design/v2/index.html"
+        ],
+        "createdAt": "2026-12-07T21:26:04.029Z",
+        "reason": "Agent: the loader's blurred yellow/orange ground is what the user asked for (their flyer colour, blurred, no dogs)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/v2/index.html"
+        ],
+        "createdAt": "2026-12-07T21:26:04.073Z",
+        "reason": "Agent: static-only; shadows are offset elevation (0 18px 36px -14px) tinted with the world's brown, rendered scan reports none"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/v2/index.html"
+        ],
+        "createdAt": "2026-12-07T21:26:04.118Z",
+        "reason": "Agent: static-only after fixing chip padding; the Menú banner straddles the board edge on purpose and the price sticker centres its text inside the scallop"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/v2/index.html"
+        ],
+        "createdAt": "2026-12-07T21:26:04.160Z",
+        "reason": "Agent: a white-bordered photo print laid on the brown board, part of the flyer world, not a card container"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "design/v2/index.html"
+        ],
+        "createdAt": "2026-12-07T21:26:04.204Z",
+        "reason": "Agent: static-only; rendered scan reports none; remaining sub-1.3 values are one-line display caps and buttons"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "bricolage grotesque",
+        "files": [
+          "design/a-rotulo/index.html"
+        ],
+        "createdAt": "2026-12-07T22:16:52.400Z",
+        "reason": "Agent: discarded first-round proposal kept for comparison; it carries its own type system from before DESIGN.md, which documents v2 only"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "stack sans headline",
+        "files": [
+          "design/c-toldo/index.html"
+        ],
+        "createdAt": "2026-12-07T22:16:52.447Z",
+        "reason": "Agent: discarded first-round proposal kept for comparison; it carries its own type system from before DESIGN.md, which documents v2 only"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "stack sans text",
+        "files": [
+          "design/c-toldo/index.html"
+        ],
+        "createdAt": "2026-12-07T22:16:52.495Z",
+        "reason": "Agent: discarded first-round proposal kept for comparison; it carries its own type system from before DESIGN.md, which documents v2 only"
+      }
+    ]
+  }
+}

@@ -1,0 +1,361 @@
+# Tareas: Hot Dog's El Gustito
+
+> Plan y decisiones en [`plan.md`](plan.md).
+>
+> **Cada tarea termina con:**
+> - `npm test` y `npm run build` en verde;
+> - un commit (`feat:` / `fix:` / `docs:`) y un push a GitHub;
+> - la vista previa actualizada (desde la T2).
+>
+> Tamaños: S = 1–2 archivos · M = 3–5 · L = 5–8.
+
+---
+
+## F0 · Publicar desde el día 1
+
+### T1 · Repo y monorepo ✅
+**Qué:** crear el repositorio git, el monorepo con npm workspaces y un `apps/web` en Astro con el adaptador de Cloudflare que muestra una página de prueba. Las versiones se fijan leyendo la documentación oficial.
+
+**Aceptación:**
+- [x] El repo está en GitHub y el primer commit no trae nada de `design/_ref/`, `.impeccable/review/` ni secretos.
+- [x] `npm install`, `npm run dev -w apps/web`, `npm test` y `npm run build` funcionan.
+- [x] TypeScript estricto, ESLint y Prettier están configurados.
+
+**Verificar:** `git ls-files | grep -E "_ref|review|\.dev\.vars"` no devuelve nada; la página de prueba abre en `localhost`.
+
+**Depende de:** nada · **Archivos:** `package.json`, `apps/web/*`, `packages/shared/package.json`, `tsconfig.base.json`, `.gitignore` · **Tamaño:** M · **Skills:** `source-driven-development`, `git-workflow-and-versioning`
+
+### T2 · Primer deploy (vista previa) y publicación automática
+**Qué:** `wrangler.jsonc` de `gustito-web` y la conexión del repo a Cloudflare Workers Builds. El usuario inicia sesión y conecta el repo; Claude prepara la configuración y una guía paso a paso.
+
+**Aceptación:**
+- [ ] `https://gustito-web.<cuenta>.workers.dev` muestra la página de prueba.
+- [ ] Un push a `main` se despliega solo en menos de 3 minutos.
+- [ ] La respuesta lleva `X-Robots-Tag: noindex` y `<meta name="robots" content="noindex">`.
+- [ ] Hay un ADR con los límites gratuitos actuales de Workers, D1 y R2.
+
+**Verificar:** abrir el link en el celular; hacer un cambio de texto y ver que se publica.
+
+**Depende de:** T1 · **Archivos:** `apps/web/wrangler.jsonc`, `docs/decisions/0001-cloudflare.md`, `docs/deploy.md` · **Tamaño:** S · **Skills:** `ci-cd-and-automation`, `shipping-and-launch`
+
+---
+
+## F1 · Base
+
+### T3 · Lógica compartida con pruebas (TDD)
+**Qué:** pasar a `packages/shared` la lógica de `design/shared/gustito.js`, con nombres en inglés y pruebas:
+- abierto ahora por sucursal, con cierres a medianoche y la zona `America/Hermosillo`;
+- avisos que cambian el estado;
+- formato de pesos;
+- link y mensaje de WhatsApp (pedido y evento);
+- cotizador (paquete × cantidad).
+
+**Aceptación:**
+- [ ] Las pruebas cubren 23:59, 00:00, 00:30, día de descanso, un aviso de "hoy no abrimos" y una sucursal sin horario.
+- [ ] El mensaje de WhatsApp sale bien codificado (acentos, `#`, `&`).
+- [ ] Las funciones son puras y reciben el "ahora" como parámetro.
+
+**Verificar:** `npm test -w packages/shared`
+
+**Depende de:** T1 · **Archivos:** `packages/shared/src/{schedule,money,whatsapp,quote}.ts` + `*.test.ts` · **Tamaño:** M · **Skills:** `test-driven-development`
+
+### T4 · Esquema D1, validación y datos de arranque
+**Qué:** la migración inicial de D1, los esquemas Zod espejo y el seed con todo el contenido provisional de hoy (D11). Tablas:
+- `settings` (logo, WhatsApp, redes, textos, carrusel);
+- `locations` y `location_hours`;
+- `notices`;
+- `menu_categories` y `menu_items` (precio solo y con papas);
+- `event_packages`, `event_package_prices` y `event_lists`;
+- `media` (fotos y videos: textos, crédito, orden, si va en el carrusel);
+- `reviews`.
+
+**Aceptación:**
+- [ ] `wrangler d1 migrations apply gustito-db --local` y `npm run seed` dejan todo el menú, los 3 paquetes × 5 cantidades, las 2 sucursales con horario y el ajuste del carrusel (`ambos` / `tira`).
+- [ ] Zod rechaza un precio negativo, una hora inválida y un valor de carrusel fuera de la lista.
+- [ ] El seed sube a R2 local las fotos de `design/_ref/v2` si existen; si no, usa imágenes de demostración.
+- [ ] Hay una función `getSiteContent(db)` que trae todo en un solo lote.
+
+**Verificar:** `npm test`; `wrangler d1 execute gustito-db --local --command "select count(*) from menu_items"` → 27 (13 dogos, 7 papas, 2 boneless, 1 ensalada, 4 bebidas).
+
+**Depende de:** T3 · **Archivos:** `db/migrations/0001_init.sql`, `db/seed/*`, `packages/shared/src/{schema,content}.ts` · **Tamaño:** M · **Skills:** `api-and-interface-design`, `test-driven-development`
+
+### ✅ Punto de control F0–F1
+- [ ] La vista previa se publica sola con cada push.
+- [ ] Las pruebas están en verde y la base local está completa.
+- [ ] Revisión contigo antes de seguir.
+
+---
+
+## F2 · Sitio público (port de la v2 con datos de D1)
+
+### T5 · Layout, tokens y hero
+**Qué:**
+- Los tokens y la base CSS de la v2.
+- El fondo de dogos en diagonal.
+- La cabecera con el logo (desde `settings`), las chispas y el lema.
+- El estado "abierto ahora" real desde D1 y los botones.
+- Fuentes servidas desde el mismo sitio, sin Google Fonts.
+
+**Aceptación:**
+- [ ] Se ve igual que la v2 en 1440 y 375 px.
+- [ ] Al cambiar el logo en D1, cambia en la página.
+- [ ] Con movimiento reducido todo se queda quieto.
+
+**Verificar:** comparar capturas con `.impeccable/review/`; `impeccable detect`.
+
+**Depende de:** T4 · **Archivos:** `apps/web/src/layouts/Base.astro`, `styles/tokens.css`, `components/Hero.astro`, `components/Ground.astro`, `pages/index.astro` · **Tamaño:** M · **Skills:** `frontend-ui-engineering`, `impeccable`
+
+### T6 · Loader del dogo a mordidas
+**Qué:** pasar el loader tal cual, con el logo de `settings`: una vez por sesión, se puede saltar y tiene seguro de 7 s.
+
+**Aceptación:**
+- [ ] La primera mordida no ocurre antes de que se vea el dogo.
+- [ ] No aparece en la segunda visita de la sesión ni con movimiento reducido.
+- [ ] No mete CLS.
+
+**Verificar:** `?carga`; red lenta (throttling "Slow 4G").
+
+**Depende de:** T5 · **Archivos:** `components/Loader.astro`, `scripts/loader.ts` · **Tamaño:** S · **Skills:** `animate`, `animation-performance`
+
+### T7 · Carrusel: tira y abanico
+**Qué:** las fotos de `media` marcadas para el inicio, en tira y en abanico.
+- El selector "En tira / En abanico" aparece según el ajuste.
+- La elección del cliente dura solo esa visita.
+- **Botón de pausa (WCAG 2.2.2).**
+
+**Aceptación:**
+- [ ] Funcionan los ajustes `tira`, `abanico` y `ambos` + `inicio`.
+- [ ] El abanico llena el ancho de orilla a orilla.
+- [ ] El botón de pausa detiene las dos formas.
+- [ ] Las imágenes llevan `srcset` (3 tamaños).
+
+**Verificar:** E2E que cambia el ajuste en D1 y revisa la página.
+
+**Depende de:** T5 · **Archivos:** `components/Carousel.astro`, `scripts/carousel.ts`, `pages/media/[...key].ts` · **Tamaño:** M · **Skills:** `animate`, `frontend-ui-engineering`
+
+### T8 · Menú
+**Qué:** la pizarra con pestañas por categoría, el switch "Solo / Con papas" (solo para lo que tiene precio con papas), la foto por categoría y la nota de salsas.
+
+**Aceptación:**
+- [ ] Todo sale de D1.
+- [ ] Los productos marcados como no disponibles no aparecen.
+- [ ] Las pestañas se usan con el teclado (patrón ARIA tabs).
+
+**Verificar:** E2E: cambiar de pestaña y de precio.
+
+**Depende de:** T5 · **Archivos:** `components/Menu.astro`, `scripts/menu.ts` · **Tamaño:** M
+
+### T9 · Eventos y cotizador
+**Qué:** "Tu evento necesita…", la tira de valores, las ocasiones, el cotizador (paquete × cantidad con el total animado), "¡Aparta tu fecha!" y el panel "Incluye". Si se aprueba la pregunta 1, también la página `/eventos`.
+
+**Aceptación:**
+- [ ] El total coincide con la tabla de D1.
+- [ ] El mensaje de WhatsApp lleva paquete, cantidad y total.
+- [ ] `/eventos` tiene su propio título y descripción.
+
+**Verificar:** E2E del cotizador; pruebas de `quote.ts`.
+
+**Depende de:** T5 · **Archivos:** `components/Events.astro`, `scripts/quote.ts`, `pages/eventos.astro` · **Tamaño:** M
+
+### T10 · Ubicaciones, a domicilio, pie y barras
+**Qué:**
+- El mapa con selector de sucursal: dirección y pin desde D1, la cortinilla al cambiar y el botón "Cómo llegar".
+- El horario de cada sucursal y el bloque de WhatsApp.
+- El pie, la barra fija de escritorio y el dock de celular.
+
+**Aceptación:**
+- [ ] Agregar una tercera sucursal en D1 la muestra sin tocar código.
+- [ ] Se ve igual que la v2.
+
+**Verificar:** Lighthouse móvil ≥ 90 / 95 / 100 / 95; LCP < 2.5 s; CLS < 0.1.
+
+**Depende de:** T5 · **Archivos:** `components/Locations.astro`, `components/Footer.astro`, `components/Dock.astro` · **Tamaño:** M · **Skills:** `performance-optimization`
+
+### ✅ Punto de control F2: el sitio real está publicado
+- [ ] Se ve igual que la v2, con datos de D1, en la vista previa.
+- [ ] Pasa `impeccable detect` y la revisión de diseño, y no tiene errores de consola.
+- [ ] **Le pasas el link a tu amigo.**
+
+---
+
+## F3 · Panel del dueño
+
+### T11 · Base del panel y acceso seguro
+**Qué:** `apps/admin` (Astro + React) con el middleware que verifica el JWT de Access y el `Origin`, el bypass solo local y la pantalla de inicio del panel. El usuario activa Access en Cloudflare con su correo y el del dueño; Claude deja la guía.
+
+**Aceptación:**
+- [ ] Sin JWT válido la API responde 401 (prueba de integración con Miniflare).
+- [ ] El panel desplegado pide el código por correo.
+- [ ] El bypass no existe en producción.
+
+**Verificar:** `npm test -w apps/admin`; abrir el panel en una ventana de incógnito.
+
+**Depende de:** T4 · **Archivos:** `apps/admin/*`, `apps/admin/src/middleware.ts`, `docs/decisions/0002-access.md` · **Tamaño:** M · **Skills:** `security-and-hardening`
+
+### T12 · Menú y precios
+**Qué:** CRUD de categorías y productos, con precio solo y con papas, disponible sí/no, orden con arrastrar o flechas y salsas.
+
+**Aceptación:**
+- [ ] Cambiar un precio toma menos de 1 minuto en el celular.
+- [ ] El sitio lo muestra al recargar.
+- [ ] Los datos inválidos muestran un mensaje claro en español.
+
+**Verificar:** E2E en viewport de celular.
+
+**Depende de:** T11 · **Archivos:** `apps/admin/src/pages/menu.astro`, `components/MenuEditor.tsx`, `pages/api/menu/*` · **Tamaño:** M · **Skills:** `frontend-ui-engineering`
+
+### T13 · Fotos: compresión y subida a R2
+**Qué:**
+- Comprimir en el navegador a 3 tamaños (WebP, o JPEG en Safari) y subir a R2.
+- Biblioteca de fotos con texto alternativo, pie, crédito del fotógrafo y borrar.
+
+**Aceptación:**
+- [ ] Una foto de 10 MB del celular queda en ≤ 250 KB en el tamaño grande.
+- [ ] Subir una foto toma menos de 2 minutos.
+- [ ] Rechaza archivos que no sean imagen y los mayores a 25 MB.
+
+**Verificar:** E2E con fixture; probar en Safari iOS (o WebKit de Playwright).
+
+**Depende de:** T11 · **Archivos:** `apps/admin/src/lib/compress.ts`, `components/MediaLibrary.tsx`, `pages/api/media/*` · **Tamaño:** M
+
+### T14 · Fotos del inicio (carrusel)
+**Qué:** escoger qué fotos van al carrusel y su orden, más el ajuste "¿Cómo se muestran?" y "¿Cuál ven primero?" con vista previa de cada forma (SPEC §4, "Por hacer").
+
+**Aceptación:**
+- [ ] Al guardar, el inicio refleja el ajuste.
+- [ ] El selector aparece solo con "Que el cliente escoja".
+
+**Verificar:** E2E: panel → sitio.
+
+**Depende de:** T13, T7 · **Archivos:** `components/HomePhotos.tsx`, `pages/api/settings.ts` · **Tamaño:** S
+
+### ✅ Punto de control F3a
+- [ ] Revisión de seguridad: Access + JWT, validación, límites de subida y CSRF.
+- [ ] Se cumplen las metas del dueño (precio en < 1 min, foto en < 2 min).
+
+### T15 · Logo y datos del negocio
+**Qué:**
+- Subir el logo (PNG, SVG o WebP); el navegador genera el favicon y los íconos de 32, 180 y 512 px.
+- WhatsApp, redes, lema y la frase del hero.
+
+**Aceptación:**
+- [ ] El logo nuevo aparece en el hero, el loader, la barra, el pie y el favicon.
+- [ ] El número de WhatsApp se valida (10 dígitos de México).
+
+**Verificar:** E2E.
+
+**Depende de:** T13 · **Archivos:** `components/BrandEditor.tsx`, `lib/icons.ts` · **Tamaño:** S
+
+### T16 · Sucursales, horario y pin del mapa
+**Qué:**
+- Agregar, editar y quitar sucursales.
+- Dirección; pegar el link de Google Maps para sacar las coordenadas, con vista previa del mapa.
+- Horario por día con "cerrado" y cierre después de medianoche.
+
+**Aceptación:**
+- [ ] Un link `maps.app.goo.gl` o `google.com/maps/@lat,lng` llena las coordenadas.
+- [ ] "Abierto ahora" usa el horario nuevo al instante.
+
+**Verificar:** pruebas del parser de links; E2E.
+
+**Depende de:** T11 · **Archivos:** `components/LocationEditor.tsx`, `packages/shared/src/mapsLink.ts` (+ test) · **Tamaño:** M
+
+### T17 · Avisos del día
+**Qué:** avisos como "Hoy no abrimos", "Hoy abrimos a las 8" o "Hoy estamos en…", por sucursal o para todas, con fecha de fin automática.
+
+**Aceptación:**
+- [ ] El aviso sale arriba en el sitio y cambia el estado.
+- [ ] Al vencer, desaparece solo.
+
+**Verificar:** pruebas con fechas; E2E.
+
+**Depende de:** T11, T3 · **Archivos:** `components/NoticeEditor.tsx`, `components/Notice.astro` · **Tamaño:** S
+
+### T18 · Eventos
+**Qué:** editar los nombres y descripciones de los paquetes, la tabla de precios por cantidad y las listas "cada dogo incluye", "en la barra" y "costo extra".
+
+**Aceptación:**
+- [ ] El cotizador usa los precios nuevos.
+- [ ] Agregar una cantidad (por ejemplo, 250) crea su columna.
+
+**Verificar:** E2E.
+
+**Depende de:** T11 · **Archivos:** `components/EventsEditor.tsx`, `pages/api/events/*` · **Tamaño:** M
+
+### T19 · PWA y pulido del panel en el celular
+**Qué:** manifest e instalación, botones grandes para el pulgar, estados de "guardando" y "guardado", deshacer al borrar y prueba con datos extremos.
+
+**Aceptación:**
+- [ ] Se instala en Android y iOS.
+- [ ] `break-ui` no encuentra roturas.
+- [ ] Accesibilidad ≥ 95.
+
+**Verificar:** Lighthouse del panel; E2E completo.
+
+**Depende de:** T12–T18 · **Archivos:** `apps/admin/public/manifest.webmanifest`, estilos · **Tamaño:** S · **Skills:** `break-ui`, `web-design-guidelines`
+
+### ✅ Punto de control F3: tu amigo prueba el panel
+- [ ] Todo lo de D11 se edita desde el panel.
+- [ ] Él entra con su correo y ajusta precios, fotos, horario y logo.
+
+---
+
+## F4 · Extras
+
+### T20 · Reseñas
+**Qué:** reseñas elegidas en el panel (texto, nombre y fuente) con link a la ficha de Google Maps. No se inventa ninguna reseña.
+
+**Aceptación:**
+- [ ] Sin reseñas, la sección no aparece.
+
+**Depende de:** T11 · **Tamaño:** S
+
+### T21 · Pedido por WhatsApp
+**Qué:** isla de pedido: elegir productos y cantidades, "para recoger" o "a domicilio" (pide dirección) y sucursal; arma el mensaje de WhatsApp (D10).
+
+**Aceptación:**
+- [ ] El mensaje lleva productos, total, modalidad y dirección.
+- [ ] Funciona con el pulgar en el celular.
+
+**Verificar:** pruebas del mensaje; E2E.
+
+**Depende de:** T8, T3 · **Tamaño:** M
+
+### T22 · Video
+**Qué:** subir MP4 corto (≤ 60 s y ≤ 50 MB), con miniatura generada en el navegador; se muestra en bucle y en silencio. Spike aparte: transcodificar con WebCodecs.
+
+**Aceptación:**
+- [ ] Un video del celular dentro del límite se publica.
+- [ ] Uno fuera del límite da un mensaje claro.
+
+**Depende de:** T13 · **Tamaño:** M
+
+---
+
+## F5 · Lanzamiento
+
+### T23 · SEO local
+**Qué:** títulos, descripciones, imagen para compartir (OG), JSON-LD `FoodEstablishment` con las sucursales y el horario desde D1, `sitemap.xml` y `robots.txt`.
+
+**Aceptación:**
+- [ ] Pasa la prueba de resultados enriquecidos de Google.
+- [ ] SEO = 100 en Lighthouse.
+
+**Depende de:** T10 · **Tamaño:** S · **Skills:** `shipping-and-launch`
+
+### T24 · CI, README y ADRs
+**Qué:** GitHub Actions (lint, test, build, E2E y Lighthouse CI en cada PR) y un README de portafolio con capturas, demo y decisiones; ADRs completos.
+
+**Aceptación:**
+- [ ] La CI está en verde en `main`.
+- [ ] El README explica la arquitectura en menos de 2 minutos de lectura.
+
+**Depende de:** T19 · **Tamaño:** M · **Skills:** `ci-cd-and-automation`, `documentation-and-adrs`
+
+### T25 · Lanzamiento
+**Qué:** quitar el `noindex`; dominio propio si el dueño lo quiere (es un gasto: se pregunta antes); alta en Search Console y link en su ficha de Google Maps.
+
+**Aceptación:**
+- [ ] Se cumplen los criterios de éxito del SPEC §11.
+
+**Depende de:** T23, T24 y el visto bueno del dueño · **Tamaño:** S

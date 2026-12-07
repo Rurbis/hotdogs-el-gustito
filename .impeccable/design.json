@@ -1,0 +1,604 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T15:30:00-07:00",
+  "title": "Design System: Hot Dog's El Gustito",
+  "extensions": {
+    "colorMeta": {
+      "ground-base": {
+        "role": "primary",
+        "displayName": "Toasted Poster Orange",
+        "canonical": "#f88f21",
+        "tonalRamp": [
+          "oklch(15% 0.167 59.5)",
+          "oklch(26% 0.167 59.5)",
+          "oklch(38% 0.167 59.5)",
+          "oklch(50% 0.167 59.5)",
+          "oklch(62% 0.167 59.5)",
+          "oklch(74% 0.167 59.5)",
+          "oklch(85% 0.167 59.5)",
+          "oklch(95% 0.167 59.5)"
+        ]
+      },
+      "ground-glow": {
+        "role": "primary",
+        "displayName": "Yolk Glow",
+        "canonical": "#fdbb45",
+        "tonalRamp": [
+          "oklch(15% 0.149 78.2)",
+          "oklch(26% 0.149 78.2)",
+          "oklch(38% 0.149 78.2)",
+          "oklch(50% 0.149 78.2)",
+          "oklch(62% 0.149 78.2)",
+          "oklch(74% 0.149 78.2)",
+          "oklch(85% 0.149 78.2)",
+          "oklch(95% 0.149 78.2)"
+        ]
+      },
+      "ground-amber": {
+        "role": "primary",
+        "displayName": "Amber Field",
+        "canonical": "#fbb03a",
+        "tonalRamp": [
+          "oklch(15% 0.153 73.9)",
+          "oklch(26% 0.153 73.9)",
+          "oklch(38% 0.153 73.9)",
+          "oklch(50% 0.153 73.9)",
+          "oklch(62% 0.153 73.9)",
+          "oklch(74% 0.153 73.9)",
+          "oklch(85% 0.153 73.9)",
+          "oklch(95% 0.153 73.9)"
+        ]
+      },
+      "ground-orange": {
+        "role": "primary",
+        "displayName": "Poster Orange",
+        "canonical": "#f6961f",
+        "tonalRamp": [
+          "oklch(15% 0.163 64.0)",
+          "oklch(26% 0.163 64.0)",
+          "oklch(38% 0.163 64.0)",
+          "oklch(50% 0.163 64.0)",
+          "oklch(62% 0.163 64.0)",
+          "oklch(74% 0.163 64.0)",
+          "oklch(85% 0.163 64.0)",
+          "oklch(95% 0.163 64.0)"
+        ]
+      },
+      "ground-tangerine": {
+        "role": "primary",
+        "displayName": "Tangerine Fall-off",
+        "canonical": "#f2851a",
+        "tonalRamp": [
+          "oklch(15% 0.168 56.8)",
+          "oklch(26% 0.168 56.8)",
+          "oklch(38% 0.168 56.8)",
+          "oklch(50% 0.168 56.8)",
+          "oklch(62% 0.168 56.8)",
+          "oklch(74% 0.168 56.8)",
+          "oklch(85% 0.168 56.8)",
+          "oklch(95% 0.168 56.8)"
+        ]
+      },
+      "ground-burnt": {
+        "role": "primary",
+        "displayName": "Burnt Orange",
+        "canonical": "#e2700f",
+        "tonalRamp": [
+          "oklch(15% 0.168 51.7)",
+          "oklch(26% 0.168 51.7)",
+          "oklch(38% 0.168 51.7)",
+          "oklch(50% 0.168 51.7)",
+          "oklch(62% 0.168 51.7)",
+          "oklch(74% 0.168 51.7)",
+          "oklch(85% 0.168 51.7)",
+          "oklch(95% 0.168 51.7)"
+        ]
+      },
+      "ground-toast": {
+        "role": "primary",
+        "displayName": "Toasted Corner",
+        "canonical": "#c25a12",
+        "tonalRamp": [
+          "oklch(15% 0.153 48.2)",
+          "oklch(26% 0.153 48.2)",
+          "oklch(38% 0.153 48.2)",
+          "oklch(50% 0.153 48.2)",
+          "oklch(62% 0.153 48.2)",
+          "oklch(74% 0.153 48.2)",
+          "oklch(85% 0.153 48.2)",
+          "oklch(95% 0.153 48.2)"
+        ]
+      },
+      "pattern-dog-fill": {
+        "role": "primary",
+        "displayName": "Outlined Dog Fill",
+        "canonical": "#f3871f",
+        "tonalRamp": [
+          "oklch(15% 0.167 57.0)",
+          "oklch(26% 0.167 57.0)",
+          "oklch(38% 0.167 57.0)",
+          "oklch(50% 0.167 57.0)",
+          "oklch(62% 0.167 57.0)",
+          "oklch(74% 0.167 57.0)",
+          "oklch(85% 0.167 57.0)",
+          "oklch(95% 0.167 57.0)"
+        ]
+      },
+      "pattern-dog-line": {
+        "role": "primary",
+        "displayName": "Outlined Dog Line",
+        "canonical": "#b8470b",
+        "tonalRamp": [
+          "oklch(15% 0.159 42.1)",
+          "oklch(26% 0.159 42.1)",
+          "oklch(38% 0.159 42.1)",
+          "oklch(50% 0.159 42.1)",
+          "oklch(62% 0.159 42.1)",
+          "oklch(74% 0.159 42.1)",
+          "oklch(85% 0.159 42.1)",
+          "oklch(95% 0.159 42.1)"
+        ]
+      },
+      "chile-brown": {
+        "role": "secondary",
+        "displayName": "Chile Brown",
+        "canonical": "#4a1003",
+        "tonalRamp": [
+          "oklch(15% 0.090 34.8)",
+          "oklch(26% 0.090 34.8)",
+          "oklch(38% 0.090 34.8)",
+          "oklch(50% 0.090 34.8)",
+          "oklch(62% 0.090 34.8)",
+          "oklch(74% 0.090 34.8)",
+          "oklch(85% 0.090 34.8)",
+          "oklch(95% 0.090 34.8)"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#fff3dc",
+        "tonalRamp": [
+          "oklch(15% 0.033 83.7)",
+          "oklch(26% 0.033 83.7)",
+          "oklch(38% 0.033 83.7)",
+          "oklch(50% 0.033 83.7)",
+          "oklch(62% 0.033 83.7)",
+          "oklch(74% 0.033 83.7)",
+          "oklch(85% 0.033 83.7)",
+          "oklch(95% 0.033 83.7)"
+        ]
+      },
+      "cream-deep": {
+        "role": "neutral",
+        "displayName": "Cream Deep",
+        "canonical": "#ffe4b5",
+        "tonalRamp": [
+          "oklch(15% 0.068 81.4)",
+          "oklch(26% 0.068 81.4)",
+          "oklch(38% 0.068 81.4)",
+          "oklch(50% 0.068 81.4)",
+          "oklch(62% 0.068 81.4)",
+          "oklch(74% 0.068 81.4)",
+          "oklch(85% 0.068 81.4)",
+          "oklch(95% 0.068 81.4)"
+        ]
+      },
+      "print-paper": {
+        "role": "neutral",
+        "displayName": "Print Paper",
+        "canonical": "#fffaf0",
+        "tonalRamp": [
+          "oklch(15% 0.014 84.6)",
+          "oklch(26% 0.014 84.6)",
+          "oklch(38% 0.014 84.6)",
+          "oklch(50% 0.014 84.6)",
+          "oklch(62% 0.014 84.6)",
+          "oklch(74% 0.014 84.6)",
+          "oklch(85% 0.014 84.6)",
+          "oklch(95% 0.014 84.6)"
+        ]
+      },
+      "mustard": {
+        "role": "secondary",
+        "displayName": "Mustard",
+        "canonical": "#ffc928",
+        "tonalRamp": [
+          "oklch(15% 0.168 87.8)",
+          "oklch(26% 0.168 87.8)",
+          "oklch(38% 0.168 87.8)",
+          "oklch(50% 0.168 87.8)",
+          "oklch(62% 0.168 87.8)",
+          "oklch(74% 0.168 87.8)",
+          "oklch(85% 0.168 87.8)",
+          "oklch(95% 0.168 87.8)"
+        ]
+      },
+      "sausage-red": {
+        "role": "tertiary",
+        "displayName": "Sausage Red",
+        "canonical": "#d8401f",
+        "tonalRamp": [
+          "oklch(15% 0.194 33.6)",
+          "oklch(26% 0.194 33.6)",
+          "oklch(38% 0.194 33.6)",
+          "oklch(50% 0.194 33.6)",
+          "oklch(62% 0.194 33.6)",
+          "oklch(74% 0.194 33.6)",
+          "oklch(85% 0.194 33.6)",
+          "oklch(95% 0.194 33.6)"
+        ]
+      },
+      "sausage-red-text": {
+        "role": "tertiary",
+        "displayName": "Sausage Red, text weight",
+        "canonical": "#c3300f",
+        "tonalRamp": [
+          "oklch(15% 0.188 33.3)",
+          "oklch(26% 0.188 33.3)",
+          "oklch(38% 0.188 33.3)",
+          "oklch(50% 0.188 33.3)",
+          "oklch(62% 0.188 33.3)",
+          "oklch(74% 0.188 33.3)",
+          "oklch(85% 0.188 33.3)",
+          "oklch(95% 0.188 33.3)"
+        ]
+      },
+      "whatsapp-green": {
+        "role": "tertiary",
+        "displayName": "WhatsApp Green",
+        "canonical": "#1d8a4a",
+        "tonalRamp": [
+          "oklch(15% 0.136 152.0)",
+          "oklch(26% 0.136 152.0)",
+          "oklch(38% 0.136 152.0)",
+          "oklch(50% 0.136 152.0)",
+          "oklch(62% 0.136 152.0)",
+          "oklch(74% 0.136 152.0)",
+          "oklch(85% 0.136 152.0)",
+          "oklch(95% 0.136 152.0)"
+        ]
+      },
+      "status-open": {
+        "role": "neutral",
+        "displayName": "Status Open",
+        "canonical": "#1d8a3e",
+        "tonalRamp": [
+          "oklch(15% 0.147 148.5)",
+          "oklch(26% 0.147 148.5)",
+          "oklch(38% 0.147 148.5)",
+          "oklch(50% 0.147 148.5)",
+          "oklch(62% 0.147 148.5)",
+          "oklch(74% 0.147 148.5)",
+          "oklch(85% 0.147 148.5)",
+          "oklch(95% 0.147 148.5)"
+        ]
+      },
+      "status-closed": {
+        "role": "neutral",
+        "displayName": "Status Closed",
+        "canonical": "#b23a1c",
+        "tonalRamp": [
+          "oklch(15% 0.161 34.8)",
+          "oklch(26% 0.161 34.8)",
+          "oklch(38% 0.161 34.8)",
+          "oklch(50% 0.161 34.8)",
+          "oklch(62% 0.161 34.8)",
+          "oklch(74% 0.161 34.8)",
+          "oklch(85% 0.161 34.8)",
+          "oklch(95% 0.161 34.8)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Slogan lettering \"Gustito!\": cream with brown stroke and stacked extrusion, -5deg."
+      },
+      "display-lead": {
+        "displayName": "Display Lead",
+        "purpose": "Slogan lead \"¡Date un\", offset left."
+      },
+      "headline-shout": {
+        "displayName": "Headline Shout",
+        "purpose": "Events shout and the phone number; stroked and extruded caps."
+      },
+      "headline-banner": {
+        "displayName": "Headline Banner",
+        "purpose": "Section titles on brush banners."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Location names, ticket legends, sub-heads, package names."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "Menu prices in mustard, tabular."
+      },
+      "nav-label": {
+        "displayName": "Nav Label",
+        "purpose": "Header and sticky-bar links with brush underline."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running copy."
+      },
+      "body-lead": {
+        "displayName": "Body Lead",
+        "purpose": "Hero what-and-where line and section leads."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, tabs, switch, chips."
+      },
+      "caption-script": {
+        "displayName": "Caption Script",
+        "purpose": "Handwritten captions under photo prints; values strip."
+      }
+    },
+    "shadows": [
+      {
+        "name": "object",
+        "value": "0 18px 36px -14px rgb(60 12 2 / .55), 0 3px 8px rgb(60 12 2 / .22)",
+        "purpose": "Prints, map frame, ticket, includes panel, WhatsApp block, sticky bar, dock (--sombra)."
+      },
+      {
+        "name": "object-small",
+        "value": "0 8px 16px -6px rgb(60 12 2 / .45), 0 2px 4px rgb(60 12 2 / .2)",
+        "purpose": "Buttons, status pill, location cards, occasion chips (--sombra-chica)."
+      },
+      {
+        "name": "object-hover",
+        "value": "0 14px 22px -8px rgb(60 12 2 / .55), 0 3px 6px rgb(60 12 2 / .25)",
+        "purpose": "Button hover lift."
+      },
+      {
+        "name": "slate",
+        "value": "0 34px 60px -26px rgb(60 12 2 / .65), 0 4px 12px rgb(60 12 2 / .25)",
+        "purpose": "Menu slate only."
+      },
+      {
+        "name": "cutout-drop",
+        "value": "drop-shadow(0 14px 18px rgb(74 16 3 / .35))",
+        "purpose": "Logo, total sticker, transparent cut-outs (filter)."
+      },
+      {
+        "name": "lettering-extrusion",
+        "value": "0 .03em 0 #4a1003, 0 .055em 0 #4a1003, 0 .08em 0 #4a1003, 0 .1em 0 #4a1003, 0 .12em 0 #4a1003, 0 .14em 0 #4a1003, 0 .26em .34em rgb(74 16 3 / .35)",
+        "purpose": "Slogan text-shadow with -webkit-text-stroke .075em brown; lettering only."
+      },
+      {
+        "name": "brush-extrusion",
+        "value": "drop-shadow(0 .08em 0 #4a1003) drop-shadow(0 .16em .22em rgb(74 16 3 / .3))",
+        "purpose": "Cream lettering brush under \"unos buenos dogos!\" and \"¡Aparta tu fecha!\"; lettering units only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.22, 1, .36, 1)",
+        "purpose": "Controls, slides, reveals, sticky bar, dock."
+      },
+      {
+        "name": "ease-pop",
+        "value": "cubic-bezier(.34, 1.56, .64, 1)",
+        "purpose": "Stickers, bites, logo, slogan, pop-in chips, price flips only."
+      },
+      {
+        "name": "ease-io",
+        "value": "cubic-bezier(.65, 0, .35, 1)",
+        "purpose": "Loader blobs, logo burst pulse, logo hand-off flight, map wipe."
+      },
+      {
+        "name": "ground-drift",
+        "value": "52s linear infinite, translate3d(400px, -400px, 0)",
+        "purpose": "Constant diagonal drift of the dog tile."
+      },
+      {
+        "name": "photo-strip",
+        "value": "75s linear infinite, pause on hover/focus",
+        "purpose": "Tilted infinite print strip."
+      },
+      {
+        "name": "photo-fan",
+        "value": "rAF, 3s per print with a slowdown at the centre (eased position), never stops; mouse hover slows to 30%; tap or 40px swipe travels 750ms ease-out-cubic",
+        "purpose": "Edge-to-edge 3D coverflow alternative to the strip (spacing measured from the screen), chosen by the owner setting."
+      },
+      {
+        "name": "logo-float",
+        "value": "6s ease-in-out infinite",
+        "purpose": "Logo bob; burst strokes pulse 2.4s ease-io, staggered .15s."
+      },
+      {
+        "name": "reveal",
+        "value": "opacity .6s / transform .8s ease-out, stagger 80ms",
+        "purpose": "Scroll entries: banda (clip wipe), sube, pop, cae."
+      },
+      {
+        "name": "press",
+        "value": ".08s, translateY(1px) scale(.97)",
+        "purpose": "Button and call press."
+      },
+      {
+        "name": "loader",
+        "value": "logo pop .7s; dog rise 450ms; bites 160/300/300/300ms; hand-off 760ms ease-io; safety 7s",
+        "purpose": "Bite-by-bite loader, once per session."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all animation/transition .001ms; drift, strip and loader off",
+        "purpose": "Everything still, nothing hidden."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "1020px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Brown pill with cream label; the default order action (\"Pedir por WhatsApp\").",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.6 20.4l1.3-4.1A8.6 8.6 0 1 1 8 19.3z\"/><path fill=\"currentColor\" stroke=\"none\" d=\"M9.3 7.6l1.2-.2c.3 0 .5.1.6.4l.7 1.7c.1.3 0 .5-.2.7l-.7.7a5.8 5.8 0 0 0 2.9 2.9l.7-.7c.2-.2.5-.3.7-.2l1.7.7c.3.1.4.3.4.6l-.2 1.2c-.1.5-.6.9-1.2.9-3.9-.1-7.8-4-7.9-7.9 0-.6.4-1.1.9-1.2z\"/></svg>Pedir por WhatsApp</a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 24px;border:0;border-radius:999px;font:800 1.0625rem/1.1 'Baloo 2','Trebuchet MS',sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 8px 16px -6px rgb(60 12 2 / .45), 0 2px 4px rgb(60 12 2 / .2);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1);} .ds-btn svg{width:1.4em;height:1.4em} .ds-btn:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 14px 22px -8px rgb(60 12 2 / .55),0 3px 6px rgb(60 12 2 / .25);} .ds-btn:active{transform:translateY(1px) scale(.97);transition-duration:.08s;} .ds-btn:focus-visible{outline:3px solid var(--cafe, #4a1003);outline-offset:4px;} .ds-btn-primary{background:var(--cafe, #4a1003);color:var(--crema, #fff3dc);}"
+    },
+    {
+      "name": "Cream Button",
+      "kind": "button",
+      "refersTo": "button-cream",
+      "description": "Secondary pill on the orange ground (\"Ver el menú\", \"Cómo llegar\").",
+      "html": "<a class=\"ds-btn ds-btn-cream\" href=\"#\">Ver el menú</a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 24px;border:0;border-radius:999px;font:800 1.0625rem/1.1 'Baloo 2','Trebuchet MS',sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 8px 16px -6px rgb(60 12 2 / .45), 0 2px 4px rgb(60 12 2 / .2);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1);} .ds-btn svg{width:1.4em;height:1.4em} .ds-btn:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 14px 22px -8px rgb(60 12 2 / .55),0 3px 6px rgb(60 12 2 / .25);} .ds-btn:active{transform:translateY(1px) scale(.97);transition-duration:.08s;} .ds-btn:focus-visible{outline:3px solid var(--cafe, #4a1003);outline-offset:4px;} .ds-btn-cream{background:var(--crema, #fff3dc);color:var(--cafe, #4a1003);}"
+    },
+    {
+      "name": "Mustard Button",
+      "kind": "button",
+      "refersTo": "button-mustard",
+      "description": "Order pill on brown surfaces (sticky bar, dock cell).",
+      "html": "<div class=\"ds-dark\"><a class=\"ds-btn ds-btn-mustard\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.6 20.4l1.3-4.1A8.6 8.6 0 1 1 8 19.3z\"/><path fill=\"currentColor\" stroke=\"none\" d=\"M9.3 7.6l1.2-.2c.3 0 .5.1.6.4l.7 1.7c.1.3 0 .5-.2.7l-.7.7a5.8 5.8 0 0 0 2.9 2.9l.7-.7c.2-.2.5-.3.7-.2l1.7.7c.3.1.4.3.4.6l-.2 1.2c-.1.5-.6.9-1.2.9-3.9-.1-7.8-4-7.9-7.9 0-.6.4-1.1.9-1.2z\"/></svg>Pedir</a></div>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 24px;border:0;border-radius:999px;font:800 1.0625rem/1.1 'Baloo 2','Trebuchet MS',sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 8px 16px -6px rgb(60 12 2 / .45), 0 2px 4px rgb(60 12 2 / .2);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1);} .ds-btn svg{width:1.4em;height:1.4em} .ds-btn:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 14px 22px -8px rgb(60 12 2 / .55),0 3px 6px rgb(60 12 2 / .25);} .ds-btn:active{transform:translateY(1px) scale(.97);transition-duration:.08s;} .ds-btn:focus-visible{outline:3px solid var(--cafe, #4a1003);outline-offset:4px;} .ds-dark{background:var(--cafe, #4a1003);padding:16px;border-radius:999px;display:inline-block} .ds-btn-mustard{background:var(--mostaza, #ffc928);color:var(--cafe, #4a1003);min-height:44px;padding:8px 18px;font-size:1rem;} .ds-btn-mustard:focus-visible{outline-color:var(--mostaza, #ffc928)}"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Live open/closed sticker in the hero, tilted -2deg.",
+      "html": "<p class=\"ds-estado\"><span class=\"ds-punto\"></span><span><strong>Abierto ahora</strong><br>Todas las noches desde las 7</span></p>",
+      "css": ".ds-estado{display:inline-flex;align-items:center;gap:10px;margin:0;padding:8px 16px 8px 12px;border-radius:999px;background:var(--crema, #fff3dc);color:var(--cafe, #4a1003);font:700 .98rem/1.3 'Baloo 2',sans-serif;box-shadow:0 8px 16px -6px rgb(60 12 2 / .45), 0 2px 4px rgb(60 12 2 / .2);transform:rotate(-2deg);} .ds-estado strong{font:400 1.12rem 'Anton',sans-serif;letter-spacing:.03em;text-transform:uppercase;} .ds-punto{position:relative;width:12px;height:12px;border-radius:50%;background:#1d8a3e;color:#1d8a3e;flex:none;} .ds-punto::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid currentColor;animation:ds-late 1.6s cubic-bezier(.22,1,.36,1) infinite;} @keyframes ds-late{from{transform:scale(.7);opacity:.7}to{transform:scale(1.7);opacity:0}} @media (prefers-reduced-motion:reduce){.ds-punto::after{animation:none;opacity:.35}}"
+    },
+    {
+      "name": "Menu Tabs and Switch",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Outlined cream tabs (mustard when selected) and the solo / con papas sliding switch on the brown slate.",
+      "html": "<div class=\"ds-slate\"><div class=\"ds-tabs\"><button class=\"ds-tab\" aria-selected=\"true\">Dogos</button><button class=\"ds-tab\" aria-selected=\"false\">Papas</button></div><div class=\"ds-switch\"><button aria-pressed=\"true\">Solo</button><button aria-pressed=\"false\">Con papas</button></div></div>",
+      "css": ".ds-slate{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;padding:24px;background:var(--cafe, #4a1003);border-radius:34px;} .ds-tabs{display:flex;gap:8px} .ds-tab{padding:10px 20px;border-radius:999px;background:none;border:2px solid rgb(255 228 181 / .4);color:var(--crema, #fff3dc);font:800 1.0625rem 'Baloo 2',sans-serif;cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s;} .ds-tab:hover{border-color:#ffe4b5;transform:translateY(-2px)} .ds-tab[aria-selected=true]{background:var(--mostaza, #ffc928);border-color:var(--mostaza, #ffc928);color:var(--cafe, #4a1003)} .ds-tab:focus-visible,.ds-switch button:focus-visible{outline:3px solid var(--mostaza, #ffc928);outline-offset:4px} .ds-switch{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:rgb(255 243 220 / .12);border:2px solid rgb(255 228 181 / .4);} .ds-switch::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--crema, #fff3dc);} .ds-switch button{position:relative;padding:8px 18px;background:none;border:0;font:800 1.0625rem 'Baloo 2',sans-serif;color:var(--crema, #fff3dc);cursor:pointer} .ds-switch button[aria-pressed=true]{color:var(--cafe, #4a1003)}"
+    },
+    {
+      "name": "Quantity Option",
+      "kind": "input",
+      "refersTo": "quantity-option",
+      "description": "Radio tiles on the cream quote ticket; checked tile turns brown, tilts -3deg.",
+      "html": "<div class=\"ds-ticket\"><label class=\"ds-op\"><input type=\"radio\" name=\"ds-n\"><span>60</span></label><label class=\"ds-op\"><input type=\"radio\" name=\"ds-n\" checked><span>100</span></label><label class=\"ds-op\"><input type=\"radio\" name=\"ds-n\"><span>200</span></label></div>",
+      "css": ".ds-ticket{display:flex;gap:10px;padding:28px;background:var(--crema, #fff3dc);border-radius:28px;box-shadow:0 18px 36px -14px rgb(60 12 2 / .55), 0 3px 8px rgb(60 12 2 / .22)} .ds-op{position:relative} .ds-op input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer} .ds-op span{display:grid;place-items:center;min-width:74px;height:56px;padding:0 14px;border-radius:16px;border:2.5px solid var(--cafe, #4a1003);color:var(--cafe, #4a1003);font:400 1.5rem 'Anton',sans-serif;font-variant-numeric:tabular-nums;transition:background .2s,color .2s,transform .25s cubic-bezier(.22,1,.36,1);} .ds-op input:hover+span{transform:translateY(-2px)} .ds-op input:checked+span{background:var(--cafe, #4a1003);color:var(--mostaza, #ffc928);transform:rotate(-3deg) scale(1.05)} .ds-op input:focus-visible+span{outline:3px solid var(--cafe, #4a1003);outline-offset:3px}"
+    },
+    {
+      "name": "Location Card",
+      "kind": "card",
+      "refersTo": "location-card",
+      "description": "Cream toggle card for a cart location; pressed card turns brown with a mustard pin.",
+      "html": "<button class=\"ds-suc\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" width=\"40\" height=\"40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21.2s-6.6-6.1-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 5.1-6.6 11.2-6.6 11.2z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/></svg><span class=\"ds-suc-n\">San Javier</span><span class=\"ds-suc-d\">Paseo de la Vid #687, Col. San Javier</span><span class=\"ds-suc-h\">Dom a jue de 7 a 11 p.m.</span></button>",
+      "css": ".ds-suc{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;text-align:left;padding:18px 20px;border:0;border-radius:22px;background:var(--crema, #fff3dc);color:var(--cafe, #4a1003);box-shadow:0 8px 16px -6px rgb(60 12 2 / .45), 0 2px 4px rgb(60 12 2 / .2);cursor:pointer;font-family:'Baloo 2',sans-serif;transition:background .3s,color .3s,transform .3s cubic-bezier(.22,1,.36,1);} .ds-suc svg{grid-row:span 3;color:var(--rojo,#d8401f)} .ds-suc:hover{transform:translateY(-3px) rotate(-.6deg)} .ds-suc:focus-visible{outline:3px solid var(--cafe, #4a1003);outline-offset:4px} .ds-suc[aria-pressed=true]{background:var(--cafe, #4a1003);color:var(--crema, #fff3dc)} .ds-suc[aria-pressed=true] svg{color:var(--mostaza, #ffc928)} .ds-suc-n{font:400 1.75rem/1.05 'Anton',sans-serif;letter-spacing:.02em;text-transform:uppercase} .ds-suc-d{font-weight:700;line-height:1.3} .ds-suc-h{font-weight:600;font-size:.95rem}"
+    },
+    {
+      "name": "Brush Banner",
+      "kind": "custom",
+      "refersTo": "headline-banner",
+      "description": "Section title in Anton caps on a drawn brown brush stroke.",
+      "html": "<h2 class=\"ds-banda\">¿Dónde nos encuentras?</h2>",
+      "css": ".ds-banda{display:inline-block;margin:0;padding:.2em .85em .28em;font:400 clamp(2.2rem,5vw,3.9rem)/1.08 'Anton',sans-serif;letter-spacing:.01em;text-transform:uppercase;color:var(--crema, #fff3dc);background:url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 120' preserveAspectRatio='none'><path fill='%234a1003' d='M14 30C60 18 120 26 170 16C240 4 300 20 360 12C430 4 500 18 560 10L592 16C584 30 598 44 588 58C598 72 586 86 594 100L560 108C500 100 440 116 380 106C320 98 260 114 200 106C140 100 80 112 20 104L6 96C14 84 4 70 12 58C2 46 16 38 6 28Z'/></svg>\") center/100% 100% no-repeat;}"
+    },
+    {
+      "name": "Price Sticker",
+      "kind": "custom",
+      "refersTo": "price-sticker",
+      "description": "Scalloped mustard sticker with brown edge and dashed ring, rotated -10deg.",
+      "html": "<p class=\"ds-sello\"><span>desde</span><b>$50</b></p>",
+      "css": ".ds-sello{display:grid;place-content:center;text-align:center;width:132px;aspect-ratio:1;margin:0;background:url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 108 108'><path fill='%23ffc928' stroke='%234a1003' stroke-width='3' stroke-linejoin='round' d='M50 5Q59.2-2.2 65.4 7.7Q76.5 4.1 78.9 15.5Q90.6 15.9 89 27.5Q99.8 31.9 94.3 42.2Q103 50 94.3 57.8Q99.8 68.1 89 72.5Q90.6 84.1 78.9 84.5Q76.5 95.9 65.4 92.3Q59.2 102.2 50 95Q40.8 102.2 34.6 92.3Q23.5 95.9 21.1 84.5Q9.4 84.1 11 72.5Q.2 68.1 5.7 57.8Q-3 50 5.7 42.2Q.2 31.9 11 27.5Q9.4 15.9 21.1 15.5Q23.5 4.1 34.6 7.7Q40.8-2.2 50 5Z'/><circle cx='50' cy='50' r='37' fill='none' stroke='%234a1003' stroke-width='1.6' stroke-dasharray='3 4'/></svg>\") center/contain no-repeat;color:var(--cafe, #4a1003);transform:rotate(-10deg);transition:transform .45s cubic-bezier(.34,1.56,.64,1);} .ds-sello:hover{transform:rotate(-4deg) scale(1.1)} .ds-sello b{font:400 2rem/1 'Anton',sans-serif} .ds-sello span{font:800 .82rem/1.3 'Baloo 2',sans-serif}"
+    },
+    {
+      "name": "Photo Print",
+      "kind": "card",
+      "refersTo": "photo-print",
+      "description": "White-bordered print with a Lobster caption; the unit of the tilted photo strip.",
+      "html": "<figure class=\"ds-print\"><div class=\"ds-ph\"></div><figcaption>Chile dogo · $85</figcaption></figure>",
+      "css": ".ds-print{width:220px;margin:0;background:var(--papel,#fffaf0);padding:9px 9px 0;border-radius:4px;box-shadow:0 18px 36px -14px rgb(60 12 2 / .55), 0 3px 8px rgb(60 12 2 / .22);transform:rotate(-2.5deg);transition:transform .35s cubic-bezier(.22,1,.36,1);} .ds-print:hover{transform:rotate(0) translateY(-14px) scale(1.04)} .ds-ph{aspect-ratio:4/5;border-radius:2px;background:#f1d6ad} .ds-print figcaption{font:400 1.2rem/1.3 'Lobster',cursive;color:var(--cafe, #4a1003);text-align:center;padding:7px 4px 10px}"
+    },
+    {
+      "name": "Carousel Switch",
+      "kind": "control",
+      "description": "Brown pill under the photo stage with two options (En tira / En abanico) and drawn icons; the active option is mustard on brown. Shown only when the owner lets visitors choose.",
+      "html": "<div class=\"ds-vista\" role=\"group\" aria-label=\"Cómo ver las fotos\"><button type=\"button\" aria-pressed=\"true\">En tira</button><button type=\"button\" aria-pressed=\"false\">En abanico</button></div>",
+      "css": ".ds-vista{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:var(--cafe,#4a1003);box-shadow:0 8px 16px -6px rgb(60 12 2 / .45), 0 2px 4px rgb(60 12 2 / .2);rotate:-1.5deg} .ds-vista button{font:700 1rem/1.1 'Baloo 2',sans-serif;white-space:nowrap;padding:8px 15px;border:0;border-radius:999px;background:none;color:var(--crema,#fff3dc);cursor:pointer;transition:background .25s cubic-bezier(.22,1,.36,1)} .ds-vista button[aria-pressed=true]{background:var(--mostaza,#ffc928);color:var(--cafe,#4a1003)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Flyer Come Alive",
+    "overview": "The site is the cart's own Instagram poster turned into a page. The client's flyers (a toasted-orange field with a yellow glow, outlined hot dogs printed tone-on-tone, the round brown badge at the top, and \"Date un Gustito!\" set in cream script with a brown outline and extrusion) are the source material, and the build reuses them directly. Every surface sits on that one living ground. Content is laid on it as physical things: brush-stroke banners, white-bordered photo prints, scalloped price stickers, a brown chalk-slate menu, a cream ticket for the quote. Nothing is a generic card on a white page.\n\nThe feel is warm, loud, and hand-set. Objects are tilted a few degrees as if stuck on by hand. Brown is the only ink. Motion never stops: the ground drifts diagonally, the photo strip slides, the logo floats and its burst strokes pulse. The bouncy moments are kept for a few things that should feel like a gift: stickers, bites, the logo, and the slogan. Controls answer quickly and calmly. Density is generous and the layout is centred, like a poster, not set in columns like a dashboard.\n\nThe user rejected two looks outright: the food-template hero (photo left, headline, button, card grid) and a minimal editorial page. The site extends the brand's existing flyers. It never replaces them.",
+    "keyCharacteristics": [
+      "One fixed, full-viewport ground: radial toasted-orange vignette, paper grain, outlined-dog pattern drifting diagonally forever.",
+      "Chile brown (`chile-brown`) as the only ink for text, strokes, outlines, extrusions and dark surfaces.",
+      "Three type voices: Lobster lettering, Anton condensed caps, Baloo 2 body.",
+      "Drawn materials, all inline SVG/CSS: brush banners, scalloped stickers, burst strokes, a 2px round-cap icon sprite.",
+      "Objects tilted by hand (about 1 to 3deg; stickers 7 to 10deg); body text and inputs stay level.",
+      "Springy pops for delight objects only; ease-out for every control."
+    ],
+    "rules": [
+      {
+        "name": "The Brown Ink Rule",
+        "body": "Every stroke, outline, extrusion, shadow tint and line of text on the orange ground is chile brown, or a `rgb(60 12 2 / α)` / `rgb(74 16 3 / α)` tint of it. No black, no grey, no neutral shadow.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Green Rule",
+        "body": "WhatsApp green appears exactly once, on the framed number's icon disc. Every other button that opens WhatsApp stays brown, cream or mustard. The open-status dot is the only other green, and it is semantic.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Has Two Weights Rule",
+        "body": "Red used as text takes `sausage-red-text`. Base `sausage-red` is for icons and graphics only.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Voices Rule",
+        "body": "Lobster is for lettering: the slogan, captions, and the values strip. Anton is for shouting: headlines, prices, names, nav, all in caps. Baloo 2 is for talking. Lobster never sets UI labels or paragraphs, and Anton is never set in lowercase.",
+        "section": "typography"
+      },
+      {
+        "name": "The Extrusion Rule",
+        "body": "Cream display type placed directly on the orange ground gets a brown stroke and a stacked brown extrusion. Type on a brush, a sticker, a cream surface or brown never gets one.",
+        "section": "typography"
+      },
+      {
+        "name": "The Pinned Object Rule",
+        "body": "Anything placed on the ground is an object with a soft brown shadow. Zero-blur offset shadows belong to lettering only. Never put one under a box, card or button.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Hand-Set Tilt Rule",
+        "body": "Objects are stuck on by hand: prints alternate -2.5 and 2deg, chips alternate ±1.5deg, the map is 1.2deg, the status pill -2deg, stickers -7 to -10deg, and the slogan -5deg. Paragraphs, lists, inputs and the menu slate stay level.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** place every surface on the fixed ground vignette with the drifting outlined-dog tile (52s linear diagonal loop, 400px tile); let the pattern span the full viewport.",
+      "**Do** use chile brown for all ink, strokes and shadow tints; use mustard for prices and selected states on brown.",
+      "**Do** set cream display type on the ground with a brown stroke and stacked extrusion, as on the poster.",
+      "**Do** build section titles as Anton caps on a drawn brush banner (brown with cream text, or mustard with brown text).",
+      "**Do** tilt objects by hand (about 1 to 3deg, stickers 7 to 10deg) and keep reading text level.",
+      "**Do** keep springy `ease-pop` (`cubic-bezier(.34, 1.56, .64, 1)`) for stickers, bites, the logo, the slogan and pop-in chips; use `ease-out` (`cubic-bezier(.22, 1, .36, 1)`) for controls, slides and reveals.",
+      "**Do** freeze all motion under `prefers-reduced-motion`: skip the loader, stop the drift, untilt the photo strip into a horizontal scroller, show every reveal immediately, swap prices instantly.",
+      "**Do** draw icons as 2px round-cap strokes in `currentColor` from the shared sprite.",
+      "**Do** keep browser surfaces on-brand: `theme-color` toasted orange, brown scrollbar thumb on an orange track, brown/mustard selection, brown caret and accent, `color-scheme: light`."
+    ],
+    "donts": [
+      "**Don't** use the food-template hero (photo left, headline, button, card grid) or a minimal editorial layout; the user rejected both.",
+      "**Don't** put content on a flat white or neutral page, or in grey-bordered cards.",
+      "**Don't** use black, grey or neutral shadows anywhere.",
+      "**Don't** use WhatsApp green for buttons; it appears once, on the framed number's disc.",
+      "**Don't** set red text in base `sausage-red`; use `sausage-red-text`.",
+      "**Don't** put zero-blur offset shadows under boxes, cards or buttons; they belong to lettering only.",
+      "**Don't** use Lobster for UI labels or paragraphs, or set Anton in lowercase.",
+      "**Don't** use emoji or icon-font glyphs; every icon comes from the drawn sprite.",
+      "**Don't** redraw or restyle the logo; it is animated as-is."
+    ]
+  }
+}

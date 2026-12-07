@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hot Dog's El Gustito · Propuesta C · Toldo</title>
+<meta name="description" content="Dogos sonorenses de carrito en Hermosillo. Todas las noches desde las 7 en San Javier y Los Viñedos. Paquetes para eventos de 60 a 200 dogos.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@300;500&family=Stack+Sans+Text:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  :root {
+    --bg: #eceeef;          /* acero del carrito */
+    --surface: #dde1e3;
+    --ink: #2a0a06;
+    --muted: #5a3a32;
+    --accent: #d0231a;      /* rojo del toldo */
+    --accent-ink: #ffffff;
+    --vino: #7d1302;
+    --naranja: #eb6b12;
+    --pan: #faac69;
+    --white: #ffffff;
+
+    --font-display: "Stack Sans Headline", system-ui, sans-serif;
+    --font-text: "Stack Sans Text", system-ui, sans-serif;
+    --margin: clamp(16px, 4vw, 64px);
+    --radius: 0px;
+    --s-small: 15px;
+    --s-body: 18px;
+    --s-lead: clamp(20px, 1.6vw, 24px);
+    --s-head: clamp(36px, 4vw, 60px);
+    --s-display: clamp(44px, 5.4vw, 88px);
+  }
+  body { font-size: var(--s-body); line-height: 1.5; }
+  h1, h2, h3 { font-weight: 300; letter-spacing: -0.022em; line-height: 1.05; }
+
+  /* one shape: the scallop of the awning, at every scale */
+  .button { min-height: 60px; padding: 0 30px 10px; font-size: var(--s-body); font-weight: 500; clip-path: url(#feston-boton); }
+  .button:hover { background: var(--vino); }
+  .button:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
+  .feston { clip-path: url(#feston); }
+
+  /* ---------- hero: the awning, giant ---------- */
+  .hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px;
+    padding: 0 var(--margin) 48px; overflow: hidden; }
+  .toldo { position: absolute; z-index: 2; inset: 0 0 auto; }
+  .toldo svg { display: block; width: 100%; height: auto; }
+  .toldo .phone { display: none; }
+  .toldo-top { position: absolute; inset: 0 var(--margin) auto; display: flex; justify-content: space-between; align-items: flex-start;
+    padding-top: clamp(28px, 4vw, 56px); color: var(--white); }
+  .marca { font-family: var(--font-display); font-size: var(--s-display); font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+  .toldo-top nav { display: flex; gap: 26px; font-size: var(--s-small); padding-top: 12px; }
+  .toldo-top a { color: var(--white); text-decoration: none; }
+  .toldo-top nav a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .hero-copy { grid-column: 1 / span 7; align-self: end; padding-top: calc(23.9vw + 40px); }
+  .hero h1 { font-size: var(--s-display); font-weight: 500; letter-spacing: -0.03em; }
+  .hero-copy > p { max-width: 36ch; margin-top: 22px; font-size: var(--s-lead); line-height: 1.35; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 30px; }
+  .estado { font-size: var(--s-small); line-height: 1.35; }
+  .estado strong { display: block; font-weight: 500; }
+  [data-abierto="si"] .estado strong::before { content: ""; display: inline-block; width: 0.6em; height: 0.72em; margin-right: 0.4em;
+    border-radius: 0 0 0.3em 0.3em; background: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+  .hero-photo { grid-column: 9 / span 4; position: relative; z-index: 1; align-self: start; margin-top: 12vw; aspect-ratio: 4 / 5; }
+  .hero-photo .feston { width: 100%; height: 100%; }
+  .hero-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ---------- menu ---------- */
+  .menu { padding: 120px var(--margin) 120px; background: var(--surface); }
+  .menu-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: end; }
+  .menu-head h2 { grid-column: 1 / span 5; font-size: var(--s-head); }
+  .menu-head p { grid-column: 7 / span 5; font-size: var(--s-lead); line-height: 1.35; }
+  .cat-head { display: flex; justify-content: space-between; align-items: baseline; padding: 84px 0 36px; }
+  .cat-head h3 { font-size: var(--s-head); }
+  .items { display: grid; grid-template-columns: 1fr 1fr; column-gap: 72px; row-gap: 30px; }
+  .item { display: grid; grid-template-columns: 72px 1fr; column-gap: 20px; align-items: center; }
+  .lobulo { width: 72px; height: 84px; border-radius: 0 0 36px 36px; overflow: hidden; display: grid; place-items: start center; }
+  .lobulo img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms var(--ease-out); }
+  .item:hover .lobulo img { transform: scale(1.12); }
+  .lobulo.chico::before { content: ""; width: 24px; height: 30px; margin-top: 18px; border-radius: 0 0 12px 12px; background: var(--accent);
+    transition: transform 400ms var(--ease-out); transform-origin: top center; }
+  .item:hover .lobulo.chico::before { transform: rotate(10deg); }
+  .item-line { display: flex; justify-content: space-between; gap: 16px; font-size: var(--s-lead); font-weight: 500; line-height: 1.25; }
+  .item-line span:last-child { font-variant-numeric: tabular-nums; }
+  .item p { margin-top: 2px; max-width: 40ch; }
+
+  /* ---------- the band that splits the page ---------- */
+  .band { position: relative; background: var(--accent); color: var(--white); padding: 56px var(--margin) 22px; }
+  .band p { font-family: var(--font-display); font-size: var(--s-head); font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+  .band svg { position: absolute; left: 0; top: 100%; width: 100%; height: 48px; }
+
+  /* ---------- eventos: plans that step up ---------- */
+  .events { padding: 168px var(--margin) 120px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; position: relative; }
+  .events-head { grid-column: 1 / span 2; grid-row: 1; align-self: start; max-width: 40ch; }
+  .events-head h2 { font-size: var(--s-head); }
+  .events-head p { margin-top: 18px; }
+  fieldset { border: 0; padding: 0; margin: 28px 0 0; }
+  legend { font-size: var(--s-small); margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { position: relative; cursor: pointer; }
+  .chips input { position: absolute; inset: 0; opacity: 0; }
+  .chips span { display: block; min-width: 64px; padding: 12px 16px 18px; text-align: center; background: var(--surface); border-radius: 0 0 32px 32px;
+    font-size: var(--s-body); font-weight: 500; line-height: 1.2; transition: background-color var(--t-hover) ease, color var(--t-hover) ease, transform var(--t-press) var(--ease-out); }
+  .chips label:hover span { background: #cdd2d5; }
+  .chips span { background: var(--white); }
+  .chips label:active span { transform: translateY(2px); }
+  .chips input:checked + span { background: var(--ink); color: var(--white); }
+  .chips input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .tile { grid-row: 2; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile-body { padding: 28px; }
+  .tile h3 { font-family: var(--font-text); font-size: var(--s-lead); font-weight: 500; letter-spacing: 0; }
+  .precio { display: block; font-family: var(--font-display); font-size: var(--s-head); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05;
+    margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .por { font-size: var(--s-small); }
+  .tile ul { margin-top: 18px; display: grid; gap: 4px; }
+  .strip { display: flex; align-items: center; min-height: 76px; padding: 0 28px 14px; font-weight: 500; text-decoration: none;
+    clip-path: url(#feston-boton); transition: filter var(--t-hover) ease; }
+  .strip:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .t1 { height: 380px; background: var(--pan); color: var(--ink); }
+  .t1 .strip { background: #e8894a; color: var(--ink); }
+  .t2 { height: 500px; background: var(--naranja); color: var(--ink); }
+  .t2 .strip { background: #a94507; color: var(--white); }
+  .t3 { height: 620px; background: var(--accent); color: var(--white); }
+  .t3 .strip { background: var(--vino); color: var(--white); }
+  .precio.tick { animation: tick 420ms var(--ease-out); }
+  .barra { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; margin-top: 72px; }
+  .barra > div { grid-column: span 6; }
+  .barra h3 { font-family: var(--font-text); font-size: var(--s-lead); font-weight: 500; letter-spacing: 0; margin-bottom: 8px; }
+  .barra p { max-width: 54ch; }
+
+  /* ---------- sucursales: one frame, contents change ---------- */
+  .places { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: center; padding: 120px var(--margin); }
+  .frame-wrap { grid-column: 2 / span 4; }
+  .frame { position: relative; aspect-ratio: 4 / 5; cursor: pointer; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 600ms ease; }
+  .frame img.is-on { opacity: 1; }
+  .frame-wrap figcaption { margin-top: 16px; font-size: var(--s-small); }
+  .places-text { grid-column: 7 / span 5; }
+  .places-text h2 { font-size: var(--s-head); margin-bottom: 36px; }
+  .places-text h3 { font-family: var(--font-text); font-size: var(--s-lead); font-weight: 500; letter-spacing: 0; margin-top: 28px; }
+  .places-text dl { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 32px; margin-top: 6px; }
+  .places-text dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .places-text .button { margin-top: 36px; }
+
+  /* ---------- pedido: the clip-out coupon ---------- */
+  .pedido { padding: 120px var(--margin); }
+  .coupon { position: relative; display: grid; grid-template-columns: 46fr 54fr; max-width: 1180px; margin: 0 auto; border-radius: 14px;
+    background: var(--vino); color: var(--white); }
+  .coupon::before, .coupon::after { content: ""; position: absolute; left: 46%; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: var(--bg); }
+  .coupon::before { top: -14px; }
+  .coupon::after { bottom: -14px; }
+  .coupon-left { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 48px; }
+  .coupon-left h2 { font-size: var(--s-head); font-weight: 500; }
+  .coupon-right { display: grid; gap: 10px; padding: 48px; border-left: 5px dotted var(--bg); }
+  .coupon input[type="text"] { width: 100%; min-height: 54px; padding: 0 16px; border: 0; background: #9a2410; color: var(--white);
+    font: inherit; font-size: var(--s-body); }
+  .coupon input::placeholder { color: #f3d6cf; }
+  .coupon input[type="text"]:focus-visible { outline: 3px solid var(--pan); outline-offset: 0; }
+  .entrega { display: flex; gap: 10px; }
+  .entrega label { flex: 1; position: relative; cursor: pointer; }
+  .entrega input { position: absolute; inset: 0; opacity: 0; }
+  .entrega span { display: block; padding: 15px 16px; background: #9a2410; text-align: center; transition: background-color var(--t-hover) ease; }
+  .entrega input:checked + span { background: var(--pan); color: var(--ink); }
+  .entrega input:focus-visible + span { outline: 3px solid var(--pan); outline-offset: 2px; }
+  .coupon button { min-height: 58px; border: 0; background: var(--ink); color: var(--white); font: inherit; font-size: var(--s-body); font-weight: 500;
+    cursor: pointer; transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out); }
+  .coupon button:hover { background: #000; }
+  .coupon button:active { transform: scale(0.98); }
+
+  /* ---------- footer: the name hung like awning lobes ---------- */
+  footer { background: var(--ink); color: var(--white); padding: 0 var(--margin) 32px; }
+  .lobes { display: flex; gap: 4px; align-items: flex-start; height: 34svh; min-height: 240px; }
+  .lobes span { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding-top: 0.55em; border-radius: 0 0 999px 999px;
+    font-family: var(--font-display); font-size: clamp(44px, 7.4vw, 120px); font-weight: 500; line-height: 1; color: var(--ink); }
+
+  .lobes span:nth-child(5n+1) { background: var(--accent); }
+  .lobes span:nth-child(5n+2) { background: var(--naranja); }
+  .lobes span:nth-child(5n+3) { background: var(--pan); }
+  .lobes span:nth-child(5n+4) { background: #fb9809; }
+  .lobes span:nth-child(5n) { background: #e0503c; }
+  .lobes span.sp { flex: 0.4; background: none; }
+  .lobes span:nth-child(1) { --h: 1; } .lobes span:nth-child(2) { --h: 0.8; } .lobes span:nth-child(4) { --h: 0.92; }
+  .lobes span:nth-child(5) { --h: 0.7; } .lobes span:nth-child(6) { --h: 0.86; } .lobes span:nth-child(7) { --h: 0.64; }
+  .lobes span:nth-child(8) { --h: 0.96; } .lobes span:nth-child(9) { --h: 0.74; } .lobes span:nth-child(10) { --h: 0.88; }
+  .lobes span { height: calc(var(--h, 1) * 100%); }
+  .foot-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; margin-top: 56px; font-size: var(--s-small); line-height: 1.7; }
+  .foot-grid > div { grid-column: span 2; }
+  .foot-grid .contact { grid-column: 9 / span 4; }
+  .foot-grid a { color: var(--white); text-decoration: none; }
+  .foot-grid a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .foot-last { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: 56px; font-size: var(--s-small); color: #d9c9c4; }
+  .foot-last .button { min-height: 52px; }
+
+  @keyframes pulse { 50% { opacity: 0.35; } }
+  @keyframes drop { from { transform: translateY(-38%); } }
+  @keyframes shutter-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @keyframes settle { from { transform: scale(1.12); } }
+  @keyframes tick { from { opacity: 0.2; transform: translateY(-10px); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .toldo { animation: drop 1000ms var(--ease-out) both; }
+    .js .hero-photo { animation: shutter-open 1100ms var(--ease-in-out) 500ms both; }
+    .js .hero-photo img { animation: settle 1600ms var(--ease-soft) 500ms both; }
+    .js .item[data-reveal] { transition-delay: calc(var(--i, 0) * 60ms); }
+    .js .lobes[data-reveal] { opacity: 1; transform: none; }
+    .js .lobes[data-reveal] span { transform: translateY(-101%); transition: transform 900ms var(--ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
+    .js .lobes[data-reveal].is-in span { transform: none; }
+    .js .tile[data-reveal] { transform: translateY(60px); }
+    .js .tile[data-reveal].is-in { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-abierto="si"] .estado strong::before { animation: none; }
+    .frame img { transition: none; }
+  }
+
+  @media (max-width: 1000px) {
+    .hero-copy { grid-column: 1 / span 7; }
+    .hero-photo { grid-column: 8 / -1; margin-top: 30vw; }
+    .menu-head h2, .menu-head p { grid-column: 1 / -1; }
+    .menu-head p { margin-top: 16px; }
+    .items { column-gap: 40px; }
+    .tiles { grid-template-columns: 1fr; gap: 28px; }
+    .tile-body { padding-top: 34px; }
+    .events-head { grid-column: 1; grid-row: auto; margin-bottom: 36px; }
+    .tile { grid-row: auto; height: auto; }
+    .tile-body { padding-bottom: 36px; }
+    .barra > div { grid-column: 1 / -1; }
+    .barra > div + div { margin-top: 28px; }
+    .frame-wrap { grid-column: 1 / span 5; }
+    .places-text { grid-column: 7 / -1; }
+    .foot-grid > div { grid-column: span 3; }
+    .foot-grid .contact { grid-column: 1 / -1; margin-top: 24px; }
+  }
+  @media (max-width: 760px) {
+    .toldo .desk { display: none; }
+    .toldo .phone { display: block; }
+    .marca { font-size: 15vw; }
+    .toldo-top { flex-direction: column; gap: 10px; padding-top: 18px; }
+    .toldo-top nav { gap: 20px; padding-top: 0; }
+    .hero { min-height: 0; grid-template-columns: 1fr; padding-bottom: 40px; }
+    .hero-copy { grid-column: 1; padding-top: calc(65.4vw + 28px); }
+    .hero h1 { font-size: 10vw; }
+    .hero-copy > p { font-size: var(--s-body); }
+    .hero-actions .button { width: 100%; }
+    .hero-photo { grid-column: 1; margin-top: 40px; width: 82%; justify-self: end; }
+    .menu { padding: 88px var(--margin); }
+    .cat-head { padding: 64px 0 28px; }
+    .cat-head h3 { font-size: 8.5vw; }
+    .items { grid-template-columns: 1fr; row-gap: 22px; }
+    .item { grid-template-columns: 56px 1fr; column-gap: 16px; }
+    .lobulo { width: 56px; height: 64px; }
+    .lobulo.chico::before { margin-top: 12px; }
+    .item-line { font-size: var(--s-body); }
+    .events { padding-top: 120px; }
+    .places { padding: 88px var(--margin); }
+    .frame-wrap { grid-column: 1 / -1; width: 72vw; justify-self: center; }
+    .frame-wrap figcaption { text-align: center; }
+    .places-text { grid-column: 1 / -1; order: -1; margin-bottom: 48px; }
+    .places-text .button { width: 100%; }
+    .pedido { padding: 88px 12px; }
+    .coupon { grid-template-columns: 1fr; }
+    .coupon::before, .coupon::after { left: auto; top: 42%; bottom: auto; margin: -14px 0 0; }
+    .coupon::before { left: -14px; }
+    .coupon::after { right: -14px; }
+    .coupon-left { padding: 32px 24px; }
+    .coupon-right { padding: 32px 24px; border-left: 0; border-top: 5px dotted var(--bg); }
+    .entrega { flex-direction: column; }
+    .lobes { flex-wrap: wrap; height: auto; min-height: 0; row-gap: 4px; }
+    .lobes span { flex: 0 0 calc((100% - 24px) / 7); height: calc(var(--h, 1) * 13svh); font-size: 9.5vw; }
+    .lobes span:nth-child(-n+2) { flex-basis: calc((100% - 24px) / 7 * 2); height: calc(var(--h, 1) * 16svh); font-size: 14vw; }
+    .lobes span.sp { display: block; flex: 0 0 100%; height: 0; }
+    .foot-grid > div { grid-column: span 6; }
+    .foot-last { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="feston" clipPathUnits="objectBoundingBox"><path d="M0,0 H1 V0.9 A0.125,0.1 0 0 1 0.75,0.9 A0.125,0.1 0 0 1 0.5,0.9 A0.125,0.1 0 0 1 0.25,0.9 A0.125,0.1 0 0 1 0,0.9 Z"/></clipPath>
+    <clipPath id="feston-boton" clipPathUnits="objectBoundingBox"><path d="M0,0 H1 V0.82 A0.0833,0.18 0 0 1 0.8333,0.82 A0.0833,0.18 0 0 1 0.6667,0.82 A0.0833,0.18 0 0 1 0.5,0.82 A0.0833,0.18 0 0 1 0.3333,0.82 A0.0833,0.18 0 0 1 0.1667,0.82 A0.0833,0.18 0 0 1 0,0.82 Z"/></clipPath>
+  </defs>
+</svg>
+
+<header class="hero" id="inicio">
+  <div class="toldo">
+    <svg class="desk" viewBox="0 0 1440 344" aria-hidden="true"><path fill="#d0231a" d="M0,0 H1440 V200 A144,144 0 0 1 1152,200 A144,144 0 0 1 864,200 A144,144 0 0 1 576,200 A144,144 0 0 1 288,200 A144,144 0 0 1 0,200 Z"/><path fill="none" stroke="#ffffff" stroke-width="7" d="M1440,184 A144,144 0 0 1 1152,184 A144,144 0 0 1 864,184 A144,144 0 0 1 576,184 A144,144 0 0 1 288,184 A144,144 0 0 1 0,184"/></svg>
+    <svg class="phone" viewBox="0 0 390 255" aria-hidden="true"><path fill="#d0231a" d="M0,0 H390 V190 A65,65 0 0 1 260,190 A65,65 0 0 1 130,190 A65,65 0 0 1 0,190 Z"/><path fill="none" stroke="#ffffff" stroke-width="5" d="M390,178 A65,65 0 0 1 260,178 A65,65 0 0 1 130,178 A65,65 0 0 1 0,178"/></svg>
+    <div class="toldo-top">
+      <a class="marca" href="#inicio" aria-label="Hot Dog's El Gustito, inicio">El Gustito</a>
+      <nav aria-label="Secciones"><a href="#menu">Menú</a><a href="#eventos">Eventos</a><a href="#sucursales">Sucursales</a></nav>
+    </div>
+  </div>
+
+  <div class="hero-copy">
+    <h1 data-rise style="--i:2">Dogos sonorenses<br>de carrito</h1>
+    <p data-rise style="--i:3">Todas las noches desde las 7 en San&nbsp;Javier y Los&nbsp;Viñedos. Y en tu fiesta, si nos llamas.</p>
+    <div class="hero-actions" data-rise style="--i:4">
+      <a class="button" href="https://wa.me/526621731333?text=%C2%A1Hola%2C%20El%20Gustito!%20Quiero%20hacer%20un%20pedido.">Pedir por WhatsApp</a>
+      <p class="estado"><strong data-estado="corto">Abre a las 7 p.m.</strong><span data-estado="detalle">Todas las noches</span></p>
+    </div>
+  </div>
+
+  <figure class="hero-photo"><div class="feston"><img src="../_ref/ig/dogo-tocino.jpg" width="1440" height="1440" alt="Dogo de El Gustito con tocino, chorizo, mayonesa y lechuga, en charola de unicel"></div></figure>
+</header>
+
+<main>
+  <section class="menu" id="menu">
+    <div class="menu-head" data-reveal>
+      <h2>El menú</h2>
+      <p>Pan del día, salchicha con tocino y lo que le quieras poner. Todos los dogos vienen solos o con papas.</p>
+    </div>
+
+    <div class="cat-head" data-reveal><h3>Dogos</h3><span>13 en el menú</span></div>
+    <div class="items">
+      <div class="item" data-reveal style="--i:0"><span class="lobulo chico"></span><div><p class="item-line"><span>Sencillo</span><span>$60</span></p><p>Con papas, $70.</p></div></div>
+      <div class="item" data-reveal style="--i:1"><span class="lobulo chico"></span><div><p class="item-line"><span>Doble</span><span>$70</span></p><p>Con papas, $80.</p></div></div>
+      <div class="item" data-reveal style="--i:2"><span class="lobulo chico"></span><div><p class="item-line"><span>Jumbo</span><span>$70</span></p><p>Con papas, $80.</p></div></div>
+      <div class="item" data-reveal style="--i:3"><span class="lobulo chico"></span><div><p class="item-line"><span>Hot dog triple</span><span>$80</span></p><p>Con papas, $90.</p></div></div>
+      <div class="item" data-reveal style="--i:4"><span class="lobulo"><img src="../_ref/bullet-chile-dogo.webp" width="160" height="160" alt="" loading="lazy"></span><div><p class="item-line"><span>Chile dogo</span><span>$85</span></p><p>Con papas, $95.</p></div></div>
+      <div class="item" data-reveal style="--i:5"><span class="lobulo chico"></span><div><p class="item-line"><span>Dogo momia</span><span>$85</span></p><p>Con papas, $95.</p></div></div>
+      <div class="item" data-reveal style="--i:6"><span class="lobulo"><img src="../_ref/bullet-dogo-boneless.webp" width="160" height="160" alt="" loading="lazy"></span><div><p class="item-line"><span>Dogo boneless</span><span>$90</span></p><p>Con papas, $100.</p></div></div>
+      <div class="item" data-reveal style="--i:7"><span class="lobulo chico"></span><div><p class="item-line"><span>Dogo embarazado</span><span>$90</span></p><p>Con papas, $100.</p></div></div>
+      <div class="item" data-reveal style="--i:8"><span class="lobulo chico"></span><div><p class="item-line"><span>Salchicha embarazada</span><span>$60</span></p><p>Con papas, $70.</p></div></div>
+      <div class="item" data-reveal style="--i:9"><span class="lobulo chico"></span><div><p class="item-line"><span>Momia</span><span>$50</span></p><p>Con papas, $60.</p></div></div>
+      <div class="item" data-reveal style="--i:10"><span class="lobulo chico"></span><div><p class="item-line"><span>Chile winie</span><span>$50</span></p><p>Con papas, $60.</p></div></div>
+      <div class="item" data-reveal style="--i:11"><span class="lobulo chico"></span><div><p class="item-line"><span>Winie jumbo</span><span>$20</span></p><p>Por pieza.</p></div></div>
+      <div class="item" data-reveal style="--i:12"><span class="lobulo chico"></span><div><p class="item-line"><span>Winie rosarito</span><span>$15</span></p><p>Por pieza.</p></div></div>
+    </div>
+
+    <div class="cat-head" data-reveal><h3>Papas</h3><span>5 en el menú</span></div>
+    <div class="items">
+      <div class="item" data-reveal style="--i:0"><span class="lobulo"><img src="../_ref/bullet-papas.webp" width="160" height="160" alt="" loading="lazy"></span><div><p class="item-line"><span>Orden de papas</span><span>$60</span></p><p>Media orden, $45.</p></div></div>
+      <div class="item" data-reveal style="--i:1"><span class="lobulo chico"></span><div><p class="item-line"><span>Papas sazonadas</span><span>$75</span></p><p>Media orden, $60.</p></div></div>
+      <div class="item" data-reveal style="--i:2"><span class="lobulo chico"></span><div><p class="item-line"><span>Salchipapas</span><span>$80</span></p><p>Papas con salchicha.</p></div></div>
+      <div class="item" data-reveal style="--i:3"><span class="lobulo"><img src="../_ref/bullet-papaboneless.webp" width="160" height="160" alt="" loading="lazy"></span><div><p class="item-line"><span>Papaboneless</span><span>$95</span></p><p>Papas con boneless.</p></div></div>
+      <div class="item" data-reveal style="--i:4"><span class="lobulo chico"></span><div><p class="item-line"><span>Salchipapa boneless</span><span>$110</span></p><p>Papas con salchicha y boneless.</p></div></div>
+    </div>
+
+    <div class="cat-head" data-reveal><h3>Boneless y más</h3><span>4 en el menú</span></div>
+    <div class="items">
+      <div class="item" data-reveal style="--i:0"><span class="lobulo"><img src="../_ref/bullet-boneless.webp" width="160" height="160" alt="" loading="lazy"></span><div><p class="item-line"><span>Orden de boneless</span><span>$140</span></p><p>Salsa BBQ, búfalo, cookie, mango habanero o tamarindo habanero.</p></div></div>
+      <div class="item" data-reveal style="--i:1"><span class="lobulo chico"></span><div><p class="item-line"><span>Porción de boneless</span><span>$45</span></p><p>Con las mismas salsas.</p></div></div>
+      <div class="item" data-reveal style="--i:2"><span class="lobulo chico"></span><div><p class="item-line"><span>Ensalada</span><span>$70</span></p><p>Winies, lechuga y tomate.</p></div></div>
+      <div class="item" data-reveal style="--i:3"><span class="lobulo chico"></span><div><p class="item-line"><span>Refresco</span><span>$35</span></p><p>Coca-Cola, Peñafiel de fresa, Manzanita o té Arizona.</p></div></div>
+    </div>
+  </section>
+
+  <div class="band" aria-hidden="true">
+    <p>Date un gustito.</p>
+    <svg preserveAspectRatio="xMinYMin slice"><defs><pattern id="lobe-band" width="96" height="48" patternUnits="userSpaceOnUse"><circle cx="48" cy="0" r="48" fill="#d0231a"/></pattern></defs><rect width="100%" height="48" fill="url(#lobe-band)"/></svg>
+  </div>
+
+  <section class="events" id="eventos">
+    <div class="tiles">
+      <div class="events-head" data-reveal>
+        <h2>Tu fiesta, con carrito</h2>
+        <p>Llevamos el carrito con pan del día, salchicha Rosarito con tocino y la barra de toppings. Elige cuántos dogos y compara los tres paquetes.</p>
+        <fieldset>
+          <legend>¿Cuántos dogos?</legend>
+          <div class="chips">
+            <label><input type="radio" name="dogos" value="60"><span>60</span></label>
+            <label><input type="radio" name="dogos" value="80"><span>80</span></label>
+            <label><input type="radio" name="dogos" value="100" checked><span>100</span></label>
+            <label><input type="radio" name="dogos" value="150"><span>150</span></label>
+            <label><input type="radio" name="dogos" value="200"><span>200</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="tile t1" data-reveal data-p="1">
+        <div class="tile-body">
+          <h3>Paquete 1</h3>
+          <span class="precio">$3,300</span><span class="por">100 dogos · $33 cada uno</span>
+          <ul><li>Pan del día y salchicha con tocino</li><li>Verdura, cebolla guisada y chiles</li><li>Barra de toppings</li></ul>
+        </div>
+        <a class="strip" href="https://wa.me/526621731333">Cotizar paquete 1</a>
+      </div>
+      <div class="tile t2" data-reveal data-p="2" style="transition-delay:90ms">
+        <div class="tile-body">
+          <h3>Paquete 2</h3>
+          <span class="precio">$3,800</span><span class="por">100 dogos · $38 cada uno</span>
+          <ul><li>Todo lo del paquete 1</li><li>Más tocino</li><li>Más chorizo</li></ul>
+        </div>
+        <a class="strip" href="https://wa.me/526621731333">Cotizar paquete 2</a>
+      </div>
+      <div class="tile t3" data-reveal data-p="3" style="transition-delay:180ms">
+        <div class="tile-body">
+          <h3>Paquete 3</h3>
+          <span class="precio">$4,300</span><span class="por">100 dogos · $43 cada uno</span>
+          <ul><li>Todo lo del paquete 1</li><li>Más tocino y chorizo</li><li>Más papas</li></ul>
+        </div>
+        <a class="strip" href="https://wa.me/526621731333">Cotizar paquete 3</a>
+      </div>
+    </div>
+
+    <div class="barra" data-reveal>
+      <div>
+        <h3>La barra de toppings</h3>
+        <p>Aguacate, pepino con crema y elote, pepinillos, champiñones, chiles cascabel, salsa jalapeño, queso cheddar y cotija en polvo, cheddar líquido, ranch, chipotle, catsup, mostaza, salsas Valentina, Huichol, soya y Sonora, y polvo sazonador.</p>
+      </div>
+      <div>
+        <h3>Van aparte</h3>
+        <p>Platos, servilletas y boletitos. Mayonesa Wilsey, tomate, lechuga, cebolla guisada y chiles caribe toreados ya vienen incluidos.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="places" id="sucursales">
+    <figure class="frame-wrap" data-reveal>
+      <div class="frame feston" role="button" tabindex="0" aria-label="Ver la siguiente foto del carrito">
+        <img class="is-on" src="../_ref/ig/carrito-mural.jpg" width="640" height="1136" loading="lazy" alt="El carrito frente al mural pintado del local">
+        <img src="../_ref/ig/carrito-noche.jpg" width="640" height="1136" loading="lazy" alt="El carrito encendido de noche">
+        <img src="../_ref/ig/carrito-evento-noche.jpg" width="640" height="1136" loading="lazy" alt="El carrito en un evento de noche">
+        <img src="../_ref/ig/carrito-noche-equipo.jpg" width="640" height="1136" loading="lazy" alt="El equipo de El Gustito atendiendo en el carrito">
+        <img src="../_ref/ig/barra-toppings.jpg" width="640" height="1136" loading="lazy" alt="La barra de toppings en un evento">
+      </div>
+      <figcaption data-caption>Frente al mural del local.</figcaption>
+    </figure>
+    <div class="places-text" data-reveal>
+      <h2>Dónde estamos</h2>
+      <h3>San Javier</h3>
+      <p>P.º de La Vid 687, Col. San Javier</p>
+      <dl><dt>Domingo a jueves</dt><dd>7 a 11 p.m.</dd><dt>Viernes y sábado</dt><dd>7 p.m. a 12</dd></dl>
+      <h3>Los Viñedos</h3>
+      <p>Blvd. Solidaridad 431, afuera de Zapatería Berlín. Horario por confirmar.</p>
+      <a class="button" href="https://www.google.com/maps/search/?api=1&amp;query=Hot+Dog%27s+El+Gustito+Hermosillo">Cómo llegar</a>
+    </div>
+  </section>
+
+  <section class="pedido" id="pedido">
+    <form class="coupon" id="cupon" data-ui data-reveal action="https://wa.me/526621731333" method="get" target="_blank">
+      <div class="coupon-left">
+        <h2>Pide a domicilio</h2>
+        <p>O pasa a recoger. Área limitada: llena el cupón y te lo mandamos por WhatsApp para confirmar.</p>
+      </div>
+      <div class="coupon-right">
+        <label class="sr-only" for="c-nombre">Tu nombre</label>
+        <input type="text" id="c-nombre" name="nombre" placeholder="Tu nombre" autocomplete="given-name">
+        <label class="sr-only" for="c-pedido">Tu pedido</label>
+        <input type="text" id="c-pedido" name="text" placeholder="Tu pedido: 2 sencillos con papas…" required>
+        <div class="entrega" role="radiogroup" aria-label="Entrega">
+          <label><input type="radio" name="entrega" value="A domicilio" checked><span>A domicilio</span></label>
+          <label><input type="radio" name="entrega" value="Para recoger"><span>Para recoger</span></label>
+        </div>
+        <label class="sr-only" for="c-dir">Colonia y calle</label>
+        <input type="text" id="c-dir" name="direccion" placeholder="Colonia y calle" autocomplete="street-address">
+        <button type="submit">Mandar por WhatsApp</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="lobes" data-reveal aria-hidden="true">
+    <span style="--i:0">E</span><span style="--i:1">L</span><span class="sp"></span><span style="--i:2">G</span><span style="--i:3">U</span><span style="--i:4">S</span><span style="--i:5">T</span><span style="--i:6">I</span><span style="--i:7">T</span><span style="--i:8">O</span>
+  </div>
+  <div class="foot-grid">
+    <div><a href="#menu">Menú</a><br><a href="#eventos">Eventos</a></div>
+    <div><a href="#sucursales">Sucursales</a><br><a href="#pedido">A domicilio</a></div>
+    <div><a href="https://www.instagram.com/hotdogselgustito_/">Instagram</a><br><a href="https://wa.me/526621731333">WhatsApp</a></div>
+    <div class="contact">P.º de La Vid 687, Col. San Javier<br>Blvd. Solidaridad 431, Los Viñedos<br>662 173 1333 · Hermosillo, Sonora</div>
+  </div>
+  <div class="foot-last">
+    <p>Hot Dog's El Gustito · Propuesta C · fotos provisionales tomadas de su Instagram.</p>
+    <a class="button" href="https://wa.me/526621731333?text=%C2%A1Hola%2C%20El%20Gustito!">Escríbenos</a>
+  </div>
+</footer>
+
+<script src="../shared/gustito.js"></script>
+<script src="../shared/base.js"></script>
+<script>
+(() => {
+  const G = window.Gustito;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // the live thing: pick how many dogs and the three tiles reprice
+  function pintar(animar) {
+    const n = +document.querySelector('input[name=dogos]:checked').value;
+    document.querySelectorAll('.tile').forEach((t) => {
+      const p = +t.dataset.p, total = G.PAQUETES[p].precios[n], each = total / n;
+      const precio = t.querySelector('.precio');
+      precio.textContent = G.pesos(total);
+      t.querySelector('.por').textContent = `${n} dogos · ${Number.isInteger(each) ? '' : 'unos '}${G.pesos(Math.round(each))} cada uno`;
+      t.querySelector('.strip').href = G.whatsapp(G.mensajeEvento(p, n));
+      if (animar && !reduce) { precio.classList.remove('tick'); void precio.offsetWidth; precio.classList.add('tick'); }
+    });
+  }
+  document.querySelectorAll('input[name=dogos]').forEach((i) => i.addEventListener('change', () => pintar(true)));
+  pintar(false);
+
+  // one frame, contents change
+  const frame = document.querySelector('.frame');
+  const fotos = [...frame.querySelectorAll('img')];
+  const caps = ['Frente al mural del local.', 'Encendido, de noche.', 'En un evento.', 'Listos para servir.', 'La barra de toppings.'];
+  const cap = document.querySelector('[data-caption]');
+  let i = 0, timer = 0;
+  const ir = (k) => { fotos[i].classList.remove('is-on'); i = k % fotos.length; fotos[i].classList.add('is-on'); cap.textContent = caps[i]; };
+  const arrancar = () => { if (!reduce && !timer) timer = setInterval(() => ir(i + 1), 3000); };
+  const parar = () => { clearInterval(timer); timer = 0; };
+  frame.addEventListener('click', () => { parar(); ir(i + 1); arrancar(); });
+  frame.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); frame.click(); } });
+  document.addEventListener('visibilitychange', () => (document.hidden ? parar() : arrancar()));
+  arrancar();
+
+  // the coupon writes the WhatsApp message
+  const cupon = document.getElementById('cupon');
+  const dir = document.getElementById('c-dir');
+  cupon.querySelectorAll('input[name=entrega]').forEach((r) => r.addEventListener('change', () => {
+    const recoger = cupon.entrega.value === 'Para recoger';
+    dir.placeholder = recoger ? '¿En qué sucursal? San Javier o Los Viñedos' : 'Colonia y calle';
+  }));
+  cupon.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = cupon.elements;
+    const nombre = f.nombre.value.trim();
+    const lineas = ['¡Hola, El Gustito!' + (nombre ? ` Soy ${nombre}.` : ''), `Quiero: ${f.text.value.trim()}`, `${f.entrega.value}${f.direccion.value.trim() ? ': ' + f.direccion.value.trim() : ''}`];
+    window.open(G.whatsapp(lineas.join('\n')), '_blank', 'noopener');
+  });
+})();
+</script>
+</body>
+</html>

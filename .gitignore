@@ -1,0 +1,23 @@
+# Dependencias y builds
+node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars
+.env
+.env.*
+
+# Fotos reales del negocio y material de referencia: NO van al repo público
+design/_ref/
+
+# Archivos de trabajo de herramientas
+.taste-skill/
+.DS_Store
+Thumbs.db
+
+# Capturas de revisión (llevan fotos reales del negocio)
+.impeccable/review/
+
+# Caché del detector de diseño y ajustes locales de Claude
+.impeccable/hook.cache.json
+.claude/settings.local.json

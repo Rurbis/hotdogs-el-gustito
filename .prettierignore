@@ -1,0 +1,14 @@
+# Generados
+**/dist/
+**/.astro/
+**/.wrangler/
+package-lock.json
+
+# Prototipos de diseño y archivos de herramientas: se dejan como están
+design/
+.impeccable/
+.taste-skill/
+.claude/
+
+# Documentos en español con tablas alineadas a mano
+*.md
