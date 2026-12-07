@@ -33,4 +33,4 @@ Fuentes: [precios de Workers](https://developers.cloudflare.com/workers/platform
 - ✅ Costo $0, sin servidores que mantener, y lo que guarda el dueño se ve al instante.
 - ✅ Cada commit en GitHub queda publicado: el historial y la página avanzan juntos.
 - ⚠️ **10 ms de CPU por petición.** Se mide con *Observability* desde la T5. Si el render se acerca al límite, se guarda el HTML en caché o se prerenderizan partes.
-- ⚠️ **La URL usa el subdominio de la cuenta** (`portal-capacitacion-arca.workers.dev`), que es de otro proyecto. Cambiar ese subdominio rompería los links de ese proyecto, así que el nombre bonito llega con el dominio propio (T25).
+- ⚠️ **La URL usa el subdominio de la cuenta, compartido por todos sus Workers.** El 2026-12-07 se cambió de `portal-capacitacion-arca.workers.dev` a `rurbis.workers.dev` para que no lleve el nombre de otro proyecto: ahora es <https://gustito-web.rurbis.workers.dev>. Volver a cambiarlo mueve las URLs de todos los proyectos de la cuenta y las viejas dejan de responder al momento. El nombre definitivo llega con el dominio propio (T25).

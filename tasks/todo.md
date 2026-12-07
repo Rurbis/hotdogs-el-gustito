@@ -36,7 +36,7 @@
 
 **Verificar:** abrir el link en el celular; hacer un cambio de texto y ver que se publica.
 
-**Resultado:** <https://gustito-web.portal-capacitacion-arca.workers.dev> (el subdominio es el de la cuenta de Cloudflare).
+**Resultado:** <https://gustito-web.rurbis.workers.dev> (el subdominio es el de la cuenta de Cloudflare; se cambió de `portal-capacitacion-arca` a `rurbis` el 2026-12-07).
 
 **Depende de:** T1 · **Archivos:** `apps/web/wrangler.jsonc`, `docs/decisions/0001-cloudflare.md`, `docs/deploy.md` · **Tamaño:** S · **Skills:** `ci-cd-and-automation`, `shipping-and-launch`
 
