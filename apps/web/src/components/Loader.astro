@@ -1,0 +1,402 @@
+---
+// Loader: el dogo a mordidas. Sale solo en la primera visita de la sesión (lo decide el script del <head>
+// en Base.astro); se salta tocando la pantalla o con cualquier tecla, y nunca dura más de 7 s.
+interface Props {
+  /** URL del logo (settings → logoKey). */
+  logo: string;
+}
+
+const { logo } = Astro.props;
+
+// Las tres mordidas: un círculo grande más los cuatro dientes. La cuarta "mordida" se come lo que queda.
+const dientes = (x: number, y: number) =>
+  [
+    [x - 22.3, y + 20.1],
+    [x - 28.5, y + 9.3],
+    [x - 29.8, y - 3.1],
+    [x - 26, y - 15],
+  ] as const;
+const mordidas = [
+  { x: 64, y: -4 },
+  { x: 30, y: 0 },
+  { x: -6, y: -5 },
+].map(({ x, y }) => ({ x, y, dientes: dientes(x, y) }));
+---
+
+<div class="carga" id="carga" role="status" aria-label="Cargando la página">
+  <div class="carga__fondo" aria-hidden="true">
+    <div class="carga__mancha carga__mancha--1"></div>
+    <div class="carga__mancha carga__mancha--2"></div>
+    <div class="carga__mancha carga__mancha--3"></div>
+  </div>
+  <div class="carga__escena">
+    <div class="carga__logo" id="carga-logo">
+      <img src={logo} alt="" width="480" height="480" />
+    </div>
+    <svg class="carga__dogo" id="carga-dogo" viewBox="-84 -54 168 108" aria-hidden="true">
+      <defs>
+        <clipPath id="silueta">
+          <path d="M-50-14C-48-38 48-38 50-14Z"></path>
+          <rect x="-68" y="-26" width="136" height="30" rx="15"></rect>
+          <rect x="-60" y="-8" width="120" height="38" rx="19"></rect>
+        </clipPath>
+        <mask id="mordidas" maskUnits="userSpaceOnUse" x="-90" y="-60" width="180" height="120">
+          <rect x="-90" y="-60" width="180" height="120" fill="#fff"></rect>
+          {mordidas.map((m) => (
+            <g class="mordida" fill="#000">
+              <circle cx={m.x} cy={m.y} r="30" />
+              {m.dientes.map(([cx, cy]) => (
+                <circle cx={cx.toFixed(1)} cy={cy.toFixed(1)} r="7" />
+              ))}
+              <rect x={m.x} y="-60" width={100 - m.x} height="120" />
+            </g>
+          ))}
+          <g class="mordida" fill="#000">
+            <rect x="-90" y="-60" width="190" height="120"></rect>
+          </g>
+        </mask>
+      </defs>
+      <g mask="url(#mordidas)">
+        <g stroke="#4a1003" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M-50-14C-48-36 48-36 50-14" fill="#f6b37f"></path>
+          <rect x="-66" y="-24" width="132" height="27" rx="13.5" fill="#e4471f"></rect>
+          <path d="M-54-18h60" stroke="#f47f58" stroke-width="3" fill="none"></path>
+          <path
+            d="M-46-12q5.5-7 11 0t11 0 11 0 11 0 11 0 11 0 11 0 11 0"
+            stroke="#ffcc1a"
+            stroke-width="5"
+            fill="none"
+          ></path>
+          <rect x="-58" y="-8" width="116" height="36" rx="18" fill="#f9c596"></rect>
+          <path d="M-44 17q44 9 88 0" stroke="#e39352" stroke-width="3" fill="none"></path>
+        </g>
+        <!-- borde de cada mordida: el contorno café sigue la forma de los dientes -->
+        <g clip-path="url(#silueta)" fill="none" stroke="#4a1003" stroke-width="7">
+          {mordidas.map((m) => (
+            <g class="mordida-borde">
+              <circle cx={m.x} cy={m.y} r="30" />
+              {m.dientes.map(([cx, cy]) => (
+                <circle cx={cx.toFixed(1)} cy={cy.toFixed(1)} r="7" />
+              ))}
+            </g>
+          ))}
+        </g>
+      </g>
+    </svg>
+    <p class="carga__texto" id="carga-texto">
+      Preparando tu dogo…
+    </p>
+  </div>
+  <button class="carga__saltar" id="carga-saltar" type="button">
+    Saltar{' '}
+    <svg class="icono" aria-hidden="true">
+      <use href="#i-flecha"></use>
+    </svg>
+  </button>
+</div>
+
+<script>
+  const d = document;
+  const html = d.documentElement;
+  const $ = <T extends Element = HTMLElement>(s: string): T | null => d.querySelector<T>(s);
+  const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+  const listo = () => html.classList.add('listo');
+
+  // ?carga solo sirve para volver a ver el loader: se quita de la dirección.
+  const url = new URL(location.href);
+  if (url.searchParams.has('carga')) {
+    url.searchParams.delete('carga');
+    history.replaceState(null, '', url);
+  }
+
+  async function cargar() {
+    const capa = $('#carga');
+    const dogo = $<SVGSVGElement>('#carga-dogo');
+    const texto = $('#carga-texto');
+    const logo = $('#carga-logo');
+    if (!capa || !dogo || !texto || !logo) throw new Error('falta el loader');
+    try {
+      sessionStorage.setItem('gustito-carga', '1');
+    } catch {
+      // sin sessionStorage (modo privado estricto) el loader puede repetirse; no pasa nada
+    }
+
+    let saltado = false;
+    let alSaltar = () => {};
+    const salto = new Promise<void>((r) => (alSaltar = r));
+    const saltar = () => {
+      saltado = true;
+      alSaltar();
+    };
+    capa.addEventListener('pointerdown', saltar, { once: true });
+    addEventListener('keydown', saltar, { once: true });
+
+    const mordidas = [...dogo.querySelectorAll('.mordida')];
+    const bordes = [...dogo.querySelectorAll('.mordida-borde')];
+    const orillas = [34, 0, -36, -70]; // dónde queda el borde de cada mordida (unidades del SVG)
+    const pasos = [160, 300, 300, 300];
+    const pagina = new Promise<void>((r) => {
+      if (d.readyState === 'complete') r();
+      else addEventListener('load', () => r(), { once: true });
+    });
+
+    // El dogo entra con CSS desde el primer cuadro; la primera mordida espera a que termine de entrar,
+    // aunque este script llegue tarde con red lenta.
+    const entrada = dogo.getAnimations().find((a) => (a as CSSAnimation).animationName === 'entra-dogo');
+    await Promise.race([entrada ? entrada.finished : Promise.resolve(), espera(720), salto]);
+
+    for (let i = 0; i < 4 && !saltado; i++) {
+      await Promise.race([espera(pasos[i] ?? 300), salto]);
+      if (i === 3) await Promise.race([pagina, espera(1400), salto]);
+      if (saltado) break;
+      mordidas[i]?.classList.add('on');
+      bordes[i]?.classList.add('on');
+      dogo.animate(
+        [
+          { transform: 'translateX(0) rotate(0)' },
+          { transform: 'translateX(-6px) rotate(-3deg)' },
+          { transform: 'translateX(3px) rotate(1.5deg)' },
+          { transform: 'none' },
+        ],
+        { duration: 280, easing: 'ease-out' },
+      );
+      logo.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.06) rotate(-3deg)' }, { transform: 'scale(1)' }],
+        { duration: 260, easing: 'ease-out' },
+      );
+      migajas(dogo, orillas[i] ?? 0, i === 3 ? 12 : 6);
+      if (i === 3) texto.textContent = '¡Ahí te va!';
+    }
+    if (!saltado) await Promise.race([espera(260), salto]);
+    await salir(logo);
+  }
+
+  /** Migajas que saltan desde la orilla de la mordida. */
+  function migajas(svg: SVGSVGElement, orilla: number, n: number) {
+    const escena = $('.carga__escena');
+    if (!escena) return;
+    const r = svg.getBoundingClientRect();
+    const e = escena.getBoundingClientRect();
+    const x = r.left - e.left + ((orilla + 84) / 168) * r.width;
+    const y = r.top - e.top + r.height * 0.5;
+    for (let k = 0; k < n; k++) {
+      const m = d.createElement('span');
+      m.className = 'migaja';
+      m.style.left = `${x}px`;
+      m.style.top = `${y + (Math.random() - 0.5) * r.height * 0.5}px`;
+      escena.appendChild(m);
+      const dx = 20 + Math.random() * 70;
+      const dy = 30 + Math.random() * 90;
+      const giro = (Math.random() - 0.5) * 540;
+      m.animate(
+        [
+          { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+          {
+            transform: `translate(${dx}px, ${-30 - Math.random() * 30}px) rotate(${giro / 2}deg)`,
+            opacity: 1,
+            offset: 0.35,
+          },
+          { transform: `translate(${dx * 1.4}px, ${dy}px) rotate(${giro}deg)`, opacity: 0 },
+        ],
+        { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.2,.6,.4,1)' },
+      ).onfinish = () => m.remove();
+    }
+  }
+
+  /** El logo del loader vuela a su lugar en el hero y se descubre la página. */
+  async function salir(logo: HTMLElement) {
+    const destino = $('#logo-hero img');
+    html.classList.add('saliendo', 'desde-carga');
+    if (destino) {
+      const a = logo.getBoundingClientRect();
+      const b = destino.getBoundingClientRect();
+      const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+      const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+      const s = b.width / a.width;
+      const vuelo = logo.animate(
+        [
+          { transform: 'translate(0,0) scale(1) rotate(0)' },
+          {
+            transform: `translate(${dx * 0.55}px, ${dy * 0.55 - 30}px) scale(${(1 + s) / 2}) rotate(-10deg)`,
+            offset: 0.55,
+          },
+          { transform: `translate(${dx}px, ${dy}px) scale(${s}) rotate(0)` },
+        ],
+        { duration: 760, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' },
+      );
+      setTimeout(listo, 380);
+      await vuelo.finished.catch(() => {});
+    }
+    html.classList.remove('cargando', 'saliendo');
+    listo();
+    requestAnimationFrame(() => html.classList.remove('desde-carga'));
+  }
+
+  if (html.classList.contains('cargando')) {
+    cargar().catch(() => {
+      html.classList.remove('cargando', 'saliendo');
+      listo();
+    });
+  }
+</script>
+
+<style is:global>
+  .carga {
+    display: none;
+  }
+  html.cargando .carga {
+    display: grid;
+  }
+  html.cargando body {
+    overflow: hidden;
+  }
+  .carga {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    place-items: center;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .carga__fondo {
+    position: absolute;
+    inset: 0;
+    background: #f99a2a;
+    transition: opacity 0.55s var(--ease-out);
+  }
+  .carga__mancha {
+    position: absolute;
+    width: 90vmax;
+    height: 90vmax;
+    border-radius: 50%;
+    will-change: transform;
+  }
+  .carga__mancha--1 {
+    left: -30vmax;
+    top: -40vmax;
+    background: radial-gradient(closest-side, #ffd447, rgb(255 212 71 / 0));
+    animation: mancha1 5s var(--ease-io) infinite alternate;
+  }
+  .carga__mancha--2 {
+    right: -35vmax;
+    bottom: -45vmax;
+    background: radial-gradient(closest-side, #ec6a10, rgb(236 106 16 / 0));
+    animation: mancha2 6s var(--ease-io) infinite alternate;
+  }
+  .carga__mancha--3 {
+    left: 20vmax;
+    top: 10vmax;
+    width: 60vmax;
+    height: 60vmax;
+    background: radial-gradient(closest-side, #ffb43c, rgb(255 180 60 / 0));
+    animation: mancha1 4s var(--ease-io) infinite alternate-reverse;
+  }
+  @keyframes mancha1 {
+    to {
+      transform: translate3d(12vmax, 10vmax, 0) scale(1.15);
+    }
+  }
+  @keyframes mancha2 {
+    to {
+      transform: translate3d(-14vmax, -8vmax, 0) scale(0.9);
+    }
+  }
+  .carga__escena {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: clamp(10px, 2vh, 22px);
+  }
+  .carga__logo {
+    width: clamp(150px, 42vw, 230px);
+    aspect-ratio: 1;
+    position: relative;
+    z-index: 2;
+    transform-origin: 50% 50%;
+  }
+  .carga__logo img {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 12px 18px rgb(74 16 3 / 0.35));
+    animation: entra-logo 0.7s var(--ease-pop) both;
+  }
+  @keyframes entra-logo {
+    from {
+      transform: scale(0.5) rotate(-14deg);
+      opacity: 0;
+    }
+  }
+  .carga__dogo {
+    width: clamp(220px, 62vw, 320px);
+    overflow: visible;
+    animation: entra-dogo 0.45s 0.08s var(--ease-out) backwards;
+  }
+  @keyframes entra-dogo {
+    from {
+      transform: translateY(26px);
+      opacity: 0;
+    }
+  }
+  .mordida,
+  .mordida-borde {
+    opacity: 0;
+  }
+  .mordida.on,
+  .mordida-borde.on {
+    opacity: 1;
+  }
+  .carga__texto {
+    font-weight: 800;
+    font-size: 1.125rem;
+    letter-spacing: 0.01em;
+    color: var(--cafe);
+    min-height: 1.6em;
+    transition: opacity 0.3s;
+  }
+  .carga__saltar {
+    position: absolute;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--cafe);
+    background: rgb(255 243 220 / 0.7);
+    transition:
+      background 0.2s,
+      transform 0.2s var(--ease-out);
+  }
+  .carga__saltar:hover {
+    background: var(--crema);
+    transform: translateY(-2px);
+  }
+  .migaja {
+    position: absolute;
+    width: 9px;
+    height: 7px;
+    border-radius: 45% 55% 40% 60%;
+    background: var(--pan);
+    border: 1.5px solid var(--cafe);
+    pointer-events: none;
+    z-index: 1;
+  }
+  html.saliendo .carga__fondo,
+  html.saliendo .carga__dogo,
+  html.saliendo .carga__texto,
+  html.saliendo .carga__saltar {
+    opacity: 0;
+  }
+  html.saliendo .carga__dogo,
+  html.saliendo .carga__texto,
+  html.saliendo .carga__saltar {
+    transition: opacity 0.25s;
+  }
+  html.saliendo .carga {
+    pointer-events: none;
+  }
+</style>

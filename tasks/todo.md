@@ -115,15 +115,17 @@
 
 **Depende de:** T4 · **Archivos:** `apps/web/src/layouts/Base.astro`, `styles/tokens.css`, `components/Hero.astro`, `components/Ground.astro`, `pages/nuevo.astro` · **Tamaño:** M · **Skills:** `frontend-ui-engineering`, `impeccable`
 
-### T6 · Loader del dogo a mordidas
+### T6 · Loader del dogo a mordidas ✅
 **Qué:** pasar el loader tal cual, con el logo de `settings`: una vez por sesión, se puede saltar y tiene seguro de 7 s.
 
 **Aceptación:**
-- [ ] La primera mordida no ocurre antes de que se vea el dogo.
-- [ ] No aparece en la segunda visita de la sesión ni con movimiento reducido.
-- [ ] No mete CLS.
+- [x] La primera mordida no ocurre antes de que se vea el dogo.
+- [x] No aparece en la segunda visita de la sesión ni con movimiento reducido.
+- [x] No mete CLS.
 
 **Verificar:** `?carga`; red lenta (throttling "Slow 4G").
+
+**Resultado:** el loader salió tal cual del prototipo, con el logo de `settings`, en `/nuevo` (`/nuevo?carga` lo vuelve a mostrar). La entrada del dogo ahora es una animación CSS que arranca desde el primer cuadro, y el script espera a que termine antes de la primera mordida, aunque llegue tarde con red lenta. `Base.astro` recibe `loader` para que solo el inicio lo use. CLS medido: 0 (el hueco de la barra de scroll queda reservado con `scrollbar-gutter: stable`). Se salta tocando o con cualquier tecla, y el seguro de 7 s también quita la capa.
 
 **Depende de:** T5 · **Archivos:** `components/Loader.astro`, `scripts/loader.ts` · **Tamaño:** S · **Skills:** `animate`, `animation-performance`
 

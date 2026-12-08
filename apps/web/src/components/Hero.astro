@@ -111,8 +111,10 @@ const text = describeStatus(status);
   const html = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Entrada del hero: dos cuadros después de pintar (el loader de la T6 la retrasará).
-  requestAnimationFrame(() => requestAnimationFrame(() => html.classList.add('listo')));
+  // Entrada del hero: dos cuadros después de pintar. Si está el loader, él la dispara al salir.
+  if (!html.classList.contains('cargando')) {
+    requestAnimationFrame(() => requestAnimationFrame(() => html.classList.add('listo')));
+  }
 
   // "Abierto ahora" en vivo: si la página queda abierta a las 7, cambia sola.
   const estado = document.querySelector<HTMLElement>('.estado[data-horario]');

@@ -42,6 +42,8 @@ html {
   text-size-adjust: 100%;
   color-scheme: light;
   scrollbar-color: var(--cafe) #f6a648;
+  /* el loader quita el scroll mientras dura: con el hueco reservado, la página no brinca al volver */
+  scrollbar-gutter: stable;
   overflow-x: clip;
 }
 body {

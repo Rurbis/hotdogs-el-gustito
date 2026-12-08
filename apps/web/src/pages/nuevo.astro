@@ -3,6 +3,7 @@
 // Vive en /nuevo mientras se construye; en la T10 pasa a ser el inicio y se borra el prototipo.
 import Ground from '../components/Ground.astro';
 import Hero from '../components/Hero.astro';
+import Loader from '../components/Loader.astro';
 import Base from '../layouts/Base.astro';
 import { loadSiteContent, mediaUrl } from '../lib/content';
 
@@ -14,7 +15,9 @@ const { business, texts } = content;
   title={`${business.name} · ${business.tagline} · Hermosillo`}
   description={texts.heroText}
   icon={mediaUrl(business.logoKey)}
+  loader
 >
+  <Loader logo={mediaUrl(business.logoKey)} />
   <Ground />
   <main id="inicio">
     <Hero content={content} />

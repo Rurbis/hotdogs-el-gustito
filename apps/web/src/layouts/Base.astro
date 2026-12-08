@@ -8,9 +8,11 @@ interface Props {
   description: string;
   /** URL del ícono de la pestaña (el logo de settings). */
   icon?: string;
+  /** La página trae el loader del dogo (solo el inicio). */
+  loader?: boolean;
 }
 
-const { title, description, icon } = Astro.props;
+const { title, description, icon, loader = false } = Astro.props;
 
 // Hasta el lanzamiento (T25) la vista previa no se indexa en Google.
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -29,11 +31,23 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     <Font cssVariable="--font-lobster" preload />
     <Font cssVariable="--font-anton" preload />
     <Font cssVariable="--font-baloo" preload />
-    <script is:inline>
-      // Antes de pintar: activa los estados animables. Red de seguridad: la página nunca se queda tapada.
-      document.documentElement.classList.add('js');
-      setTimeout(function () {
-        document.documentElement.classList.add('listo');
+    <script is:inline define:vars={{ conCarga: loader }}>
+      // Antes de pintar: activa los estados animables y decide si toca el loader (una vez por sesión;
+      // ?carga lo fuerza para volver a verlo). Con movimiento reducido nunca sale.
+      const html = document.documentElement;
+      html.classList.add('js');
+      try {
+        const forzar = new URLSearchParams(location.search).has('carga');
+        const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (conCarga && (forzar || (!quieto && !sessionStorage.getItem('gustito-carga'))))
+          html.classList.add('cargando');
+      } catch {
+        // sin sessionStorage la página sale sin loader
+      }
+      // Red de seguridad: pase lo que pase, la página nunca se queda tapada.
+      setTimeout(() => {
+        html.classList.remove('cargando', 'saliendo');
+        html.classList.add('listo');
       }, 7000);
     </script>
   </head>
