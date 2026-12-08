@@ -213,6 +213,16 @@
 - **Pie:** crédito "Fotos: byFelixJR" armado con los `credit` de `media`. Facebook y TikTok salen solos cuando el dueño los capture (ya tienen su ícono).
 - **Barras:** la barra de escritorio aparece al pasar el hero (en `/eventos`, al pasar el encabezado) y también con el teclado. En celular el café del pie llega hasta abajo, detrás del dock.
 - **`listo` en `Base`:** la entrada de la página ya no depende del hero, así que `/eventos` ya no espera el seguro de 7 s para mostrar el dock.
+- **PageSpeed Insights (8 dic 2026, sitio publicado):**
+
+  | | Rendimiento | Accesibilidad | Recomendaciones | SEO | LCP | CLS |
+  |---|---|---|---|---|---|---|
+  | Celular | 99 | 100 | 100 | 66 | 1.1 s | 0.001 |
+  | Escritorio | 98 | 100 | 100 | 66 | 0.3 s | 0 |
+
+  - El SEO baja solo por "Se bloqueó la indexación": el `noindex` es a propósito hasta el lanzamiento (T25); al quitarlo se vuelve a medir.
+  - En celular el Speed Index es de 3.2 s por la animación del loader; Lighthouse siempre entra como primera visita.
+  - Lo que sugiere: fotos del carrusel más grandes de lo que se ven en celular (el `sizes` dice 52vw y se ven a ~186 px), caché de 1 h en `/media` y 2 CSS que bloquean el render (110 ms).
 
 ### ✅ Punto de control F2: el sitio real está publicado
 - [ ] Se ve igual que la v2, con datos de D1, en la vista previa.
