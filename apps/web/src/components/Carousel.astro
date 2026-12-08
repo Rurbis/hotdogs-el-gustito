@@ -12,8 +12,17 @@ interface Props {
 const { media, settings } = Astro.props;
 const fotos = media.filter((m) => m.inCarousel && m.kind === 'photo');
 const inicial = settings.display === 'ambos' ? settings.firstView : settings.display;
-// Ancho en pantalla: ~52vw en celular (abanico) y hasta 270–320 px en escritorio.
-const sizes = '(max-width: 760px) 52vw, (max-width: 1700px) 20vw, 320px';
+// Ancho de la foto (la tarjeta menos 18 px de papel) en el modo que la muestra más grande:
+// la tira mide clamp(186px, 19vw, 270px) y el abanico 52vw en celular o 17vw hasta 320 px
+// (scripts/carousel.ts). Así un celular baja la de 360 y no la de 540.
+const sizes = [
+  '(max-width: 760px) calc(52vw - 18px)',
+  '(max-width: 979px) 168px',
+  '(max-width: 1421px) calc(19vw - 18px)',
+  '(max-width: 1588px) 252px',
+  '(max-width: 1882px) calc(17vw - 18px)',
+  '302px',
+].join(', ');
 ---
 
 {fotos.length > 0 && (

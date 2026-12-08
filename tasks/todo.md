@@ -222,7 +222,8 @@
 
   - El SEO baja solo por "Se bloqueó la indexación": el `noindex` es a propósito hasta el lanzamiento (T25); al quitarlo se vuelve a medir.
   - En celular el Speed Index es de 3.2 s por la animación del loader; Lighthouse siempre entra como primera visita.
-  - Lo que sugiere: fotos del carrusel más grandes de lo que se ven en celular (el `sizes` dice 52vw y se ven a ~186 px), caché de 1 h en `/media` y 2 CSS que bloquean el render (110 ms).
+  - Lo que sugiere: caché de 1 h en `/media` y 2 CSS que bloquean el render (110 ms).
+  - Las fotos del carrusel se bajaban más grandes de lo que se ven en celular: el `sizes` ya sigue el ancho real de la foto en la tira y en el abanico, y un celular baja la de 360 en vez de la de 540. Se probó a 375, 700, 900, 1280 y 1920 px que nunca pide menos de lo que se ve.
 
 ### ✅ Punto de control F2: el sitio real está publicado
 - [ ] Se ve igual que la v2, con datos de D1, en la vista previa.
