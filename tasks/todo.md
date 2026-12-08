@@ -224,6 +224,7 @@
   - En celular el Speed Index es de 3.2 s por la animación del loader; Lighthouse siempre entra como primera visita.
   - Lo que sugiere: caché de 1 h en `/media` y 2 CSS que bloquean el render (110 ms).
   - Las fotos del carrusel se bajaban más grandes de lo que se ven en celular: el `sizes` ya sigue el ancho real de la foto en la tira y en el abanico, y un celular baja la de 360 en vez de la de 540. Se probó a 375, 700, 900, 1280 y 1920 px que nunca pide menos de lo que se ve.
+  - Segunda medición, ya con el ajuste: lo que sobraba en fotos bajó de 364 a 59 KiB en celular (lo que queda es sobre todo el logo del loader). Celular 96 / 100 / 100 / 66 y escritorio 97 / 100 / 100 / 66; la baja de 99 a 96 es la variación normal de PageSpeed entre corridas (el bloqueo subió de 0 a 80 ms y el Speed Index cambia con la animación del loader).
 
 ### ✅ Punto de control F2: el sitio real está publicado
 - [ ] Se ve igual que la v2, con datos de D1, en la vista previa.
