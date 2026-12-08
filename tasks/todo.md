@@ -172,9 +172,11 @@
 - El mapa con selector de sucursal: dirección y pin desde D1, la cortinilla al cambiar y el botón "Cómo llegar".
 - El horario de cada sucursal y el bloque de WhatsApp.
 - El pie, la barra fija de escritorio y el dock de celular.
+- El pie da crédito a los fotógrafos que salgan en `media.credit` (hoy: byFelixJR).
 
 **Aceptación:**
 - [ ] Agregar una tercera sucursal en D1 la muestra sin tocar código.
+- [ ] El crédito de las fotos sale del campo `credit`, sin texto fijo.
 - [ ] Se ve igual que la v2.
 
 **Verificar:** Lighthouse móvil ≥ 90 / 95 / 100 / 95; LCP < 2.5 s; CLS < 0.1.

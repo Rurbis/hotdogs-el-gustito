@@ -15,6 +15,9 @@ import type {
   TextsSettings,
 } from '../../packages/shared/src/schema.ts';
 
+/** Fotos de la sesión del evento (diciembre 2026). */
+const FOTOGRAFO = 'byFelixJR';
+
 const SIETE_PM = 19 * 60;
 const ONCE_PM = 23 * 60;
 const MEDIANOCHE = 24 * 60;
@@ -194,6 +197,7 @@ export const seedData: SeedData = {
       alt: 'Dogo estilo Sonora con papas a la francesa, recién servido, con el vapor de la plancha detrás',
       caption: 'Recién salido',
       inCarousel: true,
+      credit: FOTOGRAFO,
     },
     {
       file: 'plancha-tocino',
@@ -203,6 +207,7 @@ export const seedData: SeedData = {
       alt: 'Pinzas volteando las salchichas envueltas en tocino sobre la plancha',
       caption: 'Envueltos en tocino',
       inCarousel: true,
+      credit: FOTOGRAFO,
     },
     {
       file: 'boneless-papas',
@@ -221,6 +226,7 @@ export const seedData: SeedData = {
       alt: 'Un dogo con chile güero asado y papas pasa de la mano del cocinero a las manos del cliente',
       caption: 'Directo a tu mano',
       inCarousel: true,
+      credit: FOTOGRAFO,
     },
     {
       file: 'cocinero-logo',
@@ -230,6 +236,7 @@ export const seedData: SeedData = {
       alt: 'El cocinero de El Gustito, con la camiseta del logo, atento a la plancha',
       caption: 'Hecho al momento',
       inCarousel: true,
+      credit: FOTOGRAFO,
     },
     {
       file: 'carrito-mural',
@@ -249,6 +256,7 @@ export const seedData: SeedData = {
       alt: 'Dogo con chile güero asado encima y papas a la francesa, en la mano',
       caption: 'Con su chile güero',
       inCarousel: true,
+      credit: FOTOGRAFO,
     },
     {
       file: 'sale-con-papas',
@@ -258,6 +266,7 @@ export const seedData: SeedData = {
       alt: 'El cocinero, bajo el toldo rojo, sirve un dogo con papas en su charola',
       caption: 'Sale uno con papas',
       inCarousel: true,
+      credit: FOTOGRAFO,
     },
     {
       file: 'carrito-dia',
@@ -277,6 +286,7 @@ export const seedData: SeedData = {
       alt: 'Dos del equipo de El Gustito trabajando de noche en el carrito, uno con un dogo en la mano',
       caption: 'El equipo',
       inCarousel: true,
+      credit: FOTOGRAFO,
     },
     {
       file: 'barra-toppings',
@@ -296,6 +306,7 @@ export const seedData: SeedData = {
       alt: "El logo de Hot Dog's El Gustito en la camiseta negra del equipo",
       caption: 'Hecho con gusto',
       inCarousel: true,
+      credit: FOTOGRAFO,
     },
     {
       file: 'dogo-recorte',
@@ -310,6 +321,7 @@ export const seedData: SeedData = {
       width: 720,
       height: 720,
       alt: 'Dogo recién armado sobre una cama de papas a la francesa',
+      credit: FOTOGRAFO,
     },
     {
       file: 'carrito-cocinero',
@@ -317,6 +329,7 @@ export const seedData: SeedData = {
       width: 720,
       height: 720,
       alt: 'El cocinero en el carrito de noche, bajo el toldo rojo y las luces',
+      credit: FOTOGRAFO,
     },
   ],
 };

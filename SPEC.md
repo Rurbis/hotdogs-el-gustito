@@ -278,7 +278,7 @@ export function isOpenAt(schedule: DaySchedule[], now: Date, tz = "America/Hermo
 - [ ] **Sucursales**: confirmar direcciones, horario de la Sucursal 2 y días de descanso. ¿"Pueblo Dorado" y "Parque Infantil" son puntos fijos o eventos? ¿Hasta dónde llega el servicio a domicilio?
 - [ ] **Fotos y videos originales** del cel. Mandarlos por Google Drive, o por WhatsApp **como documento** para que no se compriman.
 - [x] **Fotos del amigo fotógrafo** y permiso de uso: llegaron 19 el 2026-12-07; se usan 10 (8 en el carrusel y 2 en las pestañas del menú), recortadas y sin metadatos.
-- [ ] **Crédito del fotógrafo**: cómo quiere aparecer (nombre / Instagram).
+- [x] **Crédito del fotógrafo**: **byFelixJR** (en el pie de página y en el campo `credit` de cada foto).
 - [ ] **Logo en alta calidad** (PNG grande, SVG o el archivo de Canva o del diseñador).
 - [ ] **Historia breve**: desde cuándo, quién es el doguero, qué los hace distintos.
 - [ ] **Redes**: links de Facebook y TikTok.

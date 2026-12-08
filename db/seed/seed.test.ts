@@ -95,6 +95,12 @@ describe('seed', () => {
     expect(content.media[0]).toMatchObject({ r2Key: 'seed/dogo-papas-vapor', contentType: 'image/webp' });
   });
 
+  it('da crédito al fotógrafo en las 10 fotos de la sesión del evento', async () => {
+    const content = await getSiteContent(asD1(db), TODAY);
+    expect(content.media.filter((m) => m.credit === 'byFelixJR')).toHaveLength(10);
+    expect(content.media.find((m) => m.r2Key === 'seed/boneless-papas')?.credit).toBeNull();
+  });
+
   it('trae los ajustes del negocio y las listas de eventos, y ninguna reseña inventada', async () => {
     const content = await getSiteContent(asD1(db), TODAY);
     expect(content.business).toMatchObject({ whatsapp: '526621731333', logoKey: 'seed/logo' });

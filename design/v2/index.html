@@ -129,7 +129,7 @@ html.saliendo .carga { pointer-events: none; }
 .btn--grande { min-height: 64px; padding: 16px 34px; font-size: 1.25rem; }
 
 /* ============ cabecera y hero ============ */
-.hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto auto minmax(300px, 1fr); justify-items: center;
+.hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(300px, 1fr); justify-items: center;
   padding: clamp(12px, 2.2vh, 26px) var(--m) 0; overflow-x: clip; }
 .cabeza { width: min(1180px, 100%); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: calc(clamp(128px, 23vh, 212px) * .34 + 28px); }
 .cabeza nav { display: flex; gap: clamp(14px, 2.4vw, 34px); align-items: center; }
@@ -182,7 +182,8 @@ html.js:not(.listo) .logo { opacity: 0; transform: scale(.55) rotate(-16deg); }
 html.cargando .logo { opacity: 0; }
 
 /* ============ carrusel: tira inclinada o abanico (el dueño decide en el panel) ============ */
-.escenario { position: relative; width: 100vw; min-height: clamp(310px, 44vh, 470px); align-self: stretch; margin-top: clamp(14px, 2.6vh, 34px); }
+/* el carrusel sale a las orillas con margen negativo: con width:100vw la columna crecía y todo el hero quedaba corrido a la derecha */
+.escenario { position: relative; justify-self: stretch; margin-inline: calc(-1 * var(--m)); min-height: clamp(310px, 44vh, 470px); align-self: stretch; margin-top: clamp(14px, 2.6vh, 34px); }
 .escenario.con-vista { margin-bottom: 58px; }
 .marco { position: absolute; inset: 0; }
 .carrusel { --w: clamp(186px, 19vw, 270px); }
@@ -829,7 +830,7 @@ html.js [data-rev="cae"]:not(.is-in) { opacity: 0; transform: translateY(-36px) 
   </div>
   <div class="pie__abajo">
     <p>Hot Dog's El Gustito · Hermosillo, Sonora</p>
-    <p>Prototipo · algunas fotos son provisionales, tomadas de su Instagram</p>
+    <p>Prototipo · Fotos del evento por byFelixJR; las demás, provisionales de su Instagram</p>
   </div>
 </footer>
 

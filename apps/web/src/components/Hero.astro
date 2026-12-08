@@ -154,6 +154,8 @@ const text = describeStatus(status);
     position: relative;
     min-height: 100svh;
     display: grid;
+    /* una sola columna del ancho disponible: el carrusel (T7) sale a las orillas con margen negativo, no con 100vw */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(300px, 1fr);
     justify-items: center;
     padding: clamp(12px, 2.2vh, 26px) var(--m) 0;
