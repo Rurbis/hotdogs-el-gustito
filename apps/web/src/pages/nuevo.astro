@@ -5,6 +5,7 @@ import Carousel from '../components/Carousel.astro';
 import Ground from '../components/Ground.astro';
 import Hero from '../components/Hero.astro';
 import Loader from '../components/Loader.astro';
+import Menu from '../components/Menu.astro';
 import Base from '../layouts/Base.astro';
 import { loadSiteContent, mediaUrl } from '../lib/content';
 
@@ -24,5 +25,6 @@ const { business, texts } = content;
     <Hero content={content}>
       <Carousel media={content.media} settings={content.carousel} />
     </Hero>
+    <Menu content={content} />
   </main>
 </Base>

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   businessSettingsSchema,
   carouselSettingsSchema,
+  menuSettingsSchema,
   clockSchema,
   dayHoursInputSchema,
   dayHoursSchema,
@@ -186,5 +187,19 @@ describe('businessSettingsSchema', () => {
 
   it('rechaza un WhatsApp incompleto', () => {
     expect(businessSettingsSchema.safeParse({ ...base, whatsapp: '173 1333' }).success).toBe(false);
+  });
+});
+
+describe('menuSettingsSchema', () => {
+  it('sin ajuste no hay fotos, y una foto no es recorte si no se dice', () => {
+    expect(menuSettingsSchema.parse({})).toEqual({ photos: {} });
+    expect(menuSettingsSchema.parse({ photos: { dogos: { key: 'seed/dogo' } } })).toEqual({
+      photos: { dogos: { key: 'seed/dogo', cutout: false } },
+    });
+  });
+
+  it('rechaza slugs y claves de archivo inválidos', () => {
+    expect(menuSettingsSchema.safeParse({ photos: { Dogos: { key: 'seed/dogo' } } }).success).toBe(false);
+    expect(menuSettingsSchema.safeParse({ photos: { dogos: { key: '../fuera' } } }).success).toBe(false);
   });
 });

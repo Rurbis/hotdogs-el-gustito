@@ -209,17 +209,33 @@ export const carouselSettingsSchema = z.object({
   firstView: z.enum(['tira', 'abanico']).default('tira'),
 });
 
+/** Foto de cada pestaña del menú, por slug de categoría. Sin foto, la pestaña usa la de al lado. */
+export const menuSettingsSchema = z.object({
+  photos: z
+    .record(
+      slugSchema,
+      z.object({
+        key: r2KeySchema,
+        /** Recorte con fondo transparente: se ve suelto y sin marco de foto. */
+        cutout: z.boolean().default(false),
+      }),
+    )
+    .default({}),
+});
+
 /** Cada clave de la tabla `settings` con su esquema. */
 export const settingsSchemas = {
   business: businessSettingsSchema,
   texts: textsSettingsSchema,
   carousel: carouselSettingsSchema,
+  menu: menuSettingsSchema,
 } as const;
 
 export type SettingsKey = keyof typeof settingsSchemas;
 export type BusinessSettings = z.output<typeof businessSettingsSchema>;
 export type TextsSettings = z.output<typeof textsSettingsSchema>;
 export type CarouselSettings = z.output<typeof carouselSettingsSchema>;
+export type MenuSettings = z.output<typeof menuSettingsSchema>;
 export type LocationInput = z.input<typeof locationSchema>;
 export type NoticeInput = z.input<typeof noticeSchema>;
 export type MenuCategoryInput = z.input<typeof menuCategorySchema>;

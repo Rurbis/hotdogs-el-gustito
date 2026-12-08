@@ -1,0 +1,518 @@
+---
+// La pizarra del menú: una pestaña por categoría (las vacías no salen), el switch "Solo / Con papas"
+// para las que tienen ese precio, y la foto con su sello. Todo sale de D1; la foto de cada pestaña
+// está en settings → menu. La lógica vive en src/scripts/menu.ts.
+import {
+  formatPesos,
+  hasFriesPrice,
+  mediaSrcset,
+  menuStamp,
+  type MenuStamp,
+  type SiteContent,
+} from '@gustito/shared';
+import { mediaUrl } from '../lib/content';
+
+interface Props {
+  content: SiteContent;
+}
+
+interface Foto {
+  key: string;
+  src: string;
+  srcset: string;
+  alt: string;
+  width: number;
+  height: number;
+  focus: string | null;
+  cutout: boolean;
+}
+
+const { menu, menuPhotos, media, texts } = Astro.props.content;
+const categorias = menu.filter((c) => c.items.length > 0);
+
+const porClave = new Map(media.filter((m) => m.kind === 'photo').map((m) => [m.r2Key, m]));
+const fotoDe = (slug: string): Foto | null => {
+  const elegida = menuPhotos[slug];
+  const m = elegida && porClave.get(elegida.key);
+  if (!elegida || !m) return null;
+  return {
+    key: m.r2Key,
+    src: mediaUrl(m.r2Key),
+    srcset: mediaSrcset(mediaUrl, m.r2Key, m.width),
+    alt: m.alt,
+    width: m.width,
+    height: m.height,
+    focus: m.focus,
+    cutout: elegida.cutout,
+  };
+};
+// Una pestaña sin foto (o con una foto que ya se borró) usa la de la pestaña anterior, o la siguiente.
+const propias = categorias.map((c) => fotoDe(c.slug));
+const fotos = propias.map(
+  (f, i) => f ?? propias.slice(0, i).findLast(Boolean) ?? propias.slice(i + 1).find(Boolean) ?? null,
+);
+
+const sello = (s: MenuStamp | null) => (s ? `${s.label}|${s.price}` : undefined);
+const primera = categorias[0];
+const foto = fotos[0];
+const selloInicial = primera ? menuStamp(primera.items) : null;
+const sizes = '(max-width: 1020px) min(70vw, 300px), 360px';
+---
+
+{primera && (
+  <section class="seccion menu" id="menu" aria-labelledby="menu-t">
+    <div class="pizarra oscuro">
+      <h2 class="banda banda--mostaza" id="menu-t" data-rev="banda">
+        Menú
+      </h2>
+      <div class="menu__barra">
+        <div class="pestanas" role="tablist" aria-label="Categorías del menú">
+          {categorias.map((c, i) => {
+            const f = fotos[i];
+            return (
+              <button
+                type="button"
+                class="pestana"
+                role="tab"
+                id={`t-${c.slug}`}
+                aria-controls={`p-${c.slug}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? undefined : -1}
+                data-papas={hasFriesPrice(c.items) ? '' : undefined}
+                data-sello={sello(menuStamp(c.items))}
+                data-sello-papas={hasFriesPrice(c.items) ? sello(menuStamp(c.items, true)) : undefined}
+                data-foto={f?.key}
+                data-foto-src={f?.src}
+                data-foto-srcset={f?.srcset}
+                data-foto-alt={f?.alt}
+                data-foto-ancho={f?.width}
+                data-foto-alto={f?.height}
+                data-foto-foco={f?.focus ?? undefined}
+                data-recorte={f?.cutout ? '' : undefined}
+              >
+                {c.name}
+              </button>
+            );
+          })}
+        </div>
+        <div
+          class="switch"
+          data-v="solo"
+          role="group"
+          aria-label="Precio solo o con papas"
+          hidden={!hasFriesPrice(primera.items)}
+        >
+          <button type="button" data-v="solo" aria-pressed="true">
+            Solo
+          </button>
+          <button type="button" data-v="papas" aria-pressed="false">
+            Con papas
+          </button>
+        </div>
+      </div>
+
+      <div class:list={['menu__cuerpo', { 'sin-foto': !foto }]}>
+        <div class="menu__paneles">
+          {categorias.map((c, i) => {
+            const conPapas = hasFriesPrice(c.items);
+            return (
+              <div
+                class="menu__panel"
+                role="tabpanel"
+                id={`p-${c.slug}`}
+                aria-labelledby={`t-${c.slug}`}
+                tabindex="0"
+                hidden={i !== 0}
+              >
+                <h3 class="menu__cat">{c.name}</h3>
+                <ul class:list={['lista', { 'lista--una': c.items.length <= 4 }]}>
+                  {c.items.map((item) => {
+                    const nota =
+                      item.description ??
+                      (conPapas && item.priceWithFries === null ? 'solo, sin papas' : null);
+                    return (
+                      <li>
+                        <span class="n">
+                          {item.name}
+                          {nota && <small>{nota}</small>}
+                        </span>
+                        <span class="lider" aria-hidden="true" />
+                        <span
+                          class="p"
+                          data-solo={formatPesos(item.price)}
+                          data-papas={
+                            item.priceWithFries === null ? undefined : formatPesos(item.priceWithFries)
+                          }
+                        >
+                          {formatPesos(item.price)}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {c.extras.length > 0 && (
+                  <Fragment>
+                    {c.extrasTitle && <h3>{c.extrasTitle}</h3>}
+                    <ul class="salsas">
+                      {c.extras.map((extra) => (
+                        <li>{extra}</li>
+                      ))}
+                    </ul>
+                  </Fragment>
+                )}
+              </div>
+            );
+          })}
+          <p class="menu__nota">{texts.menuNote}</p>
+        </div>
+
+        {foto && (
+          <figure class:list={['menu__foto', { 'es-recorte': foto.cutout }]} data-rev="cae">
+            <span class="cinta" aria-hidden="true" />
+            <div class="print">
+              <img
+                src={foto.src}
+                srcset={foto.srcset}
+                sizes={sizes}
+                alt={foto.alt}
+                width={foto.width}
+                height={foto.height}
+                loading="lazy"
+                decoding="async"
+                data-foto={foto.key}
+                style={foto.focus ? `object-position:${foto.focus}` : undefined}
+              />
+            </div>
+            {selloInicial && (
+              <p class="sello" data-rev="pop" style="--i:3" aria-hidden="true">
+                <span>{selloInicial.label}</span>
+                <b>{selloInicial.price}</b>
+              </p>
+            )}
+          </figure>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  import { iniciarMenu } from '../scripts/menu';
+
+  const menu = document.querySelector<HTMLElement>('#menu');
+  if (menu) iniciarMenu(menu);
+</script>
+
+<style is:global>
+  .menu {
+    scroll-margin-top: 24px;
+  }
+  .pizarra {
+    position: relative;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: clamp(64px, 7vw, 92px) clamp(20px, 5vw, 64px) clamp(32px, 5vw, 60px);
+    background: var(--cafe);
+    color: var(--crema);
+    border-radius: 34px;
+    box-shadow:
+      0 34px 60px -26px rgb(60 12 2 / 0.65),
+      0 4px 12px rgb(60 12 2 / 0.25);
+  }
+  /* la costura de gis alrededor de la pizarra */
+  .pizarra::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border: 2px dashed rgb(255 228 181 / 0.24);
+    border-radius: 24px;
+    pointer-events: none;
+  }
+  .pizarra > .banda {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% -52%;
+    white-space: nowrap;
+  }
+
+  .menu__barra {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: clamp(22px, 3vw, 36px);
+  }
+  .pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pestana {
+    min-height: 44px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 1.0625rem;
+    color: var(--crema);
+    border: 2px solid rgb(255 228 181 / 0.4);
+    transition:
+      background 0.2s,
+      color 0.2s,
+      border-color 0.2s,
+      transform 0.2s var(--ease-out);
+  }
+  .pestana:hover {
+    border-color: var(--crema-2);
+    transform: translateY(-2px);
+  }
+  .pestana:active {
+    transform: scale(0.96);
+    transition-duration: 0.08s;
+  }
+  .pestana[aria-selected='true'] {
+    background: var(--mostaza);
+    border-color: var(--mostaza);
+    color: var(--cafe);
+  }
+
+  /* switch Solo / Con papas: la pastilla crema corre al lado elegido */
+  .switch {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgb(255 243 220 / 0.12);
+    border: 2px solid rgb(255 228 181 / 0.4);
+  }
+  .switch::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 999px;
+    background: var(--crema);
+    transition: transform 0.45s var(--ease-out);
+  }
+  .switch[data-v='papas']::before {
+    transform: translateX(100%);
+  }
+  .switch button {
+    position: relative;
+    min-height: 40px;
+    padding: 8px 18px;
+    font-weight: 800;
+    color: var(--crema);
+    white-space: nowrap;
+    transition: color 0.3s;
+  }
+  .switch button[aria-pressed='true'] {
+    color: var(--cafe);
+  }
+  .switch[hidden] {
+    display: none;
+  }
+
+  .menu__cuerpo {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+  }
+  .menu__cuerpo.sin-foto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .menu__panel:focus-visible {
+    outline-offset: 10px;
+  }
+  /* el nombre de la categoría solo hace falta sin JS, cuando se ven todas una tras otra */
+  html.js .menu__cat {
+    display: none;
+  }
+  html:not(.js) .menu__barra {
+    display: none;
+  }
+  html:not(.js) .menu__panel[hidden] {
+    display: block;
+    margin-top: 28px;
+  }
+
+  .lista {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px clamp(24px, 4vw, 48px);
+  }
+  .lista--una {
+    grid-template-columns: 1fr;
+    max-width: 30rem;
+  }
+  .lista li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 7px 0;
+  }
+  .lista .n {
+    font-weight: 700;
+    font-size: 1.125rem;
+    line-height: 1.3;
+  }
+  .lista .n small {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--crema-2);
+  }
+  .lista .lider {
+    flex: 1;
+    min-width: 16px;
+    border-bottom: 2px dotted rgb(255 228 181 / 0.38);
+    transform: translateY(-5px);
+  }
+  .lista .p {
+    display: inline-block;
+    min-width: 3.2ch;
+    text-align: right;
+    font-family: var(--f-titulo);
+    font-size: 1.5rem;
+    letter-spacing: 0.02em;
+    color: var(--mostaza);
+    font-variant-numeric: tabular-nums;
+    backface-visibility: hidden;
+  }
+  .menu__panel h3 {
+    margin: 22px 0 6px;
+    font-family: var(--f-titulo);
+    font-weight: 400;
+    font-size: 1.5rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--crema);
+  }
+  .menu__panel h3:first-child {
+    margin-top: 0;
+  }
+  .salsas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .salsas li {
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgb(255 243 220 / 0.12);
+    border: 1.5px solid rgb(255 228 181 / 0.35);
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+  .menu__nota {
+    margin-top: 18px;
+    font-size: 0.95rem;
+    color: var(--crema-2);
+  }
+
+  .menu__foto {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 360px);
+  }
+  .menu__foto .print {
+    transform: rotate(3deg);
+  }
+  .menu__foto .print img {
+    aspect-ratio: 1;
+  }
+  .menu__foto .cinta {
+    top: -12px;
+    left: 50%;
+    translate: -50% 0;
+    rotate: -4deg;
+  }
+  .menu__foto .sello {
+    left: -26px;
+    bottom: 6px;
+  }
+  .menu__foto .sello[hidden] {
+    display: none;
+  }
+  /* un recorte sin fondo va suelto, sin marco ni cinta */
+  .menu__foto.es-recorte .print {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    transform: rotate(-6deg);
+  }
+  .menu__foto.es-recorte .print img {
+    aspect-ratio: auto;
+    background: none;
+    filter: drop-shadow(0 22px 22px rgb(0 0 0 / 0.45));
+  }
+  .menu__foto.es-recorte .cinta {
+    display: none;
+  }
+
+  /* en escritorio los paneles se apilan en la misma celda: la pizarra no cambia de alto al cambiar de pestaña */
+  @media (min-width: 1021px) {
+    /* con o sin switch, la barra mide lo mismo */
+    .menu__barra {
+      min-height: 52px;
+    }
+    html.js .menu__paneles {
+      display: grid;
+      align-content: start;
+    }
+    html.js .menu__panel {
+      grid-area: 1 / 1;
+    }
+    html.js .menu__panel[hidden] {
+      display: block;
+      visibility: hidden;
+    }
+    /* valor propio y no heredado: Chrome no le pasa el cambio del panel a una fila que ya se está animando */
+    html.js .menu__panel:not([hidden]) li {
+      visibility: visible;
+    }
+    html.js .menu__nota {
+      grid-area: 2 / 1;
+    }
+  }
+  @media (max-width: 1020px) {
+    .menu__cuerpo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .menu__foto {
+      width: min(70%, 300px);
+    }
+  }
+  @media (max-width: 760px) {
+    .lista {
+      grid-template-columns: 1fr;
+    }
+    .pizarra {
+      border-radius: 26px;
+    }
+    .pizarra > .banda {
+      font-size: 2.3rem;
+    }
+    .menu__barra {
+      justify-content: center;
+    }
+    .pestanas {
+      justify-content: center;
+    }
+    .pestana {
+      padding: 9px 16px;
+    }
+    .menu__foto .sello {
+      left: -14px;
+      width: 116px;
+    }
+  }
+</style>

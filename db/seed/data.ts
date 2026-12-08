@@ -29,6 +29,8 @@ export interface SeedData {
   business: Omit<BusinessSettings, 'logoKey'> & { logoFile: string };
   texts: TextsSettings;
   carousel: CarouselSettings;
+  /** Foto de cada pestaña del menú: slug de la categoría → archivo del seed. */
+  menuPhotos: Record<string, { file: string; cutout?: boolean }>;
   locations: LocationInput[];
   menu: (MenuCategoryInput & { items: MenuItemInput[] })[];
   eventPackages: EventPackageInput[];
@@ -59,6 +61,13 @@ export const seedData: SeedData = {
     eventsIntro: 'Llevamos nuestros dogos hasta tu evento para que tú solamente te preocupes por disfrutar.',
   },
   carousel: { display: 'ambos', firstView: 'tira' },
+  menuPhotos: {
+    dogos: { file: 'dogo-recorte', cutout: true },
+    papas: { file: 'papas-dogo' },
+    boneless: { file: 'boneless-papas' },
+    ensalada: { file: 'carrito-cocinero' },
+    bebidas: { file: 'carrito-cocinero' },
+  },
   locations: [
     {
       slug: 'san-javier',

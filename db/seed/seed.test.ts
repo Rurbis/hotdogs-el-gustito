@@ -95,6 +95,27 @@ describe('seed', () => {
     expect(content.media[0]).toMatchObject({ r2Key: 'seed/dogo-papas-vapor', contentType: 'image/webp' });
   });
 
+  it('esconde los productos no disponibles; una categoría sin ninguno queda vacía', async () => {
+    db.exec("UPDATE menu_items SET is_available = 0 WHERE name = 'Sencillo'");
+    db.exec(
+      "UPDATE menu_items SET is_available = 0 WHERE category_id = (SELECT id FROM menu_categories WHERE slug = 'ensalada')",
+    );
+    const { menu } = await getSiteContent(asD1(db), TODAY);
+    const dogos = menu.find((c) => c.slug === 'dogos');
+    expect(dogos?.items.map((i) => i.name)).not.toContain('Sencillo');
+    expect(dogos?.items).toHaveLength(12);
+    // El componente del menú no saca pestaña para una categoría vacía.
+    expect(menu.find((c) => c.slug === 'ensalada')?.items).toEqual([]);
+  });
+
+  it('le da foto a cada pestaña del menú, y todas existen en la biblioteca', async () => {
+    const content = await getSiteContent(asD1(db), TODAY);
+    const keys = new Set(content.media.map((m) => m.r2Key));
+    expect(Object.keys(content.menuPhotos)).toEqual(content.menu.map((c) => c.slug));
+    for (const photo of Object.values(content.menuPhotos)) expect(keys.has(photo.key)).toBe(true);
+    expect(content.menuPhotos.dogos).toEqual({ key: 'seed/dogo-recorte', cutout: true });
+  });
+
   it('da crédito al fotógrafo en las 10 fotos de la sesión del evento', async () => {
     const content = await getSiteContent(asD1(db), TODAY);
     expect(content.media.filter((m) => m.credit === 'byFelixJR')).toHaveLength(10);

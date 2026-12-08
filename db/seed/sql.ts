@@ -12,6 +12,7 @@ import {
   mediaSchema,
   menuCategorySchema,
   menuItemSchema,
+  menuSettingsSchema,
   textsSettingsSchema,
   type EventListKind,
 } from '../../packages/shared/src/schema.ts';
@@ -67,6 +68,14 @@ export function buildSeedSql(
     business: businessSettingsSchema.parse({ ...business, logoKey: seedKey(logoFile) }),
     texts: textsSettingsSchema.parse(data.texts),
     carousel: carouselSettingsSchema.parse(data.carousel),
+    menu: menuSettingsSchema.parse({
+      photos: Object.fromEntries(
+        Object.entries(data.menuPhotos).map(([slug, { file, cutout }]) => [
+          slug,
+          { key: seedKey(file), cutout },
+        ]),
+      ),
+    }),
   };
   for (const [key, value] of Object.entries(settings)) {
     lines.push(insert('settings', { key, value: JSON.stringify(value) }));

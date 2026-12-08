@@ -54,5 +54,10 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   <body>
     <Icons />
     <slot />
+    <script>
+      import { iniciarEntradas } from '../scripts/reveal';
+
+      iniciarEntradas();
+    </script>
   </body>
 </html>

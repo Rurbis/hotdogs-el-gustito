@@ -150,15 +150,22 @@
 
 **Depende de:** T5 · **Archivos:** `components/Carousel.astro`, `scripts/carousel.ts`, `pages/media/[...key].ts` · **Tamaño:** M · **Skills:** `animate`, `frontend-ui-engineering`
 
-### T8 · Menú
+### T8 · Menú ✅
 **Qué:** la pizarra con pestañas por categoría, el switch "Solo / Con papas" (solo para lo que tiene precio con papas), la foto por categoría y la nota de salsas.
 
 **Aceptación:**
-- [ ] Todo sale de D1.
-- [ ] Los productos marcados como no disponibles no aparecen.
-- [ ] Las pestañas se usan con el teclado (patrón ARIA tabs).
+- [x] Todo sale de D1.
+- [x] Los productos marcados como no disponibles no aparecen.
+- [x] Las pestañas se usan con el teclado (patrón ARIA tabs).
 
 **Verificar:** E2E: cambiar de pestaña y de precio.
+
+**Resultado:** la pizarra pasó del prototipo a `Menu.astro` + `scripts/menu.ts`, con una pestaña por categoría de D1 (Dogos, Papas, Boneless, Ensalada y Bebidas). Se probó en el navegador: clic, flechas, Inicio y Fin; el switch cambia los 13 precios de los dogos y el sello; cambiar rápido de pestaña no deja la foto a medias. En la base local, apagar "Sencillo" y "Ensalada" quita el producto y la pestaña completa.
+- **Foto de cada pestaña:** nuevo ajuste `settings → menu` (`{ photos: { <slug>: { key, cutout } } }`), sin migrar la tabla. `cutout` es para un recorte sin fondo como el dogo, que va suelto y sin marco. Una pestaña sin foto usa la de al lado. El panel lo edita en la T12.
+- **Sello:** se calcula del menú (`packages/shared/src/menu.ts`): "desde $50" (en los dogos solo cuentan los que llevan papas, para no decir "desde $15" por el winie), "nomás $35" si todo cuesta igual y "con papas +$10" con el switch.
+- **Sin JS** se ven todas las categorías una tras otra, con su nombre.
+- En escritorio los paneles se apilan en la misma celda, así la pizarra no cambia de alto al cambiar de pestaña.
+- Las piezas que van a repetir las demás secciones (`.seccion`, `.banda`, `.print`, `.cinta`, `.sello` y las entradas `data-rev` con `scripts/reveal.ts`) quedaron en `tokens.css` y `Base.astro`.
 
 **Depende de:** T5 · **Archivos:** `components/Menu.astro`, `scripts/menu.ts` · **Tamaño:** M
 
@@ -212,7 +219,7 @@
 **Depende de:** T4 · **Archivos:** `apps/admin/*`, `apps/admin/src/middleware.ts`, `docs/decisions/0002-access.md` · **Tamaño:** M · **Skills:** `security-and-hardening`
 
 ### T12 · Menú y precios
-**Qué:** CRUD de categorías y productos, con precio solo y con papas, disponible sí/no, orden con arrastrar o flechas y salsas.
+**Qué:** CRUD de categorías y productos, con precio solo y con papas, disponible sí/no, orden con arrastrar o flechas y salsas. También la foto de cada pestaña (ajuste `settings → menu`, ver T8).
 
 **Aceptación:**
 - [ ] Cambiar un precio toma menos de 1 minuto en el celular.
