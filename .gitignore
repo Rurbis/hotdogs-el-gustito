@@ -21,3 +21,6 @@ Thumbs.db
 # Caché del detector de diseño y ajustes locales de Claude
 .impeccable/hook.cache.json
 .claude/settings.local.json
+
+# Tipos de Cloudflare generados por `wrangler types` (npm run check los crea)
+worker-configuration.d.ts

@@ -215,6 +215,8 @@
 - [ ] Una foto de 10 MB del celular queda en ≤ 250 KB en el tamaño grande.
 - [ ] Subir una foto toma menos de 2 minutos.
 - [ ] Rechaza archivos que no sean imagen y los mayores a 25 MB.
+- [ ] Tope de espacio para no salir nunca del plan gratis de R2: el panel lleva en D1 cuánto ocupa todo (fotos y video) y no deja subir si se pasaría de 2 GB (la quinta parte de los 10 GB gratis). Muestra "Usas X de 2 GB".
+- [ ] Tope de subidas: máximo 200 al día, muy por debajo del millón de operaciones gratis al mes.
 
 **Verificar:** E2E con fixture; probar en Safari iOS (o WebKit de Playwright).
 

@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "types": "wrangler types",
+    "check": "wrangler types && astro check"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.10",

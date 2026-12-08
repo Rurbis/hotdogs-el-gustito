@@ -1,5 +1,5 @@
 // Worker del sitio público. Astro completa el punto de entrada y los assets al compilar.
-// Las bases de datos (D1) y las fotos (R2) se agregan en la tarea T4.
+// La base de datos (D1) se agrega en la tarea T4.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "gustito-web",
@@ -9,4 +9,6 @@
   // Vista previa pública en *.workers.dev y una URL por rama (Workers Builds).
   "workers_dev": true,
   "preview_urls": true,
+  // Fotos y logo del negocio. Viven en R2 y no en el repo, que es público.
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "gustito-media" }],
 }

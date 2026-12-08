@@ -11,6 +11,7 @@ export default tseslint.config(
       '**/dist/**',
       '**/.astro/**',
       '**/.wrangler/**',
+      '**/worker-configuration.d.ts',
       'node_modules/**',
       'design/**',
       '.impeccable/**',
