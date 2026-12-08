@@ -1,0 +1,178 @@
+---
+// Accesos que siguen al bajar: en escritorio una barra café arriba que aparece al pasar
+// `centinela`; en celular el dock de abajo con Menú, Eventos, Ubicación y Pedir.
+import { orderMessage, whatsappLink, type SiteContent } from '@gustito/shared';
+import { mediaUrl } from '../lib/content';
+
+interface Props {
+  content: SiteContent;
+  /** Dirección del inicio cuando la barra vive en otra página ('' en el inicio mismo). */
+  inicio?: string;
+  /** Selector del bloque que, al salir por arriba, hace aparecer la barra. */
+  centinela: string;
+}
+
+const { content, inicio = '', centinela } = Astro.props;
+const { business } = content;
+const pedir = whatsappLink(business.whatsapp, orderMessage());
+// Las dos páginas tienen su sección #eventos; menú y ubicaciones viven en el inicio.
+const enlaces = [
+  { href: `${inicio}#menu`, texto: 'Menú', icono: 'i-dogo', corto: 'Menú' },
+  { href: '#eventos', texto: 'Eventos', icono: 'i-calendario', corto: 'Eventos' },
+  { href: `${inicio}#ubicaciones`, texto: 'Ubicaciones', icono: 'i-pin', corto: 'Ubicación' },
+];
+---
+
+<nav class="barra oscuro" aria-label="Barra de secciones" data-centinela={centinela}>
+  <a class="barra__logo" href={inicio || '#inicio'} aria-label="Volver al inicio">
+    <img src={mediaUrl(business.logoKey)} alt="" width="46" height="46" loading="lazy" />
+  </a>
+  {enlaces.map((e) => (
+    <a class="enlace" href={e.href}>
+      {e.texto}
+    </a>
+  ))}
+  <a class="btn btn--mostaza" href={pedir}>
+    <svg class="icono" aria-hidden="true">
+      <use href="#i-wa"></use>
+    </svg>
+    Pedir
+  </a>
+</nav>
+
+<nav class="dock oscuro" aria-label="Accesos rápidos">
+  {enlaces.map((e) => (
+    <a href={e.href}>
+      <svg class="icono" aria-hidden="true">
+        <use href={`#${e.icono}`} />
+      </svg>
+      {e.corto}
+    </a>
+  ))}
+  <a class="dock__pedir" href={pedir}>
+    <svg class="icono" aria-hidden="true">
+      <use href="#i-wa"></use>
+    </svg>
+    Pedir
+  </a>
+</nav>
+
+<script>
+  const barra = document.querySelector<HTMLElement>('.barra[data-centinela]');
+  const centinela = barra?.dataset.centinela ? document.querySelector(barra.dataset.centinela) : null;
+  if (barra && centinela) {
+    new IntersectionObserver(([entrada]) => {
+      if (entrada)
+        barra.classList.toggle('ver', !entrada.isIntersecting && entrada.boundingClientRect.top < 0);
+    }).observe(centinela);
+  }
+</script>
+
+<style is:global>
+  .barra {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 6px 8px 6px 6px;
+    border-radius: 999px;
+    background: var(--cafe);
+    color: var(--crema);
+    box-shadow: var(--sombra);
+    transform: translate(-50%, -140%);
+    transition: transform 0.5s var(--ease-out);
+  }
+  /* también aparece si llega el foco con el teclado */
+  .barra.ver,
+  .barra:focus-within {
+    transform: translate(-50%, 0);
+  }
+  .barra__logo {
+    display: block;
+    border-radius: 50%;
+    transition: transform 0.3s var(--ease-out);
+  }
+  .barra__logo:hover {
+    transform: rotate(-10deg) scale(1.06);
+  }
+  .barra img {
+    display: block;
+    width: 46px;
+    height: 46px;
+  }
+  .barra .enlace {
+    color: var(--crema);
+    font-size: 1.05rem;
+  }
+  .barra .enlace::after {
+    background-image: var(--brocha-mostaza);
+    height: 6px;
+  }
+  .barra .btn {
+    min-height: 44px;
+    padding: 8px 18px;
+    font-size: 1rem;
+  }
+  .dock {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    /* espacio para que el dock no tape el final; el pie lo cubre con su café */
+    :root {
+      --dock-alto: 86px;
+    }
+    body {
+      padding-bottom: var(--dock-alto);
+    }
+    .barra {
+      display: none;
+    }
+    .dock {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 70;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px;
+      border-radius: 24px;
+      background: var(--cafe);
+      box-shadow: var(--sombra);
+      transition: transform 0.5s var(--ease-out);
+    }
+    html.cargando .dock,
+    html.js:not(.listo) .dock {
+      transform: translateY(140%);
+    }
+    .dock a {
+      display: grid;
+      justify-items: center;
+      gap: 2px;
+      padding: 7px 2px 6px;
+      border-radius: 18px;
+      color: var(--crema);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.8rem;
+      line-height: 1.1;
+      transition: transform 0.12s var(--ease-out);
+    }
+    .dock a:active {
+      background: rgb(255 243 220 / 0.12);
+      transform: scale(0.94);
+    }
+    .dock .icono {
+      width: 24px;
+      height: 24px;
+    }
+    .dock a.dock__pedir {
+      background: var(--mostaza);
+      color: var(--cafe);
+    }
+  }
+</style>

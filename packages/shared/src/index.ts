@@ -10,4 +10,5 @@ export * from './quote.ts';
 export * from './schedule.ts';
 export * from './schema.ts';
 export * from './time-zone.ts';
+export * from './week.ts';
 export * from './whatsapp.ts';

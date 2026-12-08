@@ -1,0 +1,271 @@
+---
+// "¿Dónde nos encuentras?": una tarjeta por sucursal activa de D1 y el mapa de la elegida.
+// Una sucursal nueva del panel sale sola; con una sola no hay nada que escoger.
+// El mapa es el embed público de Google Maps (sin llave ni cobro) y carga hasta que asoma.
+import { describeWeek, type Location, type SiteContent } from '@gustito/shared';
+import { mediaUrl } from '../lib/content';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const { business, locations } = content;
+
+// Con coordenadas del panel el pin cae exacto; si no, Google busca la dirección.
+const consulta = (l: Location) => (l.lat !== null && l.lng !== null ? `${l.lat},${l.lng}` : l.mapsQuery);
+const mapa = (q: string) => `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=16&output=embed`;
+const ruta = (q: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
+
+const primera = locations[0];
+const varias = locations.length > 1;
+const Tarjeta = varias ? 'button' : 'div';
+---
+
+{primera && (
+  <section class="seccion donde" id="ubicaciones" aria-labelledby="donde-t">
+    <div class="donde__cabeza">
+      <h2 class="banda" id="donde-t" data-rev="banda">
+        ¿Dónde nos encuentras?
+      </h2>
+    </div>
+    <div class="donde__grid">
+      <div class="sucursales" data-rev="sube">
+        {locations.map((l, i) => {
+          const semana = describeWeek(l.schedule.weekly, true);
+          return (
+            <Tarjeta
+              class="suc"
+              type={varias ? 'button' : undefined}
+              aria-pressed={varias ? (i === 0 ? 'true' : 'false') : undefined}
+              data-nombre={l.name}
+              data-mapa={mapa(consulta(l))}
+              data-ruta={ruta(consulta(l))}
+            >
+              <svg class="icono" aria-hidden="true">
+                <use href="#i-pin" />
+              </svg>
+              <span class="suc__nombre">{l.name}</span>{' '}
+              <span class="suc__dir">
+                {l.address}
+                {l.reference && (
+                  <>
+                    {' '}
+                    <span class="suc__ref">{l.reference}</span>
+                  </>
+                )}
+              </span>{' '}
+              <span class="suc__hora">
+                {semana.length > 0
+                  ? semana.map((linea) => (
+                      <span>
+                        {linea.days} · {linea.hours ?? 'descansamos'}{' '}
+                      </span>
+                    ))
+                  : l.hoursNote && <span>{l.hoursNote}</span>}
+              </span>
+            </Tarjeta>
+          );
+        })}
+        <a class="btn btn--crema ruta" href={ruta(consulta(primera))} target="_blank" rel="noopener">
+          <svg class="icono" aria-hidden="true">
+            <use href="#i-ruta" />
+          </svg>
+          <span>Cómo llegar a {primera.name}</span>
+        </a>
+      </div>
+      <figure class="mapa" data-rev="cae" style="--i:2">
+        <span class="cinta cinta--1" aria-hidden="true"></span>
+        <span class="cinta cinta--2" aria-hidden="true"></span>
+        <iframe
+          title={`Mapa: El Gustito en ${primera.name}`}
+          src={mapa(consulta(primera))}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+        <span class="mapa__tapa" aria-hidden="true">
+          <img src={mediaUrl(business.logoKey)} alt="" width="92" height="92" loading="lazy" />
+        </span>
+      </figure>
+    </div>
+  </section>
+)}
+
+<script>
+  import { iniciarMapa } from '../scripts/locations';
+
+  const seccion = document.querySelector<HTMLElement>('#ubicaciones');
+  if (seccion) iniciarMapa(seccion);
+</script>
+
+<style is:global>
+  .donde {
+    scroll-margin-top: 24px;
+  }
+  .donde__cabeza {
+    text-align: center;
+  }
+  .donde__grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+    max-width: 1180px;
+    margin: clamp(36px, 5vw, 56px) auto 0;
+  }
+  .sucursales {
+    display: grid;
+    gap: 14px;
+  }
+  .suc {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 14px;
+    text-align: left;
+    padding: 18px 20px;
+    border-radius: 22px;
+    background: var(--crema);
+    color: var(--cafe);
+    box-shadow: var(--sombra-chica);
+    transition:
+      background 0.3s,
+      color 0.3s,
+      transform 0.3s var(--ease-out);
+  }
+  button.suc {
+    cursor: pointer;
+  }
+  button.suc:hover {
+    transform: translateY(-3px) rotate(-0.6deg);
+  }
+  button.suc:active {
+    transform: scale(0.98);
+    transition-duration: 0.08s;
+  }
+  .suc .icono {
+    grid-row: span 3;
+    width: 40px;
+    height: 40px;
+    margin-top: 2px;
+    color: var(--rojo);
+  }
+  .suc__nombre {
+    font-family: var(--f-titulo);
+    font-size: 1.75rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+  .suc__dir {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .suc__ref {
+    display: block;
+    font-weight: 600;
+  }
+  .suc__hora {
+    display: grid;
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+  .suc[aria-pressed='true'],
+  div.suc {
+    background: var(--cafe);
+    color: var(--crema);
+  }
+  .suc[aria-pressed='true'] .icono,
+  div.suc .icono {
+    color: var(--mostaza);
+  }
+  .suc[aria-pressed='true'] .icono {
+    animation: brinca 0.7s var(--ease-pop);
+  }
+  @keyframes brinca {
+    0% {
+      transform: translateY(-14px) scale(0.8);
+    }
+    60% {
+      transform: translateY(2px) scale(1.05);
+    }
+  }
+  .ruta {
+    justify-self: start;
+    margin-top: 6px;
+  }
+
+  .mapa {
+    position: relative;
+    background: var(--papel);
+    padding: 12px;
+    border-radius: 6px;
+    box-shadow: var(--sombra);
+    rotate: 1.2deg;
+  }
+  .mapa iframe {
+    display: block;
+    width: 100%;
+    height: clamp(320px, 42vw, 480px);
+    border: 0;
+    border-radius: 3px;
+    background: #f1e3c8;
+  }
+  .mapa .cinta--1 {
+    top: -14px;
+    left: 26px;
+    rotate: -8deg;
+  }
+  .mapa .cinta--2 {
+    top: -12px;
+    right: 30px;
+    rotate: 6deg;
+  }
+  .mapa__tapa {
+    position: absolute;
+    inset: 12px;
+    border-radius: 3px;
+    background: var(--naranja);
+    display: grid;
+    place-items: center;
+    transform: scaleX(0);
+    transform-origin: right;
+    pointer-events: none;
+  }
+  .mapa__tapa img {
+    width: 92px;
+    height: auto;
+  }
+  .mapa.cambia .mapa__tapa {
+    animation: tapa 1s var(--ease-io);
+  }
+  @keyframes tapa {
+    0% {
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    40%,
+    60% {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+    61% {
+      transform-origin: right;
+    }
+    100% {
+      transform: scaleX(0);
+      transform-origin: right;
+    }
+  }
+
+  @media (max-width: 1020px) {
+    .donde__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 760px) {
+    .mapa {
+      rotate: 0.6deg;
+    }
+  }
+</style>

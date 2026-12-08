@@ -57,6 +57,11 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     <script>
       import { iniciarEntradas } from '../scripts/reveal';
 
+      // Entrada de la página dos cuadros después de pintar. Si está el loader, él la dispara al salir.
+      const html = document.documentElement;
+      if (!html.classList.contains('cargando')) {
+        requestAnimationFrame(() => requestAnimationFrame(() => html.classList.add('listo')));
+      }
       iniciarEntradas();
     </script>
   </body>

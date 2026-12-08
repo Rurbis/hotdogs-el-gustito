@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { eventMessage, normalizePhone, orderMessage, whatsappLink } from './whatsapp.ts';
+import {
+  deliveryMessage,
+  displayPhone,
+  eventMessage,
+  normalizePhone,
+  orderMessage,
+  whatsappLink,
+} from './whatsapp.ts';
 
 describe('normalizePhone', () => {
   it.each(['662 173 1333', '+52 662-173-1333', '526621731333', '(662) 173 13 33'])(
@@ -8,6 +15,17 @@ describe('normalizePhone', () => {
       expect(normalizePhone(phone)).toBe('526621731333');
     },
   );
+});
+
+describe('displayPhone', () => {
+  it('muestra el número como se dicta, sin el 52', () => {
+    expect(displayPhone('526621731333')).toBe('662 173 1333');
+    expect(displayPhone('6621731333')).toBe('662 173 1333');
+  });
+
+  it('deja igual lo que no es un celular de México', () => {
+    expect(displayPhone('15551234567')).toBe('15551234567');
+  });
 });
 
 describe('whatsappLink', () => {
@@ -38,6 +56,12 @@ describe('orderMessage', () => {
     expect(orderMessage({ branch: 'San Javier' })).toBe(
       '¡Hola, El Gustito! Quiero hacer un pedido en San Javier.',
     );
+  });
+});
+
+describe('deliveryMessage', () => {
+  it('pregunta si llegan a domicilio', () => {
+    expect(deliveryMessage()).toBe('¡Hola, El Gustito! ¿Llegan a domicilio hasta mi colonia?');
   });
 });
 

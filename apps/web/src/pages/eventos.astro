@@ -2,7 +2,9 @@
 // /eventos: la página para quien organiza una fiesta (D9 del SPEC). Arriba la misma sección del
 // inicio con el cotizador; abajo la tabla completa de precios, cómo apartar y las preguntas que
 // el dueño conteste en el panel (no se inventan: sin preguntas, la sección no sale).
+import Bars from '../components/Bars.astro';
 import Events from '../components/Events.astro';
+import Footer from '../components/Footer.astro';
 import Ground from '../components/Ground.astro';
 import Base from '../layouts/Base.astro';
 import { allQuantities, formatPesos, orderMessage, pricePerDog, whatsappLink } from '@gustito/shared';
@@ -132,6 +134,8 @@ const PASOS = [
       </section>
     )}
   </main>
+  <Footer content={content} />
+  <Bars content={content} inicio={INICIO} centinela=".arriba" />
 </Base>
 
 <style is:global>

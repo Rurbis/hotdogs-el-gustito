@@ -1,11 +1,14 @@
 ---
-// El sitio real, armado sección por sección con los datos de D1 (T5–T10).
-// Vive en /nuevo mientras se construye; en la T10 pasa a ser el inicio y se borra el prototipo.
+// El inicio: hero con fotos, menú, eventos, ubicaciones, a domicilio y pie, todo con los datos de D1.
+import Bars from '../components/Bars.astro';
 import Carousel from '../components/Carousel.astro';
+import Delivery from '../components/Delivery.astro';
 import Events from '../components/Events.astro';
+import Footer from '../components/Footer.astro';
 import Ground from '../components/Ground.astro';
 import Hero from '../components/Hero.astro';
 import Loader from '../components/Loader.astro';
+import Locations from '../components/Locations.astro';
 import Menu from '../components/Menu.astro';
 import Base from '../layouts/Base.astro';
 import { loadSiteContent, mediaUrl } from '../lib/content';
@@ -28,5 +31,9 @@ const { business, texts } = content;
     </Hero>
     <Menu content={content} />
     <Events content={content} />
+    <Locations content={content} />
+    <Delivery content={content} />
   </main>
+  <Footer content={content} />
+  <Bars content={content} centinela=".hero__cuerpo" />
 </Base>

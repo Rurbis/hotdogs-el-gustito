@@ -17,6 +17,8 @@ export default defineConfig({
   // No usamos sesiones en el sitio público: así no se crea ningún namespace de KV.
   session: false,
   server: { port: 4322 },
+  // El sitio real se armó en /nuevo (T5–T10); quien guardó esa dirección llega al inicio.
+  redirects: { '/nuevo': '/' },
   fonts: [
     {
       provider: fontsource,

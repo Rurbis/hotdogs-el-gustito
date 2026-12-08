@@ -1,0 +1,228 @@
+---
+// Pie café: logo y lema, horario, sucursales, contacto y el crédito de las fotos.
+// Todo sale de D1: el crédito es el de cada foto (media.credit), sin texto fijo.
+import { describeWeek, displayPhone, whatsappLink, type SiteContent } from '@gustito/shared';
+import { mediaUrl } from '../lib/content';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { business, locations, media } = Astro.props.content;
+
+// Con una sola sucursal con horario no hace falta decir de cuál es.
+const horarios = locations
+  .map((l) => ({ nombre: l.name, semana: describeWeek(l.schedule.weekly) }))
+  .filter((h) => h.semana.length > 0);
+const nota = horarios.length === 0 ? locations.find((l) => l.hoursNote)?.hoursNote : undefined;
+
+const lista = new Intl.ListFormat('es', { type: 'conjunction' });
+const creditos = [...new Set(media.map((m) => m.credit?.trim()).filter((c): c is string => Boolean(c)))];
+
+const redes = [
+  business.instagram && {
+    href: `https://www.instagram.com/${business.instagram}/`,
+    icono: 'i-ig',
+    texto: `@${business.instagram}`,
+  },
+  business.facebook && { href: business.facebook, icono: 'i-fb', texto: 'Facebook' },
+  business.tiktok && {
+    href: `https://www.tiktok.com/@${business.tiktok}`,
+    icono: 'i-tiktok',
+    texto: `@${business.tiktok} en TikTok`,
+  },
+].filter((red) => !!red);
+---
+
+<footer class="pie oscuro">
+  <div class="pie__arriba">
+    <div class="pie__marca">
+      <img
+        class="pie__logo"
+        src={mediaUrl(business.logoKey)}
+        alt={business.name}
+        width="124"
+        height="124"
+        loading="lazy"
+      />
+      <p class="pie__lema" aria-hidden="true">
+        <span>¡Date un</span>
+        <span>Gustito!</span>
+      </p>
+    </div>
+    {(horarios.length > 0 || nota) && (
+      <div>
+        <h2>Horario</h2>
+        {horarios.map((h) => (
+          <>
+            {horarios.length > 1 && <h3>{h.nombre}</h3>}
+            {h.semana.map((linea) => (
+              <p>
+                {linea.days}
+                <br />
+                {linea.hours ?? 'Descansamos'}
+              </p>
+            ))}
+          </>
+        ))}
+        {nota && <p>{nota}</p>}
+      </div>
+    )}
+    {locations.length > 0 && (
+      <div>
+        <h2>{locations.length > 1 ? 'Sucursales' : 'Sucursal'}</h2>
+        {locations.map((l) => (
+          <p>
+            {l.name} · {l.address}
+          </p>
+        ))}
+      </div>
+    )}
+    <div>
+      <h2>Contacto</h2>
+      <ul class="pie__contacto">
+        <li>
+          <a class="con-icono" href={whatsappLink(business.whatsapp)}>
+            <svg class="icono" aria-hidden="true">
+              <use href="#i-wa"></use>
+            </svg>
+            <span>
+              <span class="sr">WhatsApp: </span>
+              {displayPhone(business.whatsapp)}
+            </span>
+          </a>
+        </li>
+        {redes.map((red) => (
+          <li>
+            <a class="con-icono" href={red.href} target="_blank" rel="noopener">
+              <svg class="icono" aria-hidden="true">
+                <use href={`#${red.icono}`} />
+              </svg>
+              {red.texto}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <div class="pie__abajo">
+    <p>{business.name} · Hermosillo, Sonora</p>
+    {creditos.length > 0 && <p>Fotos: {lista.format(creditos)}</p>}
+  </div>
+</footer>
+
+<style is:global>
+  .pie {
+    background: var(--cafe);
+    color: var(--crema);
+    padding: clamp(56px, 7vw, 88px) var(--m) calc(clamp(28px, 4vw, 40px) + env(safe-area-inset-bottom));
+    border-radius: 40px 40px 0 0;
+  }
+  .pie__arriba {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: auto 1fr 1fr 1fr;
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+  }
+  .pie__logo {
+    width: 124px;
+    height: auto;
+  }
+  .pie h2 {
+    font-family: var(--f-titulo);
+    font-weight: 400;
+    font-size: 1.4rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--mostaza);
+    margin-bottom: 8px;
+  }
+  .pie h3 {
+    font-weight: 800;
+    font-size: 1rem;
+    margin-top: 10px;
+  }
+  .pie h2 + h3 {
+    margin-top: 0;
+  }
+  .pie p,
+  .pie li {
+    line-height: 1.5;
+  }
+  .pie__arriba p + p {
+    margin-top: 6px;
+  }
+  .pie a {
+    color: inherit;
+    text-decoration-color: rgb(255 201 40 / 0.6);
+  }
+  .pie a:hover {
+    text-decoration-color: var(--mostaza);
+  }
+  .pie__contacto {
+    display: grid;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .con-icono {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+  }
+  .pie__lema {
+    margin-top: 14px;
+    font-family: var(--f-letra);
+    color: var(--crema);
+    line-height: 0.92;
+    -webkit-text-stroke: 0.075em var(--cafe);
+    paint-order: stroke fill;
+    text-shadow:
+      0 0.03em 0 #2b0901,
+      0 0.06em 0 #2b0901,
+      0 0.09em 0 #2b0901;
+  }
+  .pie__lema span {
+    display: block;
+    transform: rotate(-5deg);
+  }
+  .pie__lema span:first-child {
+    font-size: 2rem;
+    transform: translateX(-0.3em) rotate(-5deg);
+  }
+  .pie__lema span:last-child {
+    font-size: 3rem;
+  }
+  .pie__abajo {
+    max-width: 1180px;
+    margin: clamp(36px, 5vw, 56px) auto 0;
+    padding-top: 20px;
+    border-top: 2px dashed rgb(255 228 181 / 0.22);
+    font-size: 0.95rem;
+    color: var(--crema-2);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+
+  @media (max-width: 1020px) {
+    .pie__arriba {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 760px) {
+    .pie {
+      border-radius: 28px 28px 0 0;
+      margin-bottom: calc(-1 * var(--dock-alto, 0px));
+      padding-bottom: calc(28px + var(--dock-alto, 0px) + env(safe-area-inset-bottom));
+    }
+    .pie__arriba {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

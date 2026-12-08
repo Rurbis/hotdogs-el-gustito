@@ -188,7 +188,7 @@
 
 **Depende de:** T5 · **Archivos:** `components/Events.astro`, `scripts/quote.ts`, `pages/eventos.astro` · **Tamaño:** M
 
-### T10 · Ubicaciones, a domicilio, pie y barras
+### T10 · Ubicaciones, a domicilio, pie y barras ✅
 **Qué:**
 - El mapa con selector de sucursal: dirección y pin desde D1, la cortinilla al cambiar y el botón "Cómo llegar".
 - El horario de cada sucursal y el bloque de WhatsApp.
@@ -197,13 +197,22 @@
 - Al pasar `/nuevo` a `/`, cambiar `INICIO` en `apps/web/src/lib/content.ts` (lo usa el regreso de `/eventos`).
 
 **Aceptación:**
-- [ ] Agregar una tercera sucursal en D1 la muestra sin tocar código.
-- [ ] El crédito de las fotos sale del campo `credit`, sin texto fijo.
-- [ ] Se ve igual que la v2.
+- [x] Agregar una tercera sucursal en D1 la muestra sin tocar código.
+- [x] El crédito de las fotos sale del campo `credit`, sin texto fijo.
+- [x] Se ve igual que la v2.
 
 **Verificar:** Lighthouse móvil ≥ 90 / 95 / 100 / 95; LCP < 2.5 s; CLS < 0.1.
 
 **Depende de:** T5 · **Archivos:** `components/Locations.astro`, `components/Footer.astro`, `components/Dock.astro` · **Tamaño:** M · **Skills:** `performance-optimization`
+
+**Resultado:** las cuatro piezas pasaron del prototipo a `Locations.astro` (+ `scripts/locations.ts`), `Delivery.astro`, `Footer.astro` y `Bars.astro` (barra y dock juntos). El sitio real ya es el inicio: `/nuevo` pasó a `/` (con redirección de `/nuevo` a `/`), se borró la ruta del prototipo y `INICIO` es `/`.
+- **Tercera sucursal:** se probó metiendo una en la base local con coordenadas y días de descanso. Salió su tarjeta ("Dom · descansamos", "Vie y sáb · 8 p.m. a 1 a.m."), el mapa con el pin exacto, la ruta y su horario en el pie (con el nombre de cada sucursal, porque ya eran dos con horario). Con una sola sucursal la tarjeta no es botón.
+- **Horario en palabras:** `describeWeek` (`packages/shared/src/week.ts`) junta los días seguidos con el mismo turno, en largo para el pie ("Domingo a jueves · 7 p.m. a 11 p.m.") y en corto para las tarjetas ("Dom a jue · 7 a 11 p.m."). Sin horario sale la nota de la sucursal ("Pregunta el horario por WhatsApp").
+- **Mapa:** el embed público de Google Maps, sin llave ni cobro, con carga diferida. Usa las coordenadas si el dueño las marca en el panel y si no, la búsqueda de la dirección.
+- **A domicilio:** el texto es `texts.deliveryText` y el link abre WhatsApp preguntando "¿Llegan a domicilio hasta mi colonia?".
+- **Pie:** crédito "Fotos: byFelixJR" armado con los `credit` de `media`. Facebook y TikTok salen solos cuando el dueño los capture (ya tienen su ícono).
+- **Barras:** la barra de escritorio aparece al pasar el hero (en `/eventos`, al pasar el encabezado) y también con el teclado. En celular el café del pie llega hasta abajo, detrás del dock.
+- **`listo` en `Base`:** la entrada de la página ya no depende del hero, así que `/eventos` ya no espera el seguro de 7 s para mostrar el dock.
 
 ### ✅ Punto de control F2: el sitio real está publicado
 - [ ] Se ve igual que la v2, con datos de D1, en la vista previa.
