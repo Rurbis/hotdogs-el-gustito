@@ -1,0 +1,89 @@
+---
+// El fondo de los menús y posts de El Gustito: dogos delineados tono sobre tono, deriva diagonal infinita.
+---
+
+<div class="fondo" aria-hidden="true">
+  <svg class="fondo__dogos" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="grano" x="0" y="0" width="100%" height="100%" filterUnits="objectBoundingBox">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency=".85"
+          numOctaves="2"
+          stitchTiles="stitch"
+          seed="7"
+        ></feTurbulence>
+        <feColorMatrix values="0 0 0 0 .42  0 0 0 0 .14  0 0 0 0 .02  0 0 0 .9 -.3"></feColorMatrix>
+      </filter>
+      <g
+        id="dg"
+        fill="#f3871f"
+        stroke="#b8470b"
+        stroke-width="3.6"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        opacity=".5"
+      >
+        <path d="M-50-14C-48-35 48-35 50-14"></path>
+        <rect x="-66" y="-24" width="132" height="27" rx="13.5"></rect>
+        <path d="M-46-12q5.5-7 11 0t11 0 11 0 11 0 11 0 11 0 11 0 11 0" fill="none"></path>
+        <rect x="-58" y="-8" width="116" height="34" rx="17"></rect>
+        <g fill="#b8470b" stroke="none">
+          <circle cx="-32" cy="9" r="2.1"></circle>
+          <circle cx="-12" cy="15" r="2.1"></circle>
+          <circle cx="12" cy="8" r="2.1"></circle>
+          <circle cx="34" cy="14" r="2.1"></circle>
+        </g>
+      </g>
+      <pattern id="tela" width="400" height="400" patternUnits="userSpaceOnUse">
+        <rect width="400" height="400" filter="url(#grano)" opacity=".32"></rect>
+        <use href="#dg" transform="translate(100 100) rotate(-20)"></use>
+        <use href="#dg" transform="translate(300 200) rotate(-16)"></use>
+        <use href="#dg" transform="translate(100 300) rotate(-24)"></use>
+        <use href="#dg" transform="translate(300 0) rotate(-19)"></use>
+        <use href="#dg" transform="translate(300 400) rotate(-19)"></use>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#tela)"></rect>
+  </svg>
+</div>
+
+<style is:global>
+  .fondo {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(
+      130% 95% at 50% 30%,
+      #fdbb45 0%,
+      #fbb03a 16%,
+      #f6961f 38%,
+      #f2851a 56%,
+      #e2700f 78%,
+      #c25a12 100%
+    );
+  }
+  .fondo__dogos {
+    position: absolute;
+    top: -400px;
+    left: -400px;
+    width: calc(100% + 800px);
+    height: calc(100% + 800px);
+    max-width: none;
+    max-height: none;
+    animation: deriva 52s linear infinite;
+    will-change: transform;
+  }
+  @keyframes deriva {
+    to {
+      transform: translate3d(400px, -400px, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fondo__dogos {
+      animation: none;
+    }
+  }
+</style>

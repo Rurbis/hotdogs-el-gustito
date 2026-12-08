@@ -1,0 +1,448 @@
+---
+import {
+  describeStatus,
+  getBranchStatus,
+  orderMessage,
+  whatsappLink,
+  type SiteContent,
+} from '@gustito/shared';
+import { mainLocation, mediaUrl } from '../lib/content';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const { business, texts } = content;
+
+const pedir = whatsappLink(business.whatsapp, orderMessage());
+const logo = mediaUrl(business.logoKey);
+
+// El estado se calcula aquí (llega bien aunque no corra JavaScript) y el script lo refresca cada 30 s.
+const location = mainLocation(content);
+const schedule = location?.schedule ?? { weekly: {} };
+const status = getBranchStatus(schedule, new Date());
+const text = describeStatus(status);
+---
+
+<header class="hero">
+  <div class="cabeza">
+    <nav aria-label="Secciones">
+      <a class="enlace" href="#menu">
+        Menú
+      </a>
+      <a class="enlace" href="#eventos">
+        Eventos
+      </a>
+    </nav>
+    <a class="logo" id="logo-hero" href="#inicio" aria-label={`${business.name}, inicio`}>
+      <svg class="rayos rayos--izq" viewBox="0 0 60 100" aria-hidden="true">
+        <line x1="10" y1="18" x2="48" y2="32"></line>
+        <line x1="4" y1="50" x2="46" y2="50"></line>
+        <line x1="10" y1="82" x2="48" y2="68"></line>
+      </svg>
+      <img src={logo} alt={business.name} width="480" height="480" fetchpriority="high" />
+      <svg class="rayos rayos--der" viewBox="0 0 60 100" aria-hidden="true">
+        <line x1="10" y1="18" x2="48" y2="32"></line>
+        <line x1="4" y1="50" x2="46" y2="50"></line>
+        <line x1="10" y1="82" x2="48" y2="68"></line>
+      </svg>
+    </a>
+    <nav aria-label="Pedir y ubicaciones">
+      <a class="enlace" href="#ubicaciones">
+        Ubicaciones
+      </a>
+      <a class="btn" href={pedir}>
+        <svg class="icono" aria-hidden="true">
+          <use href="#i-wa"></use>
+        </svg>
+        Pedir
+      </a>
+    </nav>
+  </div>
+
+  <div class="hero__cuerpo">
+    <h1 class="lema" data-entra style="--d:120">
+      <span class="sr">{business.name}: </span>
+      <svg class="chispa chispa--1" aria-hidden="true">
+        <use href="#i-chispa"></use>
+      </svg>
+      <span class="lema__1">¡Date un</span>
+      <span class="lema__2">Gustito!</span>
+      <svg class="chispa chispa--2" aria-hidden="true">
+        <use href="#i-chispa"></use>
+      </svg>
+    </h1>
+    <p class="hero__que" data-entra style="--d:240">
+      {texts.heroText}
+    </p>
+    <div class="hero__acciones" data-entra style="--d:340">
+      <p
+        class="estado"
+        aria-live="polite"
+        data-abierto={status.kind === 'open' ? 'si' : 'no'}
+        data-horario={JSON.stringify(schedule)}
+      >
+        <span class="estado__punto" aria-hidden="true"></span>
+        <span>
+          <strong data-estado="short">{text.short}</strong>
+          <br />
+          <span data-estado="detail">{text.detail}</span>
+        </span>
+      </p>
+      <a class="btn" href={pedir}>
+        <svg class="icono" aria-hidden="true">
+          <use href="#i-wa"></use>
+        </svg>
+        Pedir por WhatsApp
+      </a>
+      <a class="btn btn--crema" href="#menu">
+        Ver el menú
+      </a>
+    </div>
+  </div>
+
+  <slot />
+</header>
+
+<script>
+  import { describeStatus, getBranchStatus, type BranchSchedule } from '@gustito/shared/schedule';
+
+  const html = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Entrada del hero: dos cuadros después de pintar (el loader de la T6 la retrasará).
+  requestAnimationFrame(() => requestAnimationFrame(() => html.classList.add('listo')));
+
+  // "Abierto ahora" en vivo: si la página queda abierta a las 7, cambia sola.
+  const estado = document.querySelector<HTMLElement>('.estado[data-horario]');
+  if (estado) {
+    const schedule = JSON.parse(estado.dataset.horario ?? '{"weekly":{}}') as BranchSchedule;
+    const pintar = () => {
+      const status = getBranchStatus(schedule, new Date());
+      const text = describeStatus(status);
+      estado.dataset.abierto = status.kind === 'open' ? 'si' : 'no';
+      for (const node of estado.querySelectorAll<HTMLElement>('[data-estado]')) {
+        const key = node.dataset.estado as keyof typeof text;
+        if (node.textContent !== text[key]) node.textContent = text[key];
+      }
+    };
+    setInterval(pintar, 30_000);
+  }
+
+  // Un meneo al tocar el logo.
+  const logo = document.querySelector<HTMLElement>('#logo-hero');
+  logo?.addEventListener('click', () => {
+    if (reduce) return;
+    logo
+      .querySelector('img')
+      ?.animate(
+        [
+          { rotate: '0deg', scale: 1 },
+          { rotate: '-14deg', scale: 1.08 },
+          { rotate: '10deg', scale: 1.05 },
+          { rotate: '-5deg' },
+          { rotate: '0deg', scale: 1 },
+        ],
+        { duration: 700, easing: 'ease-out', composite: 'add' },
+      );
+  });
+</script>
+
+<style is:global>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: auto auto minmax(300px, 1fr);
+    justify-items: center;
+    padding: clamp(12px, 2.2vh, 26px) var(--m) 0;
+    overflow-x: clip;
+  }
+  .cabeza {
+    width: min(1180px, 100%);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: calc(clamp(128px, 23vh, 212px) * 0.34 + 28px);
+  }
+  .cabeza nav {
+    display: flex;
+    gap: clamp(14px, 2.4vw, 34px);
+    align-items: center;
+  }
+  .cabeza nav:first-child {
+    justify-self: end;
+  }
+  .cabeza nav:last-child {
+    justify-self: start;
+  }
+  .enlace {
+    font-family: var(--f-titulo);
+    font-size: 1.3rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--cafe);
+    position: relative;
+    padding: 6px 2px;
+  }
+  .enlace::after {
+    content: '';
+    position: absolute;
+    left: -6px;
+    right: -6px;
+    bottom: 0;
+    height: 10px;
+    background: var(--brocha-cafe) center / 100% 100% no-repeat;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s var(--ease-out);
+  }
+  .enlace:hover::after,
+  .enlace:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .logo {
+    position: relative;
+    display: block;
+    width: clamp(128px, 23vh, 212px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transition:
+      opacity 0.5s var(--ease-out),
+      transform 0.9s var(--ease-pop);
+  }
+  html.js:not(.listo) .logo {
+    opacity: 0;
+    transform: scale(0.55) rotate(-16deg);
+  }
+  html.cargando .logo {
+    opacity: 0;
+  }
+  .logo img {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 14px 18px rgb(74 16 3 / 0.35));
+    animation: flota 6s ease-in-out infinite;
+    will-change: transform;
+  }
+  @keyframes flota {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+    30% {
+      transform: translateY(-7px) rotate(-2deg);
+    }
+    70% {
+      transform: translateY(-3px) rotate(2deg);
+    }
+  }
+  .rayos {
+    position: absolute;
+    top: 50%;
+    width: 34%;
+    height: 70%;
+    transform: translateY(-50%);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .rayos--izq {
+    right: 100%;
+    margin-right: 2px;
+  }
+  .rayos--der {
+    left: 100%;
+    margin-left: 2px;
+    transform: translateY(-50%) scaleX(-1);
+  }
+  .rayos line {
+    stroke: var(--cafe);
+    stroke-width: 7;
+    stroke-linecap: round;
+    transform-box: fill-box;
+    transform-origin: 100% 50%;
+    animation: rayo 2.4s var(--ease-io) infinite;
+  }
+  .rayos line:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .rayos line:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  @keyframes rayo {
+    0%,
+    100% {
+      transform: scaleX(1);
+    }
+    50% {
+      transform: scaleX(0.55);
+    }
+  }
+  html.desde-carga .logo,
+  html.desde-carga .rayos {
+    transition: none !important;
+  }
+
+  .hero__cuerpo {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: clamp(10px, 1.8vh, 18px);
+    margin-top: clamp(0px, 0.6vh, 8px);
+  }
+  .lema {
+    position: relative;
+    font-family: var(--f-letra);
+    font-weight: 400;
+    color: var(--crema);
+    line-height: 0.92;
+    -webkit-text-stroke: 0.075em var(--cafe);
+    paint-order: stroke fill;
+    text-shadow:
+      0 0.03em 0 var(--cafe),
+      0 0.055em 0 var(--cafe),
+      0 0.08em 0 var(--cafe),
+      0 0.1em 0 var(--cafe),
+      0 0.12em 0 var(--cafe),
+      0 0.14em 0 var(--cafe),
+      0 0.26em 0.34em rgb(74 16 3 / 0.35);
+  }
+  .lema[data-entra] {
+    transition-timing-function: var(--ease-out), var(--ease-pop);
+  }
+  .lema__1 {
+    display: block;
+    font-size: clamp(2.5rem, 5vw, 3.9rem);
+    transform: translateX(-0.55em) rotate(-5deg);
+  }
+  .lema__2 {
+    display: block;
+    font-size: clamp(4.3rem, 9vw, 6rem);
+    transform: rotate(-5deg);
+    margin-top: -0.08em;
+  }
+  .chispa {
+    position: absolute;
+    width: 0.42em;
+    height: 0.42em;
+    fill: var(--mostaza);
+    stroke: var(--cafe);
+    stroke-width: 1.6;
+    overflow: visible;
+    animation: chispa 2.6s var(--ease-io) infinite;
+    -webkit-text-stroke: 0;
+  }
+  .chispa--1 {
+    left: -0.55em;
+    top: 0.25em;
+    font-size: clamp(2.5rem, 5vw, 3.9rem);
+  }
+  .chispa--2 {
+    right: -0.25em;
+    top: -0.1em;
+    font-size: clamp(2.5rem, 5vw, 3.9rem);
+    animation-delay: 1.1s;
+  }
+  @keyframes chispa {
+    0%,
+    100% {
+      transform: scale(1) rotate(0);
+    }
+    50% {
+      transform: scale(0.6) rotate(45deg);
+    }
+  }
+  .hero__que {
+    max-width: 36ch;
+    font-size: clamp(1.0625rem, 1.5vw, 1.3rem);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .hero__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 14px;
+  }
+
+  .estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px 8px 12px;
+    border-radius: 999px;
+    background: var(--crema);
+    color: var(--cafe);
+    font-weight: 700;
+    font-size: 0.98rem;
+    line-height: 1.3;
+    box-shadow: var(--sombra-chica);
+    transform: rotate(-2deg);
+    text-align: left;
+  }
+  .estado strong {
+    font-family: var(--f-titulo);
+    font-weight: 400;
+    font-size: 1.12rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .estado__punto {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #b23a1c;
+    color: #b23a1c;
+    flex: none;
+  }
+  .estado__punto::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    opacity: 0.35;
+  }
+  .estado[data-abierto='si'] .estado__punto {
+    background: #1d8a3e;
+    color: #1d8a3e;
+  }
+  .estado[data-abierto='si'] .estado__punto::after {
+    animation: late 1.6s var(--ease-out) infinite;
+  }
+  @keyframes late {
+    from {
+      transform: scale(0.7);
+      opacity: 0.7;
+    }
+    to {
+      transform: scale(1.7);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .cabeza {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+    .cabeza nav {
+      display: none;
+    }
+    .logo {
+      width: clamp(124px, 19vh, 160px);
+    }
+    .hero__acciones .btn--crema {
+      display: none;
+    }
+    .hero__acciones {
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+</style>

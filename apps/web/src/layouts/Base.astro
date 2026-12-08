@@ -1,10 +1,16 @@
 ---
+import { Font } from 'astro:assets';
+import Icons from '../components/Icons.astro';
+import '../styles/tokens.css';
+
 interface Props {
   title: string;
   description: string;
+  /** URL del ícono de la pestaña (el logo de settings). */
+  icon?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, icon } = Astro.props;
 
 // Hasta el lanzamiento (T25) la vista previa no se indexa en Google.
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -14,13 +20,25 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 <html lang="es-MX">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#f88f21" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {icon && <link rel="icon" href={icon} />}
+    <Font cssVariable="--font-lobster" preload />
+    <Font cssVariable="--font-anton" preload />
+    <Font cssVariable="--font-baloo" preload />
+    <script is:inline>
+      // Antes de pintar: activa los estados animables. Red de seguridad: la página nunca se queda tapada.
+      document.documentElement.classList.add('js');
+      setTimeout(function () {
+        document.documentElement.classList.add('listo');
+      }, 7000);
+    </script>
   </head>
   <body>
+    <Icons />
     <slot />
   </body>
 </html>

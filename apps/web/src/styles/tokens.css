@@ -1,0 +1,228 @@
+/* Tokens y base del sitio, tal cual design/v2 (ver DESIGN.md). */
+
+/* ============ tokens ============ */
+:root {
+  --naranja: #f88f21;
+  --cafe: #4a1003;
+  --crema: #fff3dc;
+  --crema-2: #ffe4b5;
+  --papel: #fffaf0;
+  --mostaza: #ffc928;
+  --rojo: #d8401f;
+  --pan: #f8c08f;
+
+  --f-letra: var(--font-lobster), 'Brush Script MT', cursive;
+  --f-titulo: var(--font-anton), 'Oswald', sans-serif;
+  --f-texto: var(--font-baloo), 'Trebuchet MS', sans-serif;
+
+  --m: clamp(16px, 3vw, 40px);
+  --seccion: clamp(88px, 11vw, 160px);
+  --sombra: 0 18px 36px -14px rgb(60 12 2 / 0.55), 0 3px 8px rgb(60 12 2 / 0.22);
+  --sombra-chica: 0 8px 16px -6px rgb(60 12 2 / 0.45), 0 2px 4px rgb(60 12 2 / 0.2);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Piezas dibujadas del mundo del flyer */
+  --brocha-cafe: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 120' preserveAspectRatio='none'><path fill='%234a1003' d='M14 30C60 18 120 26 170 16C240 4 300 20 360 12C430 4 500 18 560 10L592 16C584 30 598 44 588 58C598 72 586 86 594 100L560 108C500 100 440 116 380 106C320 98 260 114 200 106C140 100 80 112 20 104L6 96C14 84 4 70 12 58C2 46 16 38 6 28Z'/><path fill='%234a1003' d='M592 34l8-3-6 9zM2 70l-2 6 8-2zM596 84l4 5-9-1z'/></svg>");
+  --brocha-crema: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 120' preserveAspectRatio='none'><path fill='%23fff3dc' d='M12 26C66 14 128 24 186 14C252 4 318 20 382 12C446 4 508 16 568 8L592 18C584 32 598 46 588 60C598 74 586 88 594 102L558 108C498 100 438 116 378 106C318 98 258 114 198 106C138 98 78 112 18 104L4 94C12 82 2 68 10 56C0 44 14 36 6 26Z'/></svg>");
+  --brocha-mostaza: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 120' preserveAspectRatio='none'><path fill='%23ffc928' d='M10 24C70 12 130 22 190 12C250 4 320 18 380 10C450 2 510 16 566 8L594 20C586 34 598 48 590 62C598 76 588 90 592 104L556 110C496 102 436 116 376 108C316 100 256 114 196 106C136 98 76 112 16 106L4 92C12 80 2 66 10 54C0 42 14 34 6 24Z'/></svg>");
+  --sello: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 108 108'><path fill='%23ffc928' stroke='%234a1003' stroke-width='3' stroke-linejoin='round' d='M50 5Q59.2-2.2 65.4 7.7Q76.5 4.1 78.9 15.5Q90.6 15.9 89 27.5Q99.8 31.9 94.3 42.2Q103 50 94.3 57.8Q99.8 68.1 89 72.5Q90.6 84.1 78.9 84.5Q76.5 95.9 65.4 92.3Q59.2 102.2 50 95Q40.8 102.2 34.6 92.3Q23.5 95.9 21.1 84.5Q9.4 84.1 11 72.5Q.2 68.1 5.7 57.8Q-3 50 5.7 42.2Q.2 31.9 11 27.5Q9.4 15.9 21.1 15.5Q23.5 4.1 34.6 7.7Q40.8-2.2 50 5Z'/><circle cx='50' cy='50' r='37' fill='none' stroke='%234a1003' stroke-width='1.6' stroke-dasharray='3 4'/></svg>");
+}
+
+/* ============ base y superficies del navegador ============ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: light;
+  scrollbar-color: var(--cafe) #f6a648;
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  font-family: var(--f-texto);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--cafe);
+  background: var(--naranja);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+}
+p {
+  text-wrap: pretty;
+}
+ul[class],
+ol[class] {
+  list-style: none;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 2px;
+}
+::selection {
+  background: var(--cafe);
+  color: var(--mostaza);
+}
+:focus-visible {
+  outline: 3px solid var(--cafe);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.oscuro :focus-visible {
+  outline-color: var(--mostaza);
+}
+input {
+  caret-color: var(--cafe);
+  accent-color: var(--cafe);
+}
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: #f6a648;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--cafe);
+  border-radius: 12px;
+  border: 3px solid #f6a648;
+}
+.sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.icono {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icono--lleno {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* ============ botones ============ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 1.0625rem;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--cafe);
+  color: var(--crema);
+  box-shadow: var(--sombra-chica);
+  transition:
+    transform 0.22s var(--ease-out),
+    box-shadow 0.22s var(--ease-out),
+    background 0.2s;
+}
+.btn:hover {
+  transform: translateY(-3px) rotate(-1deg);
+  box-shadow:
+    0 14px 22px -8px rgb(60 12 2 / 0.55),
+    0 3px 6px rgb(60 12 2 / 0.25);
+}
+.btn:active {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: 0 4px 8px -4px rgb(60 12 2 / 0.5);
+  transition-duration: 0.08s;
+}
+.btn .icono {
+  width: 1.4em;
+  height: 1.4em;
+}
+.btn--crema {
+  background: var(--crema);
+  color: var(--cafe);
+}
+.btn--mostaza {
+  background: var(--mostaza);
+  color: var(--cafe);
+}
+.btn--grande {
+  min-height: 64px;
+  padding: 16px 34px;
+  font-size: 1.25rem;
+}
+
+/* ============ entrada al cargar (con o sin loader) ============ */
+[data-entra] {
+  transition:
+    opacity 0.6s var(--ease-out),
+    transform 0.85s var(--ease-out);
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+html.js:not(.listo) [data-entra] {
+  opacity: 0;
+  transform: translateY(26px) scale(0.94);
+}
+
+/* ============ movimiento reducido: todo quieto, nada escondido ============ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+}

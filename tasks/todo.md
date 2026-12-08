@@ -96,7 +96,7 @@
 
 ## F2 · Sitio público (port de la v2 con datos de D1)
 
-### T5 · Layout, tokens y hero
+### T5 · Layout, tokens y hero ✅
 **Qué:**
 - Los tokens y la base CSS de la v2.
 - El fondo de dogos en diagonal.
@@ -105,13 +105,15 @@
 - Fuentes servidas desde el mismo sitio, sin Google Fonts.
 
 **Aceptación:**
-- [ ] Se ve igual que la v2 en 1440 y 375 px.
-- [ ] Al cambiar el logo en D1, cambia en la página.
-- [ ] Con movimiento reducido todo se queda quieto.
+- [x] Se ve igual que la v2 en 1440 y 375 px.
+- [x] Al cambiar el logo en D1, cambia en la página.
+- [x] Con movimiento reducido todo se queda quieto.
 
 **Verificar:** comparar capturas con `.impeccable/review/`; `impeccable detect`.
 
-**Depende de:** T4 · **Archivos:** `apps/web/src/layouts/Base.astro`, `styles/tokens.css`, `components/Hero.astro`, `components/Ground.astro`, `pages/index.astro` · **Tamaño:** M · **Skills:** `frontend-ui-engineering`, `impeccable`
+**Resultado:** el sitio real se arma en `/nuevo` mientras `/` sigue mostrando el prototipo completo; en la T10 `/nuevo` pasa a ser el inicio. Lobster, Anton y Baloo 2 se sirven desde el propio sitio (API de fuentes de Astro). "Abierto ahora" se calcula en el servidor con el horario de D1 y el navegador lo refresca cada 30 s. `impeccable detect` sin hallazgos (solo notas sobre tokens heredados del prototipo).
+
+**Depende de:** T4 · **Archivos:** `apps/web/src/layouts/Base.astro`, `styles/tokens.css`, `components/Hero.astro`, `components/Ground.astro`, `pages/nuevo.astro` · **Tamaño:** M · **Skills:** `frontend-ui-engineering`, `impeccable`
 
 ### T6 · Loader del dogo a mordidas
 **Qué:** pasar el loader tal cual, con el logo de `settings`: una vez por sesión, se puede saltar y tiene seguro de 7 s.

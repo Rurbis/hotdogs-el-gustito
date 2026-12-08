@@ -1,9 +1,13 @@
 {
   "name": "@gustito/shared",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./schedule": "./src/schedule.ts",
+    "./whatsapp": "./src/whatsapp.ts",
+    "./money": "./src/money.ts"
   },
   "scripts": {
     "check": "tsc --noEmit -p .",
