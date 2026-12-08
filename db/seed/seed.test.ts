@@ -88,11 +88,11 @@ describe('seed', () => {
     expect(getBranchStatus(vinedos?.schedule ?? { weekly: {} }, new Date()).kind).toBe('unknown');
   });
 
-  it('deja el carrusel en "ambos" empezando por la tira, con 10 fotos', async () => {
+  it('deja el carrusel en "ambos" empezando por la tira, con 12 fotos', async () => {
     const content = await getSiteContent(asD1(db), TODAY);
     expect(content.carousel).toEqual({ display: 'ambos', firstView: 'tira' });
-    expect(content.media.filter((m) => m.inCarousel)).toHaveLength(10);
-    expect(content.media[0]).toMatchObject({ r2Key: 'seed/dogo-tocino', contentType: 'image/webp' });
+    expect(content.media.filter((m) => m.inCarousel)).toHaveLength(12);
+    expect(content.media[0]).toMatchObject({ r2Key: 'seed/dogo-papas-vapor', contentType: 'image/webp' });
   });
 
   it('trae los ajustes del negocio y las listas de eventos, y ninguna reseña inventada', async () => {
