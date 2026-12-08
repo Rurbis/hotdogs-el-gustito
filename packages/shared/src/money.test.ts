@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatPesos } from './money';
+import { formatPesos } from './money.ts';
 
 describe('formatPesos', () => {
   it.each([

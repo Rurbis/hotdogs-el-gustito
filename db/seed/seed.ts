@@ -1,0 +1,110 @@
+/**
+ * Llena D1 y R2 con el contenido provisional (npm run seed).
+ *
+ *   npm run seed                      → base y fotos locales (wrangler dev / astro dev)
+ *   npm run seed -- --remote --force  → la base de Cloudflare. Borra lo que haya: solo para arrancar.
+ *
+ * Las fotos reales viven fuera del repo, en design/_ref/v2. Si no están (por ejemplo, en un
+ * clon del repo público), se suben imágenes de demostración en SVG con el mismo nombre.
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { seedData } from './data.ts';
+import { buildSeedSql, seedKey } from './sql.ts';
+
+const ROOT = resolve(import.meta.dirname, '../..');
+const WEB = join(ROOT, 'apps/web');
+const PHOTOS = join(ROOT, 'design/_ref/v2');
+const DATABASE = 'gustito-db';
+const BUCKET = 'gustito-media';
+
+const args = process.argv.slice(2);
+const remote = args.includes('--remote');
+if (remote && !args.includes('--force')) {
+  console.error(
+    'Esto borra y reescribe la base de Cloudflare. Si es lo que quieres: npm run seed -- --remote --force',
+  );
+  process.exit(1);
+}
+const target = remote ? '--remote' : '--local';
+
+const wranglerBin = join(
+  dirname(createRequire(import.meta.url).resolve('wrangler/package.json')),
+  'bin/wrangler.js',
+);
+const wrangler = (...wranglerArgs: string[]) =>
+  execFileSync(process.execPath, [wranglerBin, ...wranglerArgs], {
+    cwd: WEB,
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
+
+const escapeXml = (value: string) => value.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Imagen de demostración con los colores de la marca y el texto de la foto. */
+function demoSvg(label: string, width: number, height: number): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+<rect width="100%" height="100%" fill="#f88f21"/>
+<circle cx="50%" cy="45%" r="${Math.min(width, height) / 4}" fill="#4a1003" opacity=".18"/>
+<text x="50%" y="88%" text-anchor="middle" font-family="sans-serif" font-size="${Math.round(width / 16)}" fill="#4a1003">${escapeXml(label)}</text>
+</svg>`;
+}
+
+const workDir = mkdtempSync(join(tmpdir(), 'gustito-seed-'));
+const uploads = new Map<string, { path: string; contentType: string; bytes: number }>();
+let demos = 0;
+
+const files = [
+  { file: seedData.business.logoFile, label: 'Logo', width: 480, height: 480 },
+  ...seedData.media.map((m) => ({
+    file: m.file,
+    label: m.caption ?? m.alt,
+    width: m.width,
+    height: m.height,
+  })),
+];
+for (const { file, label, width, height } of files) {
+  const photo = join(PHOTOS, `${file}.webp`);
+  if (existsSync(photo)) {
+    uploads.set(file, { path: photo, contentType: 'image/webp', bytes: statSync(photo).size });
+  } else {
+    const path = join(workDir, `${file}.svg`);
+    writeFileSync(path, demoSvg(label, width, height));
+    uploads.set(file, { path, contentType: 'image/svg+xml', bytes: statSync(path).size });
+    demos++;
+  }
+}
+
+const sqlPath = join(workDir, 'seed.sql');
+writeFileSync(
+  sqlPath,
+  buildSeedSql(seedData, (file) => {
+    const upload = uploads.get(file);
+    if (!upload) throw new Error(`Falta el archivo ${file}`);
+    return { contentType: upload.contentType, bytes: upload.bytes };
+  }),
+);
+
+console.log(
+  `Base ${DATABASE} (${remote ? 'Cloudflare' : 'local'}): ${readFileSync(sqlPath, 'utf8').split('\n').length} líneas de SQL…`,
+);
+wrangler('d1', 'execute', DATABASE, target, '--file', sqlPath, '--yes');
+
+console.log(`Fotos a R2 ${BUCKET}: ${uploads.size} (${demos} de demostración)…`);
+for (const [file, upload] of uploads) {
+  wrangler(
+    'r2',
+    'object',
+    'put',
+    `${BUCKET}/${seedKey(file)}`,
+    '--file',
+    upload.path,
+    '--content-type',
+    upload.contentType,
+    target,
+  );
+}
+
+console.log('Listo.');

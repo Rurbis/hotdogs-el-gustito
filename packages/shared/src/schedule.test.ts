@@ -6,7 +6,7 @@ import {
   getBranchStatus,
   getLocalTime,
   type BranchSchedule,
-} from './schedule';
+} from './schedule.ts';
 
 /** Una hora local de Hermosillo (UTC−7 todo el año) como instante. */
 const at = (local: string) => new Date(`${local}:00-07:00`);

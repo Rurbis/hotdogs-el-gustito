@@ -8,5 +8,8 @@
   "scripts": {
     "check": "tsc --noEmit -p .",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   }
 }

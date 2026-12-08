@@ -1,0 +1,230 @@
+/**
+ * Esquemas Zod del contenido. Validan lo que escribe el panel y lo que trae el seed.
+ * Repiten las reglas de db/migrations/0001_init.sql para dar errores claros antes de llegar a D1.
+ * Horas en minutos desde la medianoche del día (1140 = 7 p.m., 1500 = 1 a.m. del día siguiente).
+ */
+import { z } from 'zod';
+import { normalizePhone } from './whatsapp.ts';
+
+const DAY = 24 * 60;
+
+const text = (max: number) => z.string().trim().min(1, 'No puede quedar vacío').max(max);
+/** Texto opcional: vacío o ausente se guarda como null. */
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((value) => value || null)
+    .nullable()
+    .default(null);
+
+const isRealDate = (value: string) => {
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+
+/** Fecha de calendario YYYY-MM-DD que existe (rechaza el 30 de febrero). */
+export const dateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Usa el formato AAAA-MM-DD')
+  .refine(isRealDate, 'Esa fecha no existe');
+
+/** Pesos enteros. */
+export const priceSchema = z.number().int('Sin centavos').min(0, 'No puede ser negativo').max(99_999);
+
+/** "19:30" → 1170. */
+export const clockSchema = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Hora inválida, usa HH:MM')
+  .transform((value) => {
+    const [hours = 0, minutes = 0] = value.split(':').map(Number);
+    return hours * 60 + minutes;
+  });
+
+const hoursShape = {
+  opens: z
+    .number()
+    .int()
+    .min(0)
+    .max(DAY - 1),
+  closes: z.number().int(),
+};
+const validShift = (hours: { opens: number; closes: number }) =>
+  hours.closes > hours.opens && hours.closes <= hours.opens + DAY;
+const SHIFT_MESSAGE = 'El cierre tiene que ser después de abrir y antes de 24 horas';
+
+/** Un turno como se guarda: cierre hasta 24 h después de abrir. */
+export const dayHoursSchema = z.object(hoursShape).refine(validShift, SHIFT_MESSAGE);
+
+/**
+ * Un turno como lo escribe el dueño ("19:00" a "01:00").
+ * Si el cierre es igual o antes que la apertura, es de madrugada del día siguiente.
+ */
+export const dayHoursInputSchema = z
+  .object({ opens: clockSchema, closes: clockSchema })
+  .refine((hours) => hours.opens !== hours.closes, 'Abre y cierra a la misma hora')
+  .transform(({ opens, closes }) => ({ opens, closes: closes <= opens ? closes + DAY : closes }));
+
+export const locationHourSchema = z
+  .object({ weekday: z.number().int().min(0).max(6), ...hoursShape })
+  .refine(validShift, SHIFT_MESSAGE);
+
+const slugSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Solo minúsculas, números y guiones');
+const r2KeySchema = z
+  .string()
+  .max(200)
+  .regex(/^[a-z0-9][a-z0-9/_.-]*$/i, 'Clave de archivo inválida');
+
+export const locationSchema = z.object({
+  slug: slugSchema,
+  name: text(60),
+  address: text(160),
+  reference: optionalText(160),
+  mapsQuery: text(200),
+  lat: z.number().min(-90).max(90).nullable().default(null),
+  lng: z.number().min(-180).max(180).nullable().default(null),
+  hoursNote: optionalText(120),
+  isActive: z.boolean().default(true),
+  hours: z
+    .array(locationHourSchema)
+    .refine((hours) => new Set(hours.map((h) => h.weekday)).size === hours.length, 'Un día está repetido')
+    .default([]),
+});
+
+const noticeBase = {
+  locationId: z.number().int().positive().nullable().default(null),
+  message: text(140),
+  startsOn: dateSchema,
+  endsOn: dateSchema,
+};
+
+/** Aviso del día. `closed` cierra la sucursal esos días; `hours` le cambia el horario. */
+export const noticeSchema = z
+  .discriminatedUnion('effect', [
+    z.object({ ...noticeBase, effect: z.literal('none') }),
+    z.object({ ...noticeBase, effect: z.literal('closed') }),
+    z.object({ ...noticeBase, effect: z.literal('hours'), hours: dayHoursSchema }),
+  ])
+  .refine((notice) => notice.endsOn >= notice.startsOn, {
+    message: 'El aviso termina antes de empezar',
+    path: ['endsOn'],
+  });
+
+export const menuCategorySchema = z.object({
+  slug: slugSchema,
+  name: text(40),
+  extrasTitle: optionalText(40),
+  extras: z.array(text(40)).max(30).default([]),
+});
+
+export const menuItemSchema = z.object({
+  name: text(60),
+  description: optionalText(120),
+  price: priceSchema,
+  /** Solo los dogos tienen precio "con papas". */
+  priceWithFries: priceSchema.nullable().default(null),
+  isAvailable: z.boolean().default(true),
+});
+
+/** Cantidad de dogos → precio total. */
+export const eventPackageSchema = z.object({
+  name: text(40),
+  includes: text(120),
+  prices: z
+    .record(z.string().regex(/^[1-9]\d{0,3}$/, 'Cantidad inválida'), priceSchema)
+    .refine((prices) => Object.keys(prices).length > 0, 'Pon al menos una cantidad con precio'),
+});
+
+export const EVENT_LIST_KINDS = ['included', 'bar', 'extra_cost', 'occasion', 'value'] as const;
+
+export const eventListItemSchema = z.object({
+  kind: z.enum(EVENT_LIST_KINDS),
+  label: text(80),
+});
+
+export const mediaSchema = z.object({
+  kind: z.enum(['photo', 'video']),
+  r2Key: r2KeySchema,
+  contentType: z.string().regex(/^(image|video)\/[a-z0-9.+-]+$/),
+  width: z.number().int().positive().max(10_000),
+  height: z.number().int().positive().max(10_000),
+  bytes: z.number().int().min(0).default(0),
+  alt: text(200),
+  caption: optionalText(80),
+  credit: optionalText(80),
+  /** Como object-position de CSS: "50% 60%". */
+  focus: z
+    .string()
+    .regex(/^\d{1,3}% \d{1,3}%$/)
+    .nullable()
+    .default(null),
+  posterKey: r2KeySchema.nullable().default(null),
+  inCarousel: z.boolean().default(false),
+});
+
+export const reviewSchema = z.object({
+  author: text(60),
+  rating: z.number().int().min(1).max(5),
+  body: text(600),
+  source: z.enum(['manual', 'google', 'facebook', 'instagram']).default('manual'),
+  sourceUrl: z.url().nullable().default(null),
+  reviewedOn: dateSchema.nullable().default(null),
+  isVisible: z.boolean().default(true),
+});
+
+export const businessSettingsSchema = z.object({
+  name: text(60),
+  tagline: text(60),
+  whatsapp: z
+    .string()
+    .transform(normalizePhone)
+    .refine((phone) => /^52\d{10}$/.test(phone), 'El WhatsApp debe tener 10 dígitos'),
+  instagram: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9._]{1,30}$/, 'Solo el usuario, sin @')
+    .nullable()
+    .default(null),
+  facebook: z.url().nullable().default(null),
+  tiktok: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9._]{1,30}$/, 'Solo el usuario, sin @')
+    .nullable()
+    .default(null),
+  logoKey: r2KeySchema,
+});
+
+export const textsSettingsSchema = z.object({
+  heroText: text(160),
+  menuNote: text(160),
+  deliveryText: text(200),
+  eventsIntro: text(240),
+});
+
+/** Cómo se ven las fotos del inicio. `firstView` solo cuenta cuando `display` es 'ambos'. */
+export const carouselSettingsSchema = z.object({
+  display: z.enum(['tira', 'abanico', 'ambos']).default('ambos'),
+  firstView: z.enum(['tira', 'abanico']).default('tira'),
+});
+
+/** Cada clave de la tabla `settings` con su esquema. */
+export const settingsSchemas = {
+  business: businessSettingsSchema,
+  texts: textsSettingsSchema,
+  carousel: carouselSettingsSchema,
+} as const;
+
+export type SettingsKey = keyof typeof settingsSchemas;
+export type BusinessSettings = z.output<typeof businessSettingsSchema>;
+export type TextsSettings = z.output<typeof textsSettingsSchema>;
+export type CarouselSettings = z.output<typeof carouselSettingsSchema>;
+export type LocationInput = z.input<typeof locationSchema>;
+export type NoticeInput = z.input<typeof noticeSchema>;
+export type MenuCategoryInput = z.input<typeof menuCategorySchema>;
+export type MenuItemInput = z.input<typeof menuItemSchema>;
+export type EventPackageInput = z.input<typeof eventPackageSchema>;
+export type EventListKind = (typeof EVENT_LIST_KINDS)[number];
+export type MediaInput = z.input<typeof mediaSchema>;
+export type ReviewInput = z.input<typeof reviewSchema>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventMessage, normalizePhone, orderMessage, whatsappLink } from './whatsapp';
+import { eventMessage, normalizePhone, orderMessage, whatsappLink } from './whatsapp.ts';
 
 describe('normalizePhone', () => {
   it.each(['662 173 1333', '+52 662-173-1333', '526621731333', '(662) 173 13 33'])(

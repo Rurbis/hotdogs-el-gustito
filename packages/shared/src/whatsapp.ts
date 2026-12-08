@@ -1,5 +1,5 @@
-import { formatPesos } from './money';
-import type { EventQuote } from './quote';
+import { formatPesos } from './money.ts';
+import type { EventQuote } from './quote.ts';
 
 const GREETING = '¡Hola, El Gustito!';
 

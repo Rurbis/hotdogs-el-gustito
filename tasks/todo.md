@@ -63,7 +63,7 @@
 
 **Depende de:** T1 · **Archivos:** `packages/shared/src/{schedule,money,whatsapp,quote}.ts` + `*.test.ts` · **Tamaño:** M · **Skills:** `test-driven-development`
 
-### T4 · Esquema D1, validación y datos de arranque
+### T4 · Esquema D1, validación y datos de arranque ✅
 **Qué:** la migración inicial de D1, los esquemas Zod espejo y el seed con todo el contenido provisional de hoy (D11). Tablas:
 - `settings` (logo, WhatsApp, redes, textos, carrusel);
 - `locations` y `location_hours`;
@@ -74,12 +74,16 @@
 - `reviews`.
 
 **Aceptación:**
-- [ ] `wrangler d1 migrations apply gustito-db --local` y `npm run seed` dejan todo el menú, los 3 paquetes × 5 cantidades, las 2 sucursales con horario y el ajuste del carrusel (`ambos` / `tira`).
-- [ ] Zod rechaza un precio negativo, una hora inválida y un valor de carrusel fuera de la lista.
-- [ ] El seed sube a R2 local las fotos de `design/_ref/v2` si existen; si no, usa imágenes de demostración.
-- [ ] Hay una función `getSiteContent(db)` que trae todo en un solo lote.
+- [x] `wrangler d1 migrations apply gustito-db --local` y `npm run seed` dejan todo el menú, los 3 paquetes × 5 cantidades, las 2 sucursales con horario y el ajuste del carrusel (`ambos` / `tira`).
+- [x] Zod rechaza un precio negativo, una hora inválida y un valor de carrusel fuera de la lista.
+- [x] El seed sube a R2 local las fotos de `design/_ref/v2` si existen; si no, usa imágenes de demostración.
+- [x] Hay una función `getSiteContent(db)` que trae todo en un solo lote.
 
 **Verificar:** `npm test`; `wrangler d1 execute gustito-db --local --command "select count(*) from menu_items"` → 27 (13 dogos, 7 papas, 2 boneless, 1 ensalada, 4 bebidas).
+
+**Resultado:** 97 pruebas en verde, con una de integración que aplica la migración y el seed a SQLite en memoria (`node:sqlite`) y lo lee con `getSiteContent(db, hoy)`. La base `gustito-db` ya existe en Cloudflare con el seed aplicado: 27 productos, 15 precios de eventos, 2 sucursales y el carrusel en `ambos`/`tira`. Las fotos quedaron en R2 como `seed/<nombre>`.
+- **Los Viñedos va sin horario**, con la nota "Pregunta el horario por WhatsApp", porque no está confirmado. El sitio muestra "Horario por confirmar" hasta que el dueño lo ponga en el panel.
+- `npm run db:migrate` y `npm run seed` trabajan en local. Para Cloudflare: `npm run db:migrate -- --remote` y `npm run seed -- --remote --force` (borra lo que haya; solo sirve para arrancar).
 
 **Depende de:** T3 · **Archivos:** `db/migrations/0001_init.sql`, `db/seed/*`, `packages/shared/src/{schema,content}.ts` · **Tamaño:** M · **Skills:** `api-and-interface-design`, `test-driven-development`
 

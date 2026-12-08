@@ -1,5 +1,5 @@
 // Worker del sitio público. Astro completa el punto de entrada y los assets al compilar.
-// La base de datos (D1) se agrega en la tarea T4.
+// Solo lee D1 y R2: el único que escribe es el panel (gustito-admin).
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "gustito-web",
@@ -11,4 +11,13 @@
   "preview_urls": true,
   // Fotos y logo del negocio. Viven en R2 y no en el repo, que es público.
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "gustito-media" }],
+  // Menú, precios, sucursales, avisos y ajustes. Esquema en db/migrations.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gustito-db",
+      "database_id": "b2c6e992-f79f-4869-984b-156987075374",
+      "migrations_dir": "../../db/migrations",
+    },
+  ],
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUSINESS_TIME_ZONE, BUSINESS_UTC_OFFSET_MINUTES } from './index';
+import { BUSINESS_TIME_ZONE, BUSINESS_UTC_OFFSET_MINUTES } from './index.ts';
 
 describe('zona horaria del negocio', () => {
   it('es una zona IANA que el runtime reconoce', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { packageQuantities, quoteEvent, type EventPackage } from './quote';
+import { packageQuantities, quoteEvent, type EventPackage } from './quote.ts';
 
 const PAQUETE_1: EventPackage = {
   name: 'Paquete 1',
