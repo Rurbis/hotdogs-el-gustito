@@ -23,6 +23,17 @@
         "apps/web"
       ],
       "port": 4322
+    },
+    {
+      "name": "admin",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "apps/admin"
+      ],
+      "port": 4323
     }
   ]
 }

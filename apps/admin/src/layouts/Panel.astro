@@ -1,0 +1,131 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/panel.css';
+
+interface Props {
+  title: string;
+  /** URL del logo del negocio (de R2). Sin logo, sale el nombre. */
+  logo?: string | undefined;
+  nombre?: string | undefined;
+}
+
+const { title, logo, nombre = 'El Gustito' } = Astro.props;
+const { email } = Astro.locals.usuario;
+---
+
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#4a1003" />
+    <title>{title}</title>
+    {logo && <link rel="icon" href={logo} />}
+    <Font cssVariable="--font-anton" preload />
+    <Font cssVariable="--font-baloo" preload />
+  </head>
+  <body>
+    <header class="barra">
+      <a class="barra__marca" href="/">
+        {logo && <img src={logo} alt="" width="44" height="44" />}
+        <span class="barra__nombre">{nombre}</span>
+        <span class="barra__panel">Panel</span>
+      </a>
+      <div class="barra__cuenta">
+        <span class="barra__correo" title={email}>
+          {email}
+        </span>
+        <a class="barra__salir" href="/cdn-cgi/access/logout">
+          Salir
+        </a>
+      </div>
+    </header>
+    <main class="contenido">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  .barra {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px var(--m);
+    padding-top: max(10px, env(safe-area-inset-top));
+    background: var(--cafe);
+    color: var(--crema);
+    border-bottom: 2px dashed rgb(255 243 220 / 0.35);
+  }
+  .barra__marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    min-width: 0;
+    text-decoration: none;
+  }
+  .barra__marca img {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--crema);
+    object-fit: contain;
+  }
+  .barra__nombre {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font: 400 1.25rem/1.1 var(--f-titulo);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .barra__panel {
+    flex: none;
+    padding: 4px 10px 3px;
+    border-radius: 999px;
+    background: var(--mostaza);
+    color: var(--cafe);
+    font: 800 0.75rem/1 var(--f-texto);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .barra__cuenta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .barra__correo {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9rem;
+    opacity: 0.85;
+  }
+  .barra__salir {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 6px 0 12px;
+    font-weight: 700;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 560px) {
+    .barra__correo {
+      display: none;
+    }
+  }
+  .contenido {
+    width: min(100%, 760px);
+    margin: 0 auto;
+    padding: clamp(24px, 5vw, 44px) var(--m) calc(56px + env(safe-area-inset-bottom));
+  }
+</style>

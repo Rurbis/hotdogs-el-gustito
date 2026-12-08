@@ -1,0 +1,3 @@
+# Copia este archivo como .dev.vars (no va al repo) para usar el panel con `npm run dev:admin`.
+# Salta Cloudflare Access SOLO en `astro dev`: al compilar, ese código se elimina del Worker.
+ACCESS_BYPASS=local

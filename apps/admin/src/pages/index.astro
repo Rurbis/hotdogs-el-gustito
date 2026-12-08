@@ -1,0 +1,197 @@
+---
+import { env } from 'cloudflare:workers';
+import {
+  describeStatus,
+  getBranchStatus,
+  getLocalTime,
+  getSiteContent,
+  type SiteContent,
+} from '@gustito/shared';
+import Panel from '../layouts/Panel.astro';
+
+// Lo mismo que lee el sitio público, para decirle al dueño cómo se ve su página ahorita.
+let content: SiteContent | null = null;
+try {
+  content = await getSiteContent(env.DB, getLocalTime(new Date()).date);
+} catch (error) {
+  console.error('No se pudo leer el contenido para el inicio del panel', error);
+}
+
+const ahora = new Date();
+const sucursales = (content?.locations ?? []).map((location) => {
+  const estado = getBranchStatus(location.schedule, ahora);
+  // Sin horario, el cliente ve "Horario por confirmar"; al dueño se le dice qué falta.
+  const texto =
+    estado.kind === 'unknown'
+      ? { short: 'Sin horario capturado', detail: 'En la página dice “Horario por confirmar”' }
+      : describeStatus(estado);
+  return { nombre: location.name, estado: estado.kind, texto };
+});
+const logo = content ? `/media/${content.business.logoKey}` : undefined;
+
+// Las secciones del panel, en el orden en que más se usan. Cada una se vuelve enlace cuando
+// queda lista (T12–T18); mientras, se ven pero no se pueden abrir.
+const secciones = [
+  { titulo: 'Avisos del día', texto: '“Hoy no abrimos”, “Hoy abrimos a las 8”… y se quitan solos.' },
+  { titulo: 'Menú y precios', texto: 'Cambia precios, marca lo que se acabó y ajusta las salsas.' },
+  { titulo: 'Fotos', texto: 'Sube fotos desde el cel. Se achican solas para que la página cargue rápido.' },
+  { titulo: 'Fotos del inicio', texto: 'Escoge cuáles salen en el carrusel y en qué orden.' },
+  { titulo: 'Sucursales y horario', texto: 'Días, horas y el pin del mapa de cada sucursal.' },
+  { titulo: 'Eventos', texto: 'Paquetes, precio por cantidad de dogos y lo que incluye.' },
+  { titulo: 'Logo y datos', texto: 'Logo, WhatsApp y redes sociales.' },
+];
+---
+
+<Panel title="Panel · El Gustito" logo={logo} nombre={content?.business.name}>
+  <h1 class="saludo">¿Qué cambiamos hoy?</h1>
+  <p class="quien">
+    Entraste como <strong>{Astro.locals.usuario.email}</strong>
+  </p>
+
+  <section class="tarjeta ahora" aria-labelledby="ahora-titulo">
+    <h2 id="ahora-titulo" class="tarjeta__titulo">
+      Tu página ahorita
+    </h2>
+    {content ? (
+      <ul class="estados">
+        {sucursales.map((sucursal) => (
+          <li class="estado">
+            <span class={`estado__punto estado__punto--${sucursal.estado}`} aria-hidden="true" />
+            <span class="estado__nombre">{sucursal.nombre}</span>
+            <span class="estado__texto">
+              <strong>{sucursal.texto.short}</strong>
+              {sucursal.texto.detail && ` · ${sucursal.texto.detail}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="aviso">No pude leer el contenido de la página. Intenta de nuevo en un momento.</p>
+    )}
+    <a class="boton boton--claro" href={env.SITIO_URL} target="_blank" rel="noopener">
+      Ver mi página <span class="sr">(se abre en otra pestaña)</span>
+    </a>
+  </section>
+
+  <section aria-labelledby="secciones-titulo">
+    <h2 id="secciones-titulo" class="seccion__titulo">
+      Lo que vas a poder cambiar
+    </h2>
+    <p class="seccion__nota">Cada parte se activa aquí en cuanto queda lista.</p>
+    <ol class="secciones">
+      {secciones.map((seccion) => (
+        <li class="seccion">
+          <div>
+            <h3 class="seccion__nombre">{seccion.titulo}</h3>
+            <p class="seccion__texto">{seccion.texto}</p>
+          </div>
+          <span class="pronto">Pronto</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Panel>
+
+<style is:global>
+  .saludo {
+    font: 400 clamp(2.2rem, 8vw, 3.2rem) / 1.02 var(--f-titulo);
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+  }
+  .quien {
+    margin-top: 8px;
+    color: var(--cafe-suave);
+    overflow-wrap: anywhere;
+  }
+
+  .tarjeta {
+    margin: 28px 0 40px;
+    padding: clamp(20px, 5vw, 28px);
+    border-radius: var(--radio);
+    background: var(--papel);
+    box-shadow: var(--sombra-chica);
+  }
+  .tarjeta__titulo,
+  .seccion__titulo {
+    font: 400 1.5rem/1.1 var(--f-titulo);
+    text-transform: uppercase;
+  }
+  .estados {
+    display: grid;
+    gap: 14px;
+    margin: 16px 0 22px;
+  }
+  .estado {
+    display: grid;
+    grid-template-columns: 14px 1fr;
+    column-gap: 12px;
+    align-items: baseline;
+  }
+  .estado__punto {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--rojo);
+    transform: translateY(1px);
+  }
+  .estado__punto--open {
+    background: var(--verde);
+  }
+  .estado__punto--unknown {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--cafe-suave);
+  }
+  .estado__nombre {
+    font-weight: 800;
+  }
+  .estado__texto {
+    grid-column: 2;
+    color: var(--cafe-suave);
+  }
+  .estado__texto strong {
+    color: var(--cafe);
+  }
+  .aviso {
+    margin: 14px 0 20px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--crema-2);
+  }
+
+  .seccion__nota {
+    margin-top: 6px;
+    color: var(--cafe-suave);
+  }
+  .secciones {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .seccion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 76px;
+    padding: 14px 18px;
+    border: 2px dashed rgb(74 16 3 / 0.22);
+    border-radius: 18px;
+  }
+  .seccion__nombre {
+    font: 800 1.1rem/1.2 var(--f-texto);
+  }
+  .seccion__texto {
+    margin-top: 2px;
+    font-size: 0.95rem;
+    color: var(--cafe-suave);
+  }
+  .pronto {
+    flex: none;
+    padding: 5px 12px 4px;
+    border-radius: 999px;
+    background: var(--crema-2);
+    font: 800 0.75rem/1 var(--f-texto);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+</style>

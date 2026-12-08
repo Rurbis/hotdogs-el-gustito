@@ -44,6 +44,24 @@ Esto se configura **una sola vez** desde el panel de Cloudflare. No hace falta c
 | Builds a la vez | 1 (los demás esperan en fila) |
 | Vistas previas por Worker | 100 |
 
-## Panel del dueño (`gustito-admin`), más adelante
+## Panel del dueño (`gustito-admin`)
 
-El panel **no se conecta a Workers Builds hasta que Cloudflare Access lo proteja** (tarea T11). Se agregará aquí con sus propios pasos.
+El panel vive en <https://gustito-admin.rurbis.workers.dev>.
+
+- **Ya publicado, pero cerrado** (2026-12-08). Se publicó desde la terminal con `npm run deploy -w apps/admin`. Sin los secretos de Access responde 403 a todo: así lo exige el código, no es un ajuste del dashboard.
+- **Para abrirlo**, sigue [`docs/acceso-panel.md`](acceso-panel.md). Ahí se activa Cloudflare Access y se guardan `ACCESS_TEAM_DOMAIN` y `ACCESS_AUD` como secretos.
+
+### Publicación automática (después de activar Access)
+
+Cuando Access ya proteja el panel, conéctalo a Workers Builds igual que el sitio. Ve a **Workers & Pages → `gustito-admin` → Settings → Build → Connect** y llena:
+
+| Campo | Valor |
+|---|---|
+| Repositorio | `Rurbis/hotdogs-el-gustito` |
+| Production branch | `main` |
+| Root directory (Path) | `apps/admin` |
+| Build command | `cd ../.. && npm ci && cd apps/admin && npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Build variables | `SKIP_DEPENDENCY_INSTALL` = `1` |
+
+**No actives los Preview Builds** del panel. Su `wrangler.jsonc` ya apaga las URLs de vista previa (`preview_urls: false`), para que la única puerta sea la que protege Access.

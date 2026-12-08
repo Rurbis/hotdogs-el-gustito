@@ -1,0 +1,29 @@
+{
+  "name": "@gustito/admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "types": "wrangler types",
+    "check": "wrangler types && astro check",
+    "test": "astro build && vitest run",
+    "deploy": "astro build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "14.4.10",
+    "@astrojs/react": "7.1.9",
+    "@gustito/shared": "0.0.0",
+    "astro": "7.4.14",
+    "jose": "6.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "wrangler": "4.171.1"
+  }
+}

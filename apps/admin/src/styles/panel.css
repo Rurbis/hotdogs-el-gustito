@@ -1,0 +1,107 @@
+/* Panel del dueño: los colores y letras del sitio (DESIGN.md), sin el teatro.
+   Aquí manda que se lea rápido y que todo se toque fácil con el pulgar. */
+:root {
+  --naranja: #f88f21;
+  --cafe: #4a1003;
+  --cafe-suave: #7a3a22;
+  --crema: #fff3dc;
+  --crema-2: #ffe4b5;
+  --papel: #fffaf0;
+  --mostaza: #ffc928;
+  --rojo: #d8401f;
+  --verde: #1f7a3a;
+
+  --f-titulo: var(--font-anton), 'Oswald', sans-serif;
+  --f-texto: var(--font-baloo), 'Trebuchet MS', sans-serif;
+
+  --m: clamp(16px, 4vw, 28px);
+  --toque: 56px;
+  --radio: 22px;
+  --sombra-chica: 0 8px 16px -6px rgb(60 12 2 / 0.35), 0 2px 4px rgb(60 12 2 / 0.15);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: light;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--f-texto);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--cafe);
+  background: var(--crema);
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+ul[class],
+ol[class] {
+  list-style: none;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--cafe);
+  outline-offset: 3px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Botón de píldora, como los del sitio */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--toque);
+  padding: 0 26px;
+  border: 2px solid var(--cafe);
+  border-radius: 999px;
+  background: var(--mostaza);
+  color: var(--cafe);
+  font: 700 1.05rem/1 var(--f-texto);
+  text-decoration: none;
+  box-shadow: 0 3px 0 var(--cafe);
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.12s ease-out;
+}
+.boton:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--cafe);
+}
+.boton--claro {
+  background: var(--papel);
+}
+@media (prefers-reduced-motion: reduce) {
+  .boton {
+    transition: none;
+  }
+}

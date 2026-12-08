@@ -1,0 +1,28 @@
+// Worker del panel del dueño. Astro completa el punto de entrada y los assets al compilar.
+// Lo protege Cloudflare Access y, además, el middleware verifica el JWT de Access en cada petición:
+// sin ACCESS_TEAM_DOMAIN y ACCESS_AUD (secretos del Worker) responde 403 a todo.
+// Ver docs/decisions/0002-access.md y docs/acceso-panel.md.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "gustito-admin",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Solo la URL de producción, que es la que protege Access. Sin URLs de vista previa.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Las mismas fotos y la misma base que el sitio público: aquí es donde se escriben.
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "gustito-media" }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gustito-db",
+      "database_id": "b2c6e992-f79f-4869-984b-156987075374",
+      "migrations_dir": "../../db/migrations",
+    },
+  ],
+  "vars": {
+    // Para el botón "Ver mi página". No es secreto: es la dirección pública del sitio.
+    "SITIO_URL": "https://gustito-web.rurbis.workers.dev",
+  },
+}
