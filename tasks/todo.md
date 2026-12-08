@@ -129,19 +129,24 @@
 
 **Depende de:** T5 · **Archivos:** `components/Loader.astro`, `scripts/loader.ts` · **Tamaño:** S · **Skills:** `animate`, `animation-performance`
 
-### T7 · Carrusel: tira y abanico
+### T7 · Carrusel: tira y abanico ✅
 **Qué:** las fotos de `media` marcadas para el inicio, en tira y en abanico.
 - El selector "En tira / En abanico" aparece según el ajuste.
 - La elección del cliente dura solo esa visita.
 - **Botón de pausa (WCAG 2.2.2).**
 
 **Aceptación:**
-- [ ] Funcionan los ajustes `tira`, `abanico` y `ambos` + `inicio`.
-- [ ] El abanico llena el ancho de orilla a orilla.
-- [ ] El botón de pausa detiene las dos formas.
-- [ ] Las imágenes llevan `srcset` (3 tamaños).
+- [x] Funcionan los ajustes `tira`, `abanico` y `ambos` + `inicio`.
+- [x] El abanico llena el ancho de orilla a orilla.
+- [x] El botón de pausa detiene las dos formas.
+- [x] Las imágenes llevan `srcset` (3 tamaños).
 
 **Verificar:** E2E que cambia el ajuste en D1 y revisa la página.
+
+**Resultado:** el carrusel pasó tal cual del prototipo a `Carousel.astro` + `scripts/carousel.ts`, con las fotos de D1 y en el orden del panel. Se probó cambiando el ajuste en la base local: `abanico` (solo pausa), `tira` (solo pausa) y `ambos` empezando por `abanico` (respeta `inicio`). Para probar sin tocar la base sigue sirviendo `?carrusel=tira|abanico|ambos&inicio=…`.
+- **Pausa:** botón redondo en la misma píldora café del selector (46 px), con `aria-pressed`. Detiene la tira (CSS) y el abanico (deja de pedir cuadros), y dura toda la visita. Con movimiento reducido no aparece porque nada se mueve solo.
+- **Tamaños:** cada foto vive en R2 como `<clave>` (original) y `<clave>@360`, `@540`, `@720` (los menores que el original; `packages/shared/src/media.ts`). Si falta un tamaño, `/media` sirve el original. El seed los genera con `sharp` (ya venía con Astro; ahora está declarado). En celular 2x baja la de 540 px y en escritorio 1x la de 360 px.
+- CLS medido con loader y carrusel: 0.
 
 **Depende de:** T5 · **Archivos:** `components/Carousel.astro`, `scripts/carousel.ts`, `pages/media/[...key].ts` · **Tamaño:** M · **Skills:** `animate`, `frontend-ui-engineering`
 
@@ -220,7 +225,7 @@
 
 ### T13 · Fotos: compresión y subida a R2
 **Qué:**
-- Comprimir en el navegador a 3 tamaños (WebP, o JPEG en Safari) y subir a R2.
+- Comprimir en el navegador a 3 tamaños (WebP, o JPEG en Safari) y subir a R2 con los nombres de `media.ts`: el original en `<clave>` y los demás en `<clave>@360`, `@540` y `@720` (solo los menores que el original).
 - Biblioteca de fotos con texto alternativo, pie, crédito del fotógrafo y borrar.
 
 **Aceptación:**

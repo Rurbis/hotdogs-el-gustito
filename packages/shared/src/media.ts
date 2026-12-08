@@ -1,0 +1,31 @@
+/**
+ * Tamaños de las fotos (decisión A5 del plan): de cada foto se guardan en R2 el original y una copia
+ * por cada ancho de MEDIA_WIDTHS que sea menor, con la clave `<clave>@<ancho>`. Las hace el seed y,
+ * más adelante, el panel al subir (en el navegador). Así el sitio da `srcset` sin pagar transformaciones.
+ */
+
+/** Anchos en px que se guardan además del original. 720 cubre la foto más grande del sitio a 2x. */
+export const MEDIA_WIDTHS = [360, 540, 720] as const;
+
+/** Clave en R2 de un tamaño de la foto. */
+export const variantKey = (key: string, width: number): string => `${key}@${width}`;
+
+/** Si la clave pide un tamaño (`foto@540`), devuelve la foto y el ancho; si no, null. */
+export function parseVariantKey(key: string): { key: string; width: number } | null {
+  const match = /^(.+)@(\d+)$/.exec(key);
+  if (!match?.[1] || !match[2]) return null;
+  const width = Number(match[2]);
+  return (MEDIA_WIDTHS as readonly number[]).includes(width) ? { key: match[1], width } : null;
+}
+
+/** Los anchos que hay de una foto: los de MEDIA_WIDTHS menores que el original, y el original. */
+export function mediaWidths(width: number): number[] {
+  return [...MEDIA_WIDTHS.filter((w) => w < width), width];
+}
+
+/** El `srcset` de una foto. El ancho más grande es el original, sin sufijo. */
+export function mediaSrcset(url: (key: string) => string, key: string, width: number): string {
+  return mediaWidths(width)
+    .map((w) => `${url(w === width ? key : variantKey(key, w))} ${w}w`)
+    .join(', ');
+}

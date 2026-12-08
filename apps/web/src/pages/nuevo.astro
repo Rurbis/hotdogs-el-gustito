@@ -1,6 +1,7 @@
 ---
 // El sitio real, armado sección por sección con los datos de D1 (T5–T10).
 // Vive en /nuevo mientras se construye; en la T10 pasa a ser el inicio y se borra el prototipo.
+import Carousel from '../components/Carousel.astro';
 import Ground from '../components/Ground.astro';
 import Hero from '../components/Hero.astro';
 import Loader from '../components/Loader.astro';
@@ -20,6 +21,8 @@ const { business, texts } = content;
   <Loader logo={mediaUrl(business.logoKey)} />
   <Ground />
   <main id="inicio">
-    <Hero content={content} />
+    <Hero content={content}>
+      <Carousel media={content.media} settings={content.carousel} />
+    </Hero>
   </main>
 </Base>

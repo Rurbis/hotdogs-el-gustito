@@ -1,0 +1,318 @@
+---
+// Carrusel del inicio con las fotos de `media` marcadas para el carrusel (en el orden del panel).
+// Va dentro del hero, en su tercera fila. La lógica vive en src/scripts/carousel.ts.
+import { mediaSrcset, type CarouselSettings, type Media } from '@gustito/shared';
+import { mediaUrl } from '../lib/content';
+
+interface Props {
+  media: readonly Media[];
+  settings: CarouselSettings;
+}
+
+const { media, settings } = Astro.props;
+const fotos = media.filter((m) => m.inCarousel && m.kind === 'photo');
+const inicial = settings.display === 'ambos' ? settings.firstView : settings.display;
+// Ancho en pantalla: ~52vw en celular (abanico) y hasta 270–320 px en escritorio.
+const sizes = '(max-width: 760px) 52vw, (max-width: 1700px) 20vw, 320px';
+---
+
+{fotos.length > 0 && (
+  <section
+    class="escenario"
+    id="escenario"
+    data-modo={inicial}
+    data-opciones={settings.display}
+    data-inicio={settings.firstView}
+    aria-label="Fotos de El Gustito"
+    data-entra
+    style="--d:420"
+  >
+    <div class="marco">
+      <ul class="carrusel" data-modo={inicial}>
+        {fotos.map((m, i) => (
+          <li class="foto">
+            <figure class="print">
+              <img
+                src={mediaUrl(m.r2Key)}
+                srcset={mediaSrcset(mediaUrl, m.r2Key, m.width)}
+                sizes={sizes}
+                alt={m.alt}
+                width={m.width}
+                height={m.height}
+                loading={i < 5 ? 'eager' : 'lazy'}
+                decoding="async"
+                style={m.focus ? `object-position:${m.focus}` : undefined}
+              />
+              {m.caption && <figcaption>{m.caption}</figcaption>}
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="controles">
+      <div class="vista" role="group" aria-label="Cómo ver las fotos" hidden={settings.display !== 'ambos'}>
+        <button type="button" data-modo="tira" aria-pressed={inicial === 'tira' ? 'true' : 'false'}>
+          <svg class="icono" aria-hidden="true">
+            <use href="#i-tira" />
+          </svg>
+          En tira
+        </button>
+        <button type="button" data-modo="abanico" aria-pressed={inicial === 'abanico' ? 'true' : 'false'}>
+          <svg class="icono" aria-hidden="true">
+            <use href="#i-abanico" />
+          </svg>
+          En abanico
+        </button>
+      </div>
+      <button
+        class="pausa"
+        type="button"
+        aria-pressed="false"
+        aria-label="Pausar las fotos"
+        title="Pausar las fotos"
+      >
+        <svg class="icono pausa__pausa" aria-hidden="true">
+          <use href="#i-pausa" />
+        </svg>
+        <svg class="icono pausa__play" aria-hidden="true">
+          <use href="#i-play" />
+        </svg>
+      </button>
+    </div>
+  </section>
+)}
+
+<script>
+  import { iniciarCarrusel } from '../scripts/carousel';
+
+  const escenario = document.querySelector<HTMLElement>('#escenario');
+  if (escenario) iniciarCarrusel(escenario);
+</script>
+
+<style is:global>
+  /* ============ carrusel: tira inclinada o abanico (el dueño decide en el panel) ============ */
+  /* sale a las orillas con margen negativo: con width:100vw la columna del hero crecería y lo descentraría */
+  .escenario {
+    position: relative;
+    justify-self: stretch;
+    margin-inline: calc(-1 * var(--m));
+    min-height: clamp(310px, 44vh, 470px);
+    align-self: stretch;
+    margin-top: clamp(14px, 2.6vh, 34px);
+    margin-bottom: 58px;
+  }
+  .marco {
+    position: absolute;
+    inset: 0;
+  }
+  .carrusel {
+    --w: clamp(186px, 19vw, 270px);
+  }
+  .foto {
+    width: var(--w);
+  }
+  .print {
+    background: var(--papel);
+    padding: 9px 9px 0;
+    border-radius: 4px;
+    box-shadow: var(--sombra);
+    transition:
+      transform 0.35s var(--ease-out),
+      box-shadow 0.35s var(--ease-out);
+  }
+  .print img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: #f1d6ad;
+    border-radius: 2px;
+  }
+  .print figcaption {
+    font-family: var(--f-letra);
+    font-size: clamp(1.05rem, 1.3vw, 1.3rem);
+    color: var(--cafe);
+    line-height: 1.3;
+    text-align: center;
+    padding: 7px 4px 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* tira: una banda inclinada que corre sola */
+  .escenario[data-modo='tira'] .marco {
+    left: -12vw;
+    right: -12vw;
+    top: 46%;
+    bottom: auto;
+    transform: translateY(-50%) rotate(-4deg);
+  }
+  .carrusel[data-modo='tira'] {
+    display: flex;
+    gap: 30px;
+    width: max-content;
+    padding: 18px 0;
+    animation: tira 75s linear infinite;
+  }
+  .carrusel[data-modo='tira']:hover,
+  .carrusel[data-modo='tira']:focus-within,
+  .escenario[data-pausa] .carrusel[data-modo='tira'] {
+    animation-play-state: paused;
+  }
+  .carrusel[data-modo='tira'] .foto:nth-child(odd) .print {
+    transform: rotate(-2.5deg) translateY(10px);
+  }
+  .carrusel[data-modo='tira'] .foto:nth-child(even) .print {
+    transform: rotate(2deg) translateY(-8px);
+  }
+  .carrusel[data-modo='tira'] .foto .print:hover {
+    transform: rotate(0) translateY(-14px) scale(1.04);
+    box-shadow:
+      0 30px 44px -16px rgb(60 12 2 / 0.6),
+      0 4px 10px rgb(60 12 2 / 0.2);
+  }
+  @keyframes tira {
+    to {
+      transform: translateX(calc(-50% - 15px));
+    }
+  }
+
+  /* abanico: las fotos pasan solas, frenan en el centro y siguen; el script mueve cada una */
+  .escenario[data-modo='abanico'] .marco {
+    perspective: 1300px;
+  }
+  .carrusel[data-modo='abanico'] {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    touch-action: pan-y;
+  }
+  .carrusel[data-modo='abanico'] .foto {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    will-change: transform;
+    cursor: pointer;
+  }
+  .carrusel[data-modo='abanico'] .print {
+    position: relative;
+  }
+  .carrusel[data-modo='abanico'] .print::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    background: var(--cafe);
+    opacity: var(--sombreado, 0);
+    pointer-events: none;
+  }
+
+  /* controles: el selector (si el dueño deja elegir) y la pausa, en una píldora café */
+  .controles {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--cafe);
+    box-shadow: var(--sombra-chica);
+    translate: -50% 2px;
+    rotate: -1.5deg;
+  }
+  .vista {
+    display: flex;
+    gap: 4px;
+  }
+  .vista[hidden] {
+    display: none;
+  }
+  .controles button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    padding: 8px 15px 8px 11px;
+    border-radius: 999px;
+    color: var(--crema);
+    font-weight: 700;
+    line-height: 1.1;
+    transition:
+      background 0.25s var(--ease-out),
+      color 0.25s var(--ease-out),
+      transform 0.2s var(--ease-out);
+  }
+  .controles button:hover {
+    background: rgb(255 243 220 / 0.14);
+  }
+  .controles button:active {
+    transform: scale(0.95);
+  }
+  .vista button[aria-pressed='true'] {
+    background: var(--mostaza);
+    color: var(--cafe);
+  }
+  .controles .icono {
+    width: 22px;
+    height: 22px;
+  }
+  .controles :focus-visible {
+    outline-color: var(--mostaza);
+    outline-offset: 2px;
+    border-radius: 999px;
+  }
+  /* la pausa: solo el ícono, separada del selector por una rayita */
+  .controles .pausa {
+    position: relative;
+    padding: 8px;
+  }
+  .vista:not([hidden]) + .pausa {
+    margin-left: 5px;
+  }
+  .vista:not([hidden]) + .pausa::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 9px;
+    bottom: 9px;
+    width: 1.5px;
+    border-radius: 1px;
+    background: rgb(255 243 220 / 0.3);
+  }
+  .pausa .icono {
+    width: 20px;
+    height: 20px;
+  }
+  .pausa__play,
+  .pausa[aria-pressed='true'] .pausa__pausa {
+    display: none;
+  }
+  .pausa[aria-pressed='true'] .pausa__play {
+    display: block;
+  }
+
+  /* movimiento reducido: nada se mueve solo, así que la pausa sobra; la tira se recorre a mano */
+  @media (prefers-reduced-motion: reduce) {
+    .carrusel[data-modo='tira'] {
+      animation: none;
+      padding-inline: 24px;
+    }
+    .escenario[data-modo='tira'] .marco {
+      overflow-x: auto;
+      left: 0;
+      right: 0;
+      transform: translateY(-50%);
+    }
+    .controles .pausa {
+      display: none;
+    }
+    .controles:not(:has(.vista:not([hidden]))) {
+      visibility: hidden;
+    }
+  }
+</style>

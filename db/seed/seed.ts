@@ -12,6 +12,8 @@ import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from '
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import sharp from 'sharp';
+import { mediaWidths, variantKey } from '../../packages/shared/src/media.ts';
 import { seedData } from './data.ts';
 import { buildSeedSql, seedKey } from './sql.ts';
 
@@ -77,6 +79,19 @@ for (const { file, label, width, height } of files) {
   }
 }
 
+// Los tamaños más chicos de cada foto real (`seed/<foto>@<ancho>`) para el srcset. Las imágenes de
+// demostración no los necesitan: si falta un tamaño, /media sirve el original.
+const variants: { key: string; path: string }[] = [];
+for (const media of seedData.media) {
+  const upload = uploads.get(media.file);
+  if (upload?.contentType !== 'image/webp') continue;
+  for (const width of mediaWidths(media.width).slice(0, -1)) {
+    const path = join(workDir, `${media.file}@${width}.webp`);
+    await sharp(upload.path).resize({ width }).webp({ quality: 78 }).toFile(path);
+    variants.push({ key: variantKey(seedKey(media.file), width), path });
+  }
+}
+
 const sqlPath = join(workDir, 'seed.sql');
 writeFileSync(
   sqlPath,
@@ -92,19 +107,15 @@ console.log(
 );
 wrangler('d1', 'execute', DATABASE, target, '--file', sqlPath, '--yes');
 
-console.log(`Fotos a R2 ${BUCKET}: ${uploads.size} (${demos} de demostración)…`);
-for (const [file, upload] of uploads) {
-  wrangler(
-    'r2',
-    'object',
-    'put',
-    `${BUCKET}/${seedKey(file)}`,
-    '--file',
-    upload.path,
-    '--content-type',
-    upload.contentType,
-    target,
-  );
+console.log(
+  `Fotos a R2 ${BUCKET}: ${uploads.size} (${demos} de demostración) y ${variants.length} tamaños chicos…`,
+);
+const objects = [
+  ...[...uploads].map(([file, upload]) => ({ key: seedKey(file), ...upload })),
+  ...variants.map((v) => ({ ...v, contentType: 'image/webp' })),
+];
+for (const { key, path, contentType } of objects) {
+  wrangler('r2', 'object', 'put', `${BUCKET}/${key}`, '--file', path, '--content-type', contentType, target);
 }
 
 console.log('Listo.');
