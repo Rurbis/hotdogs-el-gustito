@@ -133,8 +133,7 @@ const sizes = '(max-width: 1020px) min(70vw, 300px), 360px';
                     return (
                       <li>
                         <span class="n">
-                          {item.name}
-                          {nota && <small>{nota}</small>}
+                          {item.name} {nota && <small>{nota}</small>}
                         </span>
                         <span class="lider" aria-hidden="true" />
                         <span
@@ -207,35 +206,6 @@ const sizes = '(max-width: 1020px) min(70vw, 300px), 360px';
   .menu {
     scroll-margin-top: 24px;
   }
-  .pizarra {
-    position: relative;
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: clamp(64px, 7vw, 92px) clamp(20px, 5vw, 64px) clamp(32px, 5vw, 60px);
-    background: var(--cafe);
-    color: var(--crema);
-    border-radius: 34px;
-    box-shadow:
-      0 34px 60px -26px rgb(60 12 2 / 0.65),
-      0 4px 12px rgb(60 12 2 / 0.25);
-  }
-  /* la costura de gis alrededor de la pizarra */
-  .pizarra::before {
-    content: '';
-    position: absolute;
-    inset: 12px;
-    border: 2px dashed rgb(255 228 181 / 0.24);
-    border-radius: 24px;
-    pointer-events: none;
-  }
-  .pizarra > .banda {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    translate: -50% -52%;
-    white-space: nowrap;
-  }
-
   .menu__barra {
     position: relative;
     display: flex;
@@ -494,12 +464,6 @@ const sizes = '(max-width: 1020px) min(70vw, 300px), 360px';
   @media (max-width: 760px) {
     .lista {
       grid-template-columns: 1fr;
-    }
-    .pizarra {
-      border-radius: 26px;
-    }
-    .pizarra > .banda {
-      font-size: 2.3rem;
     }
     .menu__barra {
       justify-content: center;

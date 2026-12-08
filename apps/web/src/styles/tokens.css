@@ -217,6 +217,34 @@ html.js:not(.listo) [data-entra] {
   transform: translateY(26px) scale(0.94);
 }
 
+/* ============ enlaces de navegación: se subrayan con una pincelada ============ */
+.enlace {
+  font-family: var(--f-titulo);
+  font-size: 1.3rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--cafe);
+  position: relative;
+  padding: 6px 2px;
+}
+.enlace::after {
+  content: '';
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  bottom: 0;
+  height: 10px;
+  background: var(--brocha-cafe) center / 100% 100% no-repeat;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--ease-out);
+}
+.enlace:hover::after,
+.enlace:focus-visible::after {
+  transform: scaleX(1);
+}
+
 /* ============ piezas de las secciones ============ */
 .seccion {
   position: relative;
@@ -239,6 +267,42 @@ html.js:not(.listo) [data-entra] {
 .banda--mostaza {
   background-image: var(--brocha-mostaza);
   color: var(--cafe);
+}
+/* pizarra café con costura de gis: el menú y la tabla de precios de eventos */
+.pizarra {
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(64px, 7vw, 92px) clamp(20px, 5vw, 64px) clamp(32px, 5vw, 60px);
+  background: var(--cafe);
+  color: var(--crema);
+  border-radius: 34px;
+  box-shadow:
+    0 34px 60px -26px rgb(60 12 2 / 0.65),
+    0 4px 12px rgb(60 12 2 / 0.25);
+}
+.pizarra::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 2px dashed rgb(255 228 181 / 0.24);
+  border-radius: 24px;
+  pointer-events: none;
+}
+.pizarra > .banda {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -52%;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .pizarra {
+    border-radius: 26px;
+  }
+  .pizarra > .banda {
+    font-size: 2.3rem;
+  }
 }
 /* foto impresa con su margen de papel */
 .print {

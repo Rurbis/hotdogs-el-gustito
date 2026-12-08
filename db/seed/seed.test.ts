@@ -116,6 +116,13 @@ describe('seed', () => {
     expect(content.menuPhotos.dogos).toEqual({ key: 'seed/dogo-recorte', cutout: true });
   });
 
+  it('la foto de la barra existe y no trae preguntas inventadas', async () => {
+    const { eventSettings, media } = await getSiteContent(asD1(db), TODAY);
+    expect(eventSettings.photoKey).toBe('seed/barra-toppings');
+    expect(media.some((m) => m.r2Key === eventSettings.photoKey)).toBe(true);
+    expect(eventSettings.faq).toEqual([]);
+  });
+
   it('da crédito al fotógrafo en las 10 fotos de la sesión del evento', async () => {
     const content = await getSiteContent(asD1(db), TODAY);
     expect(content.media.filter((m) => m.credit === 'byFelixJR')).toHaveLength(10);

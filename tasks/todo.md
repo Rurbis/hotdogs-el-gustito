@@ -169,15 +169,22 @@
 
 **Depende de:** T5 · **Archivos:** `components/Menu.astro`, `scripts/menu.ts` · **Tamaño:** M
 
-### T9 · Eventos y cotizador
+### T9 · Eventos y cotizador ✅
 **Qué:** "Tu evento necesita…", la tira de valores, las ocasiones, el cotizador (paquete × cantidad con el total animado), "¡Aparta tu fecha!" y el panel "Incluye". Si se aprueba la pregunta 1, también la página `/eventos`.
 
 **Aceptación:**
-- [ ] El total coincide con la tabla de D1.
-- [ ] El mensaje de WhatsApp lleva paquete, cantidad y total.
-- [ ] `/eventos` tiene su propio título y descripción.
+- [x] El total coincide con la tabla de D1.
+- [x] El mensaje de WhatsApp lleva paquete, cantidad y total.
+- [x] `/eventos` tiene su propio título y descripción.
 
 **Verificar:** E2E del cotizador; pruebas de `quote.ts`.
+
+**Resultado:** la sección pasó del prototipo a `Events.astro` + `scripts/quote.ts` y va en el inicio y arriba de `/eventos` (ahí el titular es el `h1`). Se probó en el navegador: 60, 150 y 250 dogos con los tres paquetes dan lo mismo que la tabla de D1, y el link de WhatsApp lleva paquete, cantidad y total.
+- **Cantidades de D1:** el cotizador junta las cantidades de todos los paquetes. Si un paquete no tiene precio para una cantidad, se apaga y el cotizador pasa al primero que sí; se probó agregando 250 solo al Paquete 2 en la base local. Ya está listo para la T18.
+- **`/eventos`:** título "Hot dogs para eventos en Hermosillo", descripción con el rango de dogos que sale de D1, la tabla completa de precios (con lo que sale cada dogo), "Cómo apartas tu fecha" en 3 pasos y las preguntas.
+- **Preguntas sin inventar:** anticipo, hasta dónde llegan y con cuánta anticipación se aparta siguen sin confirmar (SPEC §14). Quedan en el ajuste `settings → events` (`faq`), vacío en el seed; sin preguntas, la sección no sale. Ahí mismo va la foto del panel "Incluye" (`photoKey`). El panel los edita en la T18.
+- **Lectores de pantalla:** el sello del total se anima, así que se esconde para ellos y un texto aparte anuncia el total final una sola vez.
+- `.enlace` y `.pizarra` pasaron a `tokens.css` porque `/eventos` también los usa.
 
 **Depende de:** T5 · **Archivos:** `components/Events.astro`, `scripts/quote.ts`, `pages/eventos.astro` · **Tamaño:** M
 
@@ -187,6 +194,7 @@
 - El horario de cada sucursal y el bloque de WhatsApp.
 - El pie, la barra fija de escritorio y el dock de celular.
 - El pie da crédito a los fotógrafos que salgan en `media.credit` (hoy: byFelixJR).
+- Al pasar `/nuevo` a `/`, cambiar `INICIO` en `apps/web/src/lib/content.ts` (lo usa el regreso de `/eventos`).
 
 **Aceptación:**
 - [ ] Agregar una tercera sucursal en D1 la muestra sin tocar código.
@@ -300,7 +308,7 @@
 **Depende de:** T11, T3 · **Archivos:** `components/NoticeEditor.tsx`, `components/Notice.astro` · **Tamaño:** S
 
 ### T18 · Eventos
-**Qué:** editar los nombres y descripciones de los paquetes, la tabla de precios por cantidad y las listas "cada dogo incluye", "en la barra" y "costo extra".
+**Qué:** editar los nombres y descripciones de los paquetes, la tabla de precios por cantidad y las listas "cada dogo incluye", "en la barra" y "costo extra", más la foto del panel "Incluye" y las preguntas de `/eventos` (ajuste `settings → events`, ver T9).
 
 **Aceptación:**
 - [ ] El cotizador usa los precios nuevos.

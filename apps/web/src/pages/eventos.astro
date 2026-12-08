@@ -1,0 +1,335 @@
+---
+// /eventos: la página para quien organiza una fiesta (D9 del SPEC). Arriba la misma sección del
+// inicio con el cotizador; abajo la tabla completa de precios, cómo apartar y las preguntas que
+// el dueño conteste en el panel (no se inventan: sin preguntas, la sección no sale).
+import Events from '../components/Events.astro';
+import Ground from '../components/Ground.astro';
+import Base from '../layouts/Base.astro';
+import { allQuantities, formatPesos, orderMessage, pricePerDog, whatsappLink } from '@gustito/shared';
+import { INICIO, loadSiteContent, mediaUrl } from '../lib/content';
+
+const content = await loadSiteContent();
+const { business, eventPackages, eventSettings } = content;
+
+const cantidades = allQuantities(eventPackages);
+const rango = cantidades.length > 1 ? `de ${cantidades[0]} a ${cantidades.at(-1)} dogos` : 'de dogos';
+const pedir = whatsappLink(business.whatsapp, orderMessage());
+
+const PASOS = [
+  ['Arma tu paquete', 'Escoge cuántos dogos y qué paquete; el total sale al momento.'],
+  ['Mándanos WhatsApp', 'Con la fecha, la hora y dónde es tu evento.'],
+  ['Te confirmamos', 'Te decimos si la fecha está libre y cómo apartarla.'],
+] as const;
+---
+
+<Base
+  title={`Hot dogs para eventos en Hermosillo · ${business.name}`}
+  description={`Hot dogs estilo Sonora para tu evento en Hermosillo: paquetes ${rango} con barra de toppings. Cotiza y aparta tu fecha por WhatsApp.`}
+  icon={mediaUrl(business.logoKey)}
+>
+  <Ground />
+  <header class="arriba">
+    <a class="enlace" href={INICIO}>
+      <span aria-hidden="true">←</span> Inicio
+    </a>
+    <a class="arriba__logo" href={INICIO} aria-label={`${business.name}, inicio`}>
+      <img src={mediaUrl(business.logoKey)} alt="" width="480" height="480" />
+    </a>
+    <a class="btn" href={pedir}>
+      <svg class="icono" aria-hidden="true">
+        <use href="#i-wa"></use>
+      </svg>
+      Pedir
+    </a>
+  </header>
+
+  <main id="inicio">
+    <Events content={content} pagina />
+
+    {eventPackages.length > 0 && (
+      <section class="seccion precios" aria-labelledby="precios-t">
+        <div class="pizarra oscuro">
+          <h2 class="banda banda--mostaza" id="precios-t" data-rev="banda">
+            Todos los precios
+          </h2>
+          <div class="precios__marco" data-rev="sube">
+            <table>
+              <caption class="sr">Precio total de cada paquete según cuántos dogos</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Dogos</th>
+                  {eventPackages.map((p) => (
+                    <th scope="col">
+                      <span class="precios__paquete">{p.name}</span> <small>{p.includes}</small>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {cantidades.map((n) => (
+                  <tr>
+                    <th scope="row" class="num">
+                      {n}
+                    </th>
+                    {eventPackages.map((p) => {
+                      const total = p.prices[n];
+                      return total === undefined ? (
+                        <td class="vacio">—</td>
+                      ) : (
+                        <td>
+                          <b class="num">{formatPesos(total)}</b>
+                          <small>
+                            {formatPesos(pricePerDog({ eventPackage: p, quantity: n, total }))} c/u
+                          </small>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="precios__nota">Precios en pesos, por el total del evento.</p>
+        </div>
+      </section>
+    )}
+
+    <section class="seccion pasos" aria-labelledby="pasos-t">
+      <h2 class="banda" id="pasos-t" data-rev="banda">
+        Cómo apartas tu fecha
+      </h2>
+      <ol>
+        {PASOS.map(([titulo, texto], i) => (
+          <li data-rev="sube" style={`--i:${i + 1}`}>
+            <span class="pasos__num" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3>{titulo}</h3>
+            <p>{texto}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="pasos__ir" data-rev="sube" style="--i:4">
+        <a class="btn btn--grande" href="#cotiza">
+          Cotiza tu evento
+        </a>
+      </p>
+    </section>
+
+    {eventSettings.faq.length > 0 && (
+      <section class="seccion preguntas" aria-labelledby="preguntas-t">
+        <h2 class="banda" id="preguntas-t" data-rev="banda">
+          Preguntas
+        </h2>
+        <div class="preguntas__lista">
+          {eventSettings.faq.map(({ question, answer }) => (
+            <details data-rev="sube">
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+  </main>
+</Base>
+
+<style is:global>
+  .arriba {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+    width: min(1180px, 100%);
+    margin: 0 auto;
+    padding: clamp(12px, 2vw, 22px) var(--m) 0;
+  }
+  .arriba > .enlace {
+    justify-self: start;
+  }
+  .arriba > .btn {
+    justify-self: end;
+  }
+  .arriba__logo {
+    display: block;
+    width: clamp(92px, 11vw, 128px);
+    border-radius: 50%;
+    transition: transform 0.3s var(--ease-out);
+  }
+  .arriba__logo:hover {
+    transform: rotate(-6deg) scale(1.04);
+  }
+  .arriba__logo img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 10px 14px rgb(74 16 3 / 0.3));
+  }
+
+  /* tabla completa: cantidades hacia abajo, paquetes hacia el lado */
+  .precios__marco {
+    overflow-x: auto;
+  }
+  .precios table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .precios th,
+  .precios td {
+    padding: 12px clamp(8px, 2vw, 20px);
+    text-align: right;
+    vertical-align: top;
+    border-bottom: 2px dotted rgb(255 228 181 / 0.3);
+  }
+  .precios thead th {
+    font-family: var(--f-titulo);
+    font-weight: 400;
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--crema);
+    vertical-align: bottom;
+  }
+  .precios thead small,
+  .precios td small {
+    display: block;
+    font-family: var(--f-texto);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--crema-2);
+  }
+  .precios__paquete {
+    white-space: nowrap;
+  }
+  .precios th:first-child {
+    text-align: left;
+  }
+  .precios tbody th {
+    font-family: var(--f-titulo);
+    font-weight: 400;
+    font-size: 1.6rem;
+    color: var(--crema);
+  }
+  .precios td b {
+    font-family: var(--f-titulo);
+    font-weight: 400;
+    font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+    letter-spacing: 0.02em;
+    color: var(--mostaza);
+  }
+  .precios td.vacio {
+    color: rgb(255 228 181 / 0.45);
+  }
+  .precios tbody tr {
+    transition: background 0.2s;
+  }
+  .precios tbody tr:hover {
+    background: rgb(255 243 220 / 0.06);
+  }
+  .precios__nota {
+    margin-top: 18px;
+    font-size: 0.95rem;
+    color: var(--crema-2);
+  }
+
+  .pasos {
+    text-align: center;
+  }
+  .pasos ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 3vw, 32px);
+    max-width: 1120px;
+    margin: clamp(32px, 4vw, 48px) auto 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pasos li {
+    padding: 26px clamp(20px, 2.4vw, 30px) 30px;
+    border-radius: 24px;
+    text-align: left;
+    background: var(--crema);
+    box-shadow: var(--sombra-chica);
+  }
+  .pasos li:nth-child(odd) {
+    rotate: -1deg;
+  }
+  .pasos li:nth-child(even) {
+    rotate: 1deg;
+  }
+  .pasos__num {
+    display: block;
+    font-family: var(--f-titulo);
+    font-size: 3.4rem;
+    line-height: 1;
+    color: #c3300f;
+  }
+  .pasos h3 {
+    margin: 6px 0 6px;
+    font-family: var(--f-titulo);
+    font-weight: 400;
+    font-size: 1.6rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .pasos__ir {
+    margin-top: clamp(32px, 4vw, 48px);
+  }
+
+  .preguntas {
+    text-align: center;
+  }
+  .preguntas__lista {
+    display: grid;
+    gap: 12px;
+    max-width: 52rem;
+    margin: clamp(32px, 4vw, 48px) auto 0;
+    text-align: left;
+  }
+  .preguntas details {
+    border-radius: 20px;
+    background: var(--crema);
+    box-shadow: var(--sombra-chica);
+  }
+  .preguntas summary {
+    padding: 18px 22px;
+    font-weight: 800;
+    font-size: 1.125rem;
+    cursor: pointer;
+  }
+  .preguntas details p {
+    padding: 0 22px 20px;
+  }
+
+  @media (max-width: 860px) {
+    .pasos ol {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 30rem;
+    }
+  }
+  @media (max-width: 760px) {
+    .arriba__logo {
+      width: 84px;
+    }
+    .arriba > .btn {
+      min-height: 44px;
+      padding: 8px 16px;
+    }
+    .precios th,
+    .precios td {
+      padding: 10px 6px;
+    }
+    .precios thead small,
+    .precios td small {
+      font-size: 0.75rem;
+    }
+    .precios tbody th {
+      font-size: 1.3rem;
+    }
+    .precios thead th {
+      font-size: 1.05rem;
+    }
+  }
+</style>

@@ -1,0 +1,684 @@
+---
+// Eventos: "¡Tu evento necesita unos buenos dogos!", lo que ofrecen, las ocasiones, el cotizador
+// (paquete × cantidad) y lo que incluye cada dogo. Va en el inicio y arriba de /eventos.
+// Todo sale de D1; la lógica del cotizador vive en src/scripts/quote.ts.
+import {
+  allQuantities,
+  defaultQuantity,
+  eventMessage,
+  formatPesos,
+  mediaSrcset,
+  pricePerDog,
+  quoteEvent,
+  whatsappLink,
+  type SiteContent,
+} from '@gustito/shared';
+import { mediaUrl } from '../lib/content';
+
+interface Props {
+  content: SiteContent;
+  /** En /eventos el titular es el h1 de la página y no lleva el enlace a /eventos. */
+  pagina?: boolean;
+}
+
+const { content, pagina = false } = Astro.props;
+const { business, texts, eventPackages, eventLists, eventSettings, media } = content;
+const Titulo = pagina ? 'h1' : 'h2';
+
+// Cada ocasión con su dibujo; una ocasión nueva del panel usa el de fiesta.
+const ICONOS: [RegExp, string][] = [
+  [/cumple|pastel|bautizo|primera comuni/i, 'i-pastel'],
+  [/gradua|escuela|kermes/i, 'i-birrete'],
+  [/reuni|familia|amigos|posada/i, 'i-gente'],
+  [/evento|empresa|sal[oó]n|boda|xv/i, 'i-salon'],
+];
+const iconoDe = (ocasion: string) => ICONOS.find(([patron]) => patron.test(ocasion))?.[1] ?? 'i-fiesta';
+
+// "Pan del día, salchicha Rosarito con tocino… y chiles caribe toreados."
+const lista = new Intl.ListFormat('es', { type: 'conjunction' });
+const enMinuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1);
+const enLista = (cosas: readonly string[]) => `${lista.format(cosas.map(enMinuscula))}.`;
+const enFrase = (cosas: readonly string[]) => {
+  const texto = enLista(cosas);
+  return `${texto.charAt(0).toUpperCase()}${texto.slice(1)}`;
+};
+
+const cantidades = allQuantities(eventPackages);
+const cantidad = defaultQuantity(cantidades);
+const paquete = eventPackages.find((p) => cantidad !== undefined && p.prices[cantidad] !== undefined);
+const cotizacion = paquete && cantidad !== undefined ? quoteEvent(paquete, cantidad) : null;
+const aparta = cotizacion
+  ? whatsappLink(business.whatsapp, eventMessage(cotizacion))
+  : whatsappLink(business.whatsapp);
+
+const foto = media.find((m) => m.kind === 'photo' && m.r2Key === eventSettings.photoKey);
+---
+
+<section
+  class:list={['seccion', 'eventos', { 'eventos--pagina': pagina }]}
+  id="eventos"
+  aria-labelledby="eventos-t"
+>
+  <Titulo class="grita" id="eventos-t" data-rev="sube">
+    <span>¡Tu evento necesita</span>{' '}
+    <span class="l2">
+      unos <em>buenos dogos!</em>
+    </span>
+  </Titulo>
+  <p class="eventos__intro" data-rev="banda" style="--i:2">
+    {texts.eventsIntro}
+  </p>
+
+  {eventLists.value.length > 0 && (
+    <ul class="valores" aria-label="Lo que llevamos" data-rev="sube" style="--i:3">
+      {eventLists.value.map((valor) => (
+        <li>
+          <svg class="icono" aria-hidden="true">
+            <use href="#i-flama" />
+          </svg>
+          {valor}
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {eventLists.occasion.length > 0 && (
+    <ul class="ocasiones" aria-label="Para qué ocasiones">
+      {eventLists.occasion.map((ocasion, i) => (
+        <li data-rev="pop" style={`--i:${i + 3}`}>
+          <svg class="icono" aria-hidden="true">
+            <use href={`#${iconoDe(ocasion)}`} />
+          </svg>
+          {ocasion}
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {cotizacion && cantidad !== undefined && (
+    <div class="cotiza" id="cotiza">
+      <form
+        class="boleto"
+        data-rev="sube"
+        data-paquetes={JSON.stringify(eventPackages)}
+        data-whatsapp={business.whatsapp}
+      >
+        <fieldset>
+          <legend>¿Cuántos dogos?</legend>
+          <div class="cantidades">
+            {cantidades.map((n) => (
+              <label class="opcion">
+                <input type="radio" name="cantidad" value={n} checked={n === cantidad} />
+                <span class="num">{n}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Elige tu paquete</legend>
+          <div class="paquetes">
+            {eventPackages.map((p, i) => {
+              const precio = p.prices[cantidad];
+              return (
+                <label class="opcion">
+                  <input
+                    type="radio"
+                    name="paquete"
+                    value={i}
+                    checked={p === paquete}
+                    disabled={precio === undefined}
+                  />
+                  <span>
+                    <b>{p.name}</b> <i>{p.includes}</i>{' '}
+                    <em class="num" data-precio={i}>
+                      {precio === undefined ? '—' : formatPesos(precio)}
+                    </em>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="total">
+        <p class="total__sello" data-rev="pop" aria-hidden="true">
+          <small>Tu evento</small>
+          <strong data-total>{formatPesos(cotizacion.total)}</strong>
+          <span data-detalle>
+            {cotizacion.quantity} dogos · {formatPesos(pricePerDog(cotizacion))} c/u
+          </span>
+        </p>
+        <p class="sr" aria-live="polite" data-anuncio>
+          Tu evento: {formatPesos(cotizacion.total)} por {cotizacion.quantity} dogos con el{' '}
+          {cotizacion.eventPackage.name}.
+        </p>
+        <a class="aparta" data-rev="sube" style="--i:2" href={aparta} target="_blank" rel="noopener">
+          <svg class="icono" aria-hidden="true">
+            <use href="#i-calendario" />
+          </svg>
+          ¡Aparta tu fecha!
+        </a>
+        <p class="vuelan" data-rev="sube" style="--i:3">
+          <svg class="icono" aria-hidden="true">
+            <use href="#i-aviso" />
+          </svg>
+          <span>
+            ¡Las fechas vuelan! <small>No esperes hasta el último momento.</small>
+          </span>
+        </p>
+      </div>
+    </div>
+  )}
+
+  <div class="incluye oscuro" data-rev="sube">
+    <div class="incluye__dogo">
+      {eventLists.included.length > 0 && (
+        <Fragment>
+          <h3>Cada dogo incluye</h3>
+          <p>{enFrase(eventLists.included)}</p>
+        </Fragment>
+      )}
+      {foto && (
+        <figure class="print incluye__foto">
+          <img
+            src={mediaUrl(foto.r2Key)}
+            srcset={mediaSrcset(mediaUrl, foto.r2Key, foto.width)}
+            sizes="300px"
+            alt={foto.alt}
+            width={foto.width}
+            height={foto.height}
+            loading="lazy"
+            decoding="async"
+            style={foto.focus ? `object-position:${foto.focus}` : undefined}
+          />
+          {foto.caption && <figcaption>{foto.caption}</figcaption>}
+        </figure>
+      )}
+    </div>
+    {eventLists.bar.length > 0 && (
+      <div>
+        <h3>En la barra</h3>
+        <ul class="toppings">
+          {eventLists.bar.map((topping) => (
+            <li>{topping}</li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {eventLists.extra_cost.length > 0 && (
+      <p class="incluye__extra">
+        <b>Con costo extra:</b> {enLista(eventLists.extra_cost)}
+      </p>
+    )}
+  </div>
+
+  {!pagina && (
+    <p class="eventos__mas" data-rev="sube">
+      <a class="btn btn--grande" href="/eventos">
+        Todos los precios y cómo apartar
+      </a>
+    </p>
+  )}
+</section>
+
+<script>
+  import { iniciarCotizador } from '../scripts/quote';
+
+  const form = document.querySelector<HTMLFormElement>('#cotiza form');
+  if (form) iniciarCotizador(form);
+</script>
+
+<style is:global>
+  .eventos {
+    text-align: center;
+    scroll-margin-top: 24px;
+  }
+  .eventos--pagina {
+    padding-top: clamp(28px, 5vw, 56px);
+  }
+
+  /* el grito del flyer: letras crema con contorno café, y la segunda línea sobre pincelada */
+  .grita {
+    font-family: var(--f-titulo);
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 0.98;
+    letter-spacing: 0.005em;
+    color: var(--crema);
+    font-size: clamp(2.35rem, 6.6vw, 5.6rem);
+    -webkit-text-stroke: 0.06em var(--cafe);
+    paint-order: stroke fill;
+    text-shadow:
+      0 0.04em 0 var(--cafe),
+      0 0.07em 0 var(--cafe),
+      0 0.16em 0.3em rgb(74 16 3 / 0.3);
+  }
+  .grita span {
+    display: block;
+  }
+  .grita .l2 {
+    display: inline-block;
+    margin-top: 0.08em;
+    padding: 0.1em 0.45em 0.16em;
+    font-size: 1.1em;
+    color: var(--cafe);
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+    background: var(--brocha-crema) center / 100% 100% no-repeat;
+    filter: drop-shadow(0 0.08em 0 var(--cafe)) drop-shadow(0 0.16em 0.22em rgb(74 16 3 / 0.3));
+  }
+  .grita em {
+    font-style: normal;
+    color: #c3300f;
+  }
+  .eventos__intro {
+    display: inline-block;
+    max-width: 44rem;
+    margin-top: clamp(20px, 3vw, 32px);
+    padding: 14px 34px 18px;
+    font-weight: 700;
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    line-height: 1.35;
+    color: var(--cafe);
+    background: var(--brocha-mostaza) center / 100% 100% no-repeat;
+  }
+
+  .valores {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 58rem;
+    margin: clamp(18px, 2.4vw, 26px) auto 0;
+    padding: 18px clamp(22px, 4vw, 48px) 22px;
+    color: var(--crema);
+    background: var(--brocha-cafe) center / 100% 100% no-repeat;
+  }
+  .valores li {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 2px clamp(14px, 2.6vw, 30px);
+    font-family: var(--f-letra);
+    font-size: clamp(1.35rem, 2vw, 1.7rem);
+    line-height: 1.15;
+  }
+  .valores li + li {
+    border-left: 2px dashed rgb(255 228 181 / 0.35);
+  }
+  .valores .icono {
+    width: 30px;
+    height: 30px;
+    color: var(--mostaza);
+  }
+
+  .ocasiones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    max-width: 60rem;
+    margin: clamp(22px, 3vw, 34px) auto 0;
+  }
+  .ocasiones li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px 9px 14px;
+    border-radius: 999px;
+    background: var(--crema);
+    font-weight: 800;
+    box-shadow: var(--sombra-chica);
+  }
+  .ocasiones .icono {
+    width: 26px;
+    height: 26px;
+    color: var(--rojo);
+  }
+  .ocasiones li:nth-child(odd) {
+    rotate: -1.5deg;
+  }
+  .ocasiones li:nth-child(even) {
+    rotate: 1.5deg;
+  }
+
+  /* cotizador: un boleto crema y el sello con el total */
+  .cotiza {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+    max-width: 1120px;
+    margin: clamp(44px, 6vw, 72px) auto 0;
+    text-align: left;
+    scroll-margin-top: 24px;
+  }
+  .boleto {
+    padding: clamp(22px, 3.4vw, 40px);
+    border-radius: 28px;
+    background: var(--crema);
+    color: var(--cafe);
+    box-shadow: var(--sombra);
+  }
+  .boleto fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .boleto fieldset + fieldset {
+    margin-top: 26px;
+    padding-top: 24px;
+    border-top: 2px dashed rgb(74 16 3 / 0.28);
+  }
+  /* flotando, la leyenda sale del borde del fieldset: la línea punteada queda arriba y no la cruza */
+  .boleto legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 0;
+    font-family: var(--f-titulo);
+    font-size: 1.55rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .boleto legend + * {
+    clear: both;
+  }
+  .cantidades {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .opcion {
+    position: relative;
+    display: block;
+  }
+  .opcion input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .opcion input:disabled {
+    cursor: not-allowed;
+  }
+  .cantidades .opcion span {
+    display: grid;
+    place-items: center;
+    min-width: 74px;
+    height: 56px;
+    padding: 0 14px;
+    border-radius: 16px;
+    border: 2.5px solid var(--cafe);
+    font-family: var(--f-titulo);
+    font-size: 1.5rem;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      transform 0.25s var(--ease-out);
+  }
+  .opcion input:not(:disabled):hover + span {
+    transform: translateY(-2px);
+  }
+  .opcion input:checked + span {
+    background: var(--cafe);
+    color: var(--mostaza);
+    transform: rotate(-3deg) scale(1.05);
+  }
+  .opcion input:focus-visible + span {
+    outline: 3px solid var(--cafe);
+    outline-offset: 3px;
+  }
+  .opcion input:disabled + span {
+    opacity: 0.45;
+    border-style: dashed;
+  }
+  .paquetes {
+    display: grid;
+    gap: 10px;
+  }
+  .paquetes .opcion span {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0 14px;
+    padding: 12px 18px;
+    border-radius: 18px;
+    border: 2.5px solid var(--cafe);
+    transition:
+      background 0.2s,
+      color 0.2s,
+      transform 0.25s var(--ease-out);
+  }
+  .paquetes .opcion b {
+    grid-column: 1;
+    font-family: var(--f-titulo);
+    font-weight: 400;
+    font-size: 1.35rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .paquetes .opcion i {
+    grid-column: 1;
+    grid-row: 2;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .paquetes .opcion em {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-style: normal;
+    font-family: var(--f-titulo);
+    font-size: 1.45rem;
+  }
+  .paquetes .opcion input:checked + span {
+    transform: none;
+    background: var(--cafe);
+    color: var(--crema);
+  }
+  .paquetes .opcion input:checked + span em {
+    color: var(--mostaza);
+  }
+
+  .total {
+    display: grid;
+    justify-items: center;
+    gap: 22px;
+    text-align: center;
+  }
+  .total__sello {
+    position: relative;
+    display: grid;
+    place-content: center;
+    width: clamp(230px, 24vw, 290px);
+    aspect-ratio: 1;
+    background: var(--sello) center / contain no-repeat;
+    transform: rotate(-7deg);
+    filter: drop-shadow(0 16px 20px rgb(74 16 3 / 0.35));
+  }
+  .total__sello small {
+    font-family: var(--f-titulo);
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .total__sello strong {
+    font-family: var(--f-titulo);
+    font-weight: 400;
+    font-size: clamp(2.9rem, 4.4vw, 3.7rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .total__sello span {
+    max-width: 9em;
+    margin-inline: auto;
+    font-weight: 800;
+    font-size: 0.95rem;
+    line-height: 1.3;
+  }
+  .aparta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.34em 0.95em 0.42em;
+    font-family: var(--f-titulo);
+    font-size: clamp(2rem, 3.2vw, 2.6rem);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #c3300f;
+    background: var(--brocha-crema) center / 100% 100% no-repeat;
+    filter: drop-shadow(0 0.08em 0 var(--cafe)) drop-shadow(0 0.16em 0.22em rgb(74 16 3 / 0.3));
+    transition: transform 0.25s var(--ease-out);
+  }
+  .aparta .icono {
+    width: 1em;
+    height: 1em;
+    color: var(--cafe);
+    stroke-width: 2.4;
+  }
+  .aparta:hover {
+    transform: translateY(-3px) rotate(-1.5deg);
+  }
+  .aparta:active {
+    transform: translateY(1px) scale(0.97);
+    transition-duration: 0.08s;
+  }
+  .vuelan {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 22rem;
+    padding: 10px 18px;
+    border-radius: 16px;
+    font-weight: 800;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    text-align: left;
+    color: var(--mostaza);
+    background: var(--cafe);
+    rotate: -1.5deg;
+  }
+  .vuelan .icono {
+    width: 30px;
+    height: 30px;
+  }
+  .vuelan small {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--crema);
+  }
+
+  .incluye {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: clamp(20px, 4vw, 56px);
+    max-width: 1120px;
+    margin: clamp(40px, 5vw, 64px) auto 0;
+    padding: clamp(26px, 4vw, 48px);
+    border-radius: 28px;
+    text-align: left;
+    color: var(--crema);
+    background: var(--cafe);
+    box-shadow: var(--sombra);
+  }
+  .incluye h3 {
+    margin-bottom: 10px;
+    font-family: var(--f-titulo);
+    font-weight: 400;
+    font-size: 1.6rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--mostaza);
+  }
+  .incluye p {
+    line-height: 1.5;
+  }
+  .toppings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .toppings li {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.5px solid rgb(255 228 181 / 0.38);
+    font-weight: 600;
+    font-size: 0.98rem;
+  }
+  .incluye__foto {
+    width: min(100%, 300px);
+    margin-top: 22px;
+    rotate: -3deg;
+  }
+  .incluye__foto img {
+    aspect-ratio: 5 / 4;
+    object-position: 50% 62%;
+  }
+  .incluye__extra {
+    grid-column: 1 / -1;
+    padding-top: 16px;
+    border-top: 2px dashed rgb(255 228 181 / 0.24);
+    color: var(--crema-2);
+  }
+  .incluye__extra b {
+    color: var(--crema);
+  }
+  .eventos__mas {
+    margin-top: clamp(32px, 4vw, 48px);
+  }
+
+  @media (max-width: 1020px) {
+    .cotiza,
+    .incluye {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 760px) {
+    .grita {
+      font-size: 2.15rem;
+    }
+    .grita .l2 {
+      font-size: 1em;
+      white-space: nowrap;
+    }
+    .eventos__intro {
+      padding: 14px 26px 18px;
+    }
+    .valores {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 0;
+      padding: 20px 16px 24px;
+    }
+    .valores li {
+      padding: 0 8px;
+      font-size: 1.3rem;
+    }
+    .valores li + li {
+      border-left: 0;
+    }
+    .valores li:nth-child(even) {
+      border-left: 2px dashed rgb(255 228 181 / 0.35);
+    }
+    .ocasiones li {
+      padding: 7px 14px 7px 10px;
+      font-size: 0.95rem;
+    }
+    .total__sello {
+      width: 250px;
+    }
+    .incluye {
+      padding: 24px 20px;
+    }
+    .eventos__mas .btn {
+      white-space: normal;
+    }
+  }
+</style>

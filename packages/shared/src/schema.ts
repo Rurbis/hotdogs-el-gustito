@@ -223,12 +223,24 @@ export const menuSettingsSchema = z.object({
     .default({}),
 });
 
+/** La sección de eventos y la página /eventos. */
+export const eventsSettingsSchema = z.object({
+  /** Foto del panel "Cada dogo incluye" (la barra de toppings). */
+  photoKey: r2KeySchema.nullable().default(null),
+  /** Preguntas de /eventos (anticipo, hasta dónde llegan…). Vacío hasta que el dueño las conteste. */
+  faq: z
+    .array(z.object({ question: text(120), answer: text(600) }))
+    .max(12)
+    .default([]),
+});
+
 /** Cada clave de la tabla `settings` con su esquema. */
 export const settingsSchemas = {
   business: businessSettingsSchema,
   texts: textsSettingsSchema,
   carousel: carouselSettingsSchema,
   menu: menuSettingsSchema,
+  events: eventsSettingsSchema,
 } as const;
 
 export type SettingsKey = keyof typeof settingsSchemas;
@@ -236,6 +248,7 @@ export type BusinessSettings = z.output<typeof businessSettingsSchema>;
 export type TextsSettings = z.output<typeof textsSettingsSchema>;
 export type CarouselSettings = z.output<typeof carouselSettingsSchema>;
 export type MenuSettings = z.output<typeof menuSettingsSchema>;
+export type EventsSettings = z.output<typeof eventsSettingsSchema>;
 export type LocationInput = z.input<typeof locationSchema>;
 export type NoticeInput = z.input<typeof noticeSchema>;
 export type MenuCategoryInput = z.input<typeof menuCategorySchema>;

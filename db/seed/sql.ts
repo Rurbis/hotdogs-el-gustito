@@ -8,6 +8,7 @@ import {
   carouselSettingsSchema,
   eventListItemSchema,
   eventPackageSchema,
+  eventsSettingsSchema,
   locationSchema,
   mediaSchema,
   menuCategorySchema,
@@ -68,6 +69,7 @@ export function buildSeedSql(
     business: businessSettingsSchema.parse({ ...business, logoKey: seedKey(logoFile) }),
     texts: textsSettingsSchema.parse(data.texts),
     carousel: carouselSettingsSchema.parse(data.carousel),
+    events: eventsSettingsSchema.parse({ photoKey: seedKey(data.events.photoFile), faq: data.events.faq }),
     menu: menuSettingsSchema.parse({
       photos: Object.fromEntries(
         Object.entries(data.menuPhotos).map(([slug, { file, cutout }]) => [

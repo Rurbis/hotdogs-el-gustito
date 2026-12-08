@@ -24,3 +24,15 @@ export function packageQuantities(eventPackage: EventPackage): number[] {
     .map(Number)
     .sort((a, b) => a - b);
 }
+
+/** Todas las cantidades que ofrece algún paquete, sin repetir y de menor a mayor. */
+export function allQuantities(packages: readonly EventPackage[]): number[] {
+  return [...new Set(packages.flatMap(packageQuantities))].sort((a, b) => a - b);
+}
+
+/** La cantidad que sale marcada en el cotizador: la de en medio. */
+export const defaultQuantity = (quantities: readonly number[]): number | undefined =>
+  quantities[Math.floor((quantities.length - 1) / 2)];
+
+/** Cuánto sale cada dogo, redondeado al peso. */
+export const pricePerDog = ({ quantity, total }: EventQuote): number => Math.round(total / quantity);

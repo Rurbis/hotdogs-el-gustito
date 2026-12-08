@@ -35,6 +35,8 @@ export interface SeedData {
   menu: (MenuCategoryInput & { items: MenuItemInput[] })[];
   eventPackages: EventPackageInput[];
   eventLists: Record<EventListKind, string[]>;
+  /** Foto del panel "Cada dogo incluye" y las preguntas de /eventos. */
+  events: { photoFile: string; faq: { question: string; answer: string }[] };
   media: SeedMedia[];
 }
 
@@ -197,6 +199,9 @@ export const seedData: SeedData = {
     occasion: ['Cumpleaños', 'Graduaciones', 'Fiestas', 'Reuniones', 'Eventos'],
     value: ['Sabor', 'Calidad', 'Buen servicio', 'Paquetes para eventos'],
   },
+  // Anticipo, cobertura y con cuánta anticipación se aparta siguen sin confirmar (SPEC §14):
+  // no se inventan respuestas, el dueño las captura en el panel.
+  events: { photoFile: 'barra-toppings', faq: [] },
   media: [
     {
       file: 'dogo-papas-vapor',

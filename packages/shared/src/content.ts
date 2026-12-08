@@ -9,10 +9,12 @@ import {
   businessSettingsSchema,
   carouselSettingsSchema,
   menuSettingsSchema,
+  eventsSettingsSchema,
   textsSettingsSchema,
   type BusinessSettings,
   type CarouselSettings,
   type MenuSettings,
+  type EventsSettings,
   type EventListKind,
   type TextsSettings,
 } from './schema.ts';
@@ -110,6 +112,7 @@ export interface SiteContent {
   readonly menuPhotos: MenuSettings['photos'];
   readonly eventPackages: readonly EventPackageContent[];
   readonly eventLists: EventLists;
+  readonly eventSettings: EventsSettings;
   readonly media: readonly Media[];
   readonly reviews: readonly Review[];
 }
@@ -228,7 +231,7 @@ function groupBy<T, K>(rows: readonly T[], key: (row: T) => K): Map<K, T[]> {
 }
 
 /** Ajustes con valores por omisión: pueden faltar en la tabla. */
-const OPTIONAL_SETTINGS = new Set(['carousel', 'menu']);
+const OPTIONAL_SETTINGS = new Set(['carousel', 'menu', 'events']);
 
 function readSetting<T>(settings: Map<string, string>, key: string, parse: (value: unknown) => T): T {
   const raw = settings.get(key);
@@ -333,6 +336,7 @@ export async function getSiteContent(db: D1Like, today: string): Promise<SiteCon
     menuPhotos: readSetting(settings, 'menu', (v) => menuSettingsSchema.parse(v)).photos,
     eventPackages,
     eventLists,
+    eventSettings: readSetting(settings, 'events', (v) => eventsSettingsSchema.parse(v)),
     media: rowsOf<MediaRow>('media').map((row) => ({
       id: row.id,
       kind: row.kind,

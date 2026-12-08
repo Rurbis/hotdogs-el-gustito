@@ -16,3 +16,6 @@ export function mainLocation(content: SiteContent): Location | undefined {
     content.locations[0]
   );
 }
+
+/** Dirección del inicio. En la T10 el sitio real pasa de /nuevo a /. */
+export const INICIO = '/nuevo';
