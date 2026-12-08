@@ -44,7 +44,7 @@
 
 ## F1 · Base
 
-### T3 · Lógica compartida con pruebas (TDD)
+### T3 · Lógica compartida con pruebas (TDD) ✅
 **Qué:** pasar a `packages/shared` la lógica de `design/shared/gustito.js`, con nombres en inglés y pruebas:
 - abierto ahora por sucursal, con cierres a medianoche y la zona `America/Hermosillo`;
 - avisos que cambian el estado;
@@ -53,11 +53,13 @@
 - cotizador (paquete × cantidad).
 
 **Aceptación:**
-- [ ] Las pruebas cubren 23:59, 00:00, 00:30, día de descanso, un aviso de "hoy no abrimos" y una sucursal sin horario.
-- [ ] El mensaje de WhatsApp sale bien codificado (acentos, `#`, `&`).
-- [ ] Las funciones son puras y reciben el "ahora" como parámetro.
+- [x] Las pruebas cubren 23:59, 00:00, 00:30, día de descanso, un aviso de "hoy no abrimos" y una sucursal sin horario.
+- [x] El mensaje de WhatsApp sale bien codificado (acentos, `#`, `&`).
+- [x] Las funciones son puras y reciben el "ahora" como parámetro.
 
 **Verificar:** `npm test -w packages/shared`
+
+**Resultado:** 40 pruebas en verde. Los avisos van por rango de fechas (`from`/`until`) y pueden cerrar el día o cambiarle el horario; un turno que cierra de madrugada (p. ej. 1 a.m.) sigue contando como abierto al día siguiente.
 
 **Depende de:** T1 · **Archivos:** `packages/shared/src/{schedule,money,whatsapp,quote}.ts` + `*.test.ts` · **Tamaño:** M · **Skills:** `test-driven-development`
 
