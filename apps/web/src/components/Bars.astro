@@ -1,6 +1,7 @@
 ---
 // Accesos que siguen al bajar: en escritorio una barra café arriba que aparece al pasar
-// `centinela`; en celular el dock de abajo con Menú, Eventos, Ubicación y Pedir.
+// `centinela`; en celular el dock de abajo con Menú, Eventos, Ubicación y la acción de la página
+// (Pedir por WhatsApp en el inicio, Cotizar en /eventos).
 import { orderMessage, whatsappLink, type SiteContent } from '@gustito/shared';
 import { mediaUrl } from '../lib/content';
 
@@ -10,11 +11,17 @@ interface Props {
   inicio?: string;
   /** Selector del bloque que, al salir por arriba, hace aparecer la barra. */
   centinela: string;
+  /** El botón mostaza; sin él, "Pedir" abre WhatsApp con el mensaje de pedido. */
+  accion?: { texto: string; href: string; icono: string };
 }
 
 const { content, inicio = '', centinela } = Astro.props;
 const { business } = content;
-const pedir = whatsappLink(business.whatsapp, orderMessage());
+const accion = Astro.props.accion ?? {
+  texto: 'Pedir',
+  href: whatsappLink(business.whatsapp, orderMessage()),
+  icono: 'i-wa',
+};
 // Las dos páginas tienen su sección #eventos; menú y ubicaciones viven en el inicio.
 const enlaces = [
   { href: `${inicio}#menu`, texto: 'Menú', icono: 'i-dogo', corto: 'Menú' },
@@ -32,11 +39,11 @@ const enlaces = [
       {e.texto}
     </a>
   ))}
-  <a class="btn btn--mostaza" href={pedir}>
+  <a class="btn btn--mostaza" href={accion.href}>
     <svg class="icono" aria-hidden="true">
-      <use href="#i-wa"></use>
+      <use href={`#${accion.icono}`} />
     </svg>
-    Pedir
+    {accion.texto}
   </a>
 </nav>
 
@@ -49,11 +56,11 @@ const enlaces = [
       {e.corto}
     </a>
   ))}
-  <a class="dock__pedir" href={pedir}>
+  <a class="dock__pedir" href={accion.href}>
     <svg class="icono" aria-hidden="true">
-      <use href="#i-wa"></use>
+      <use href={`#${accion.icono}`} />
     </svg>
-    Pedir
+    {accion.texto}
   </a>
 </nav>
 
@@ -82,8 +89,15 @@ const enlaces = [
     background: var(--cafe);
     color: var(--crema);
     box-shadow: var(--sombra);
-    transform: translate(-50%, -140%);
+    /* escondida del todo, sombra incluida (baja 18 px y se difumina 36) */
+    transform: translate(-50%, calc(-100% - 64px));
     transition: transform 0.5s var(--ease-out);
+  }
+  /* los saltos a #menu, #cotiza… no quedan debajo de la barra */
+  @media (min-width: 761px) {
+    html {
+      scroll-padding-top: 76px;
+    }
   }
   /* también aparece si llega el foco con el teclado */
   .barra.ver,

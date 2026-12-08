@@ -18,6 +18,7 @@ Thumbs.db
 
 # Capturas de revisión (llevan fotos reales del negocio)
 .impeccable/review/
+.impeccable/critique/
 
 # Caché del detector de diseño y ajustes locales de Claude
 .impeccable/hook.cache.json

@@ -10,11 +10,12 @@ interface Props {
 
 const { business, locations, media } = Astro.props.content;
 
-// Con una sola sucursal con horario no hace falta decir de cuál es.
+// Con más de una sucursal, cada horario dice de cuál es, aunque solo una lo tenga capturado:
+// la que no, muestra su nota ("Pregunta el horario por WhatsApp").
+const varias = locations.length > 1;
 const horarios = locations
-  .map((l) => ({ nombre: l.name, semana: describeWeek(l.schedule.weekly) }))
-  .filter((h) => h.semana.length > 0);
-const nota = horarios.length === 0 ? locations.find((l) => l.hoursNote)?.hoursNote : undefined;
+  .map((l) => ({ nombre: l.name, semana: describeWeek(l.schedule.weekly), nota: l.hoursNote }))
+  .filter((h) => h.semana.length > 0 || h.nota);
 
 const lista = new Intl.ListFormat('es', { type: 'conjunction' });
 const creditos = [...new Set(media.map((m) => m.credit?.trim()).filter((c): c is string => Boolean(c)))];
@@ -50,22 +51,23 @@ const redes = [
         <span>Gustito!</span>
       </p>
     </div>
-    {(horarios.length > 0 || nota) && (
+    {horarios.length > 0 && (
       <div>
         <h2>Horario</h2>
         {horarios.map((h) => (
           <>
-            {horarios.length > 1 && <h3>{h.nombre}</h3>}
-            {h.semana.map((linea) => (
-              <p>
-                {linea.days}
-                <br />
-                {linea.hours ?? 'Descansamos'}
-              </p>
-            ))}
+            {varias && <h3>{h.nombre}</h3>}
+            {h.semana.length > 0
+              ? h.semana.map((linea) => (
+                  <p>
+                    {linea.days}
+                    <br />
+                    {linea.hours ?? 'Descansamos'}
+                  </p>
+                ))
+              : h.nota && <p>{h.nota}</p>}
           </>
         ))}
-        {nota && <p>{nota}</p>}
       </div>
     )}
     {locations.length > 0 && (

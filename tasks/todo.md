@@ -227,9 +227,19 @@
   - Segunda medición, ya con el ajuste: lo que sobraba en fotos bajó de 364 a 59 KiB en celular (lo que queda es sobre todo el logo del loader). Celular 96 / 100 / 100 / 66 y escritorio 97 / 100 / 100 / 66; la baja de 99 a 96 es la variación normal de PageSpeed entre corridas (el bloqueo subió de 0 a 80 ms y el Speed Index cambia con la animación del loader).
 
 ### ✅ Punto de control F2: el sitio real está publicado
-- [ ] Se ve igual que la v2, con datos de D1, en la vista previa.
-- [ ] Pasa `impeccable detect` y la revisión de diseño, y no tiene errores de consola.
+- [x] Se ve igual que la v2, con datos de D1, en la vista previa.
+- [x] Pasa `impeccable detect` y la revisión de diseño, y no tiene errores de consola.
 - [ ] **Le pasas el link a tu amigo.**
+
+**Revisión (8 dic 2026):** crítica de impeccable con dos revisiones independientes: 24/32 en heurísticas ("Bueno"), sin errores de consola, sin recursos rotos y sin scroll horizontal. El detector de código no encontró anti-patrones (solo 58 avisos de valores que no están en DESIGN.md). Se arregló:
+- **"Abierto ahora" decía el estado de San Javier como si fuera del negocio:** con más de una sucursal, la píldora dice de cuál es ("San Javier · Cierra a las 12 de la noche") y el pie pone el horario por sucursal, con la nota de la que no tiene horario.
+- **/eventos:** los títulos ya van en orden (h1 y luego h2), y el botón de la página (arriba, barra y dock) es "Cotizar" y lleva al cotizador.
+- **La foto de "Cada dogo incluye"** ya sale apaisada como en la v2 (una regla de `.print` le ganaba).
+- **Los saltos a #menu, #cotiza…** ya no quedan debajo de la barra fija, y la sombra de la barra escondida ya no se asoma.
+
+**Queda para después:**
+- **Para el dueño (T18):** los textos "Lo de la lista" y "Con costo extra: … tocino…".
+- **Ideas de la revisión, sin decidir:** reordenar /eventos para que la tabla y los pasos queden más arriba; quitar la forma de botón a salsas, toppings y ocasiones; un total visible en celular mientras se cotiza; que cada sucursal tenga su "Pedir aquí".
 
 ---
 

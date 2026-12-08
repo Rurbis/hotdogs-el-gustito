@@ -7,7 +7,7 @@ import Events from '../components/Events.astro';
 import Footer from '../components/Footer.astro';
 import Ground from '../components/Ground.astro';
 import Base from '../layouts/Base.astro';
-import { allQuantities, formatPesos, orderMessage, pricePerDog, whatsappLink } from '@gustito/shared';
+import { allQuantities, formatPesos, pricePerDog } from '@gustito/shared';
 import { INICIO, loadSiteContent, mediaUrl } from '../lib/content';
 
 const content = await loadSiteContent();
@@ -15,7 +15,8 @@ const { business, eventPackages, eventSettings } = content;
 
 const cantidades = allQuantities(eventPackages);
 const rango = cantidades.length > 1 ? `de ${cantidades[0]} a ${cantidades.at(-1)} dogos` : 'de dogos';
-const pedir = whatsappLink(business.whatsapp, orderMessage());
+// Quien llega aquí organiza un evento: el botón de la página lleva al cotizador, no a pedir.
+const cotizar = { texto: 'Cotizar', href: '#cotiza', icono: 'i-fiesta' };
 
 const PASOS = [
   ['Arma tu paquete', 'Escoge cuántos dogos y qué paquete; el total sale al momento.'],
@@ -37,11 +38,11 @@ const PASOS = [
     <a class="arriba__logo" href={INICIO} aria-label={`${business.name}, inicio`}>
       <img src={mediaUrl(business.logoKey)} alt="" width="480" height="480" />
     </a>
-    <a class="btn" href={pedir}>
+    <a class="btn" href={cotizar.href}>
       <svg class="icono" aria-hidden="true">
-        <use href="#i-wa"></use>
+        <use href={`#${cotizar.icono}`} />
       </svg>
-      Pedir
+      {cotizar.texto}
     </a>
   </header>
 
@@ -135,7 +136,7 @@ const PASOS = [
     )}
   </main>
   <Footer content={content} />
-  <Bars content={content} inicio={INICIO} centinela=".arriba" />
+  <Bars content={content} inicio={INICIO} centinela=".arriba" accion={cotizar} />
 </Base>
 
 <style is:global>

@@ -23,6 +23,8 @@ const location = mainLocation(content);
 const schedule = location?.schedule ?? { weekly: {} };
 const status = getBranchStatus(schedule, new Date());
 const text = describeStatus(status);
+// Con más de una sucursal, el estado dice de cuál es: el horario de una no vale para la otra.
+const sucursal = content.locations.length > 1 ? location?.name : undefined;
 ---
 
 <header class="hero">
@@ -87,6 +89,7 @@ const text = describeStatus(status);
         <span>
           <strong data-estado="short">{text.short}</strong>
           <br />
+          {sucursal && <span class="estado__suc">{`${sucursal} · `}</span>}
           <span data-estado="detail">{text.detail}</span>
         </span>
       </p>
