@@ -245,17 +245,28 @@
 
 ## F3 · Panel del dueño
 
-### T11 · Base del panel y acceso seguro
+### T11 · Base del panel y acceso seguro ✅
 **Qué:** `apps/admin` (Astro + React) con el middleware que verifica el JWT de Access y el `Origin`, el bypass solo local y la pantalla de inicio del panel. El usuario activa Access en Cloudflare con su correo y el del dueño; Claude deja la guía.
 
 **Aceptación:**
-- [ ] Sin JWT válido la API responde 401 (prueba de integración con Miniflare).
-- [ ] El panel desplegado pide el código por correo.
-- [ ] El bypass no existe en producción.
+- [x] Sin JWT válido la API responde 401 (prueba de integración con Miniflare).
+- [x] El panel desplegado pide el código por correo.
+- [x] El bypass no existe en producción.
 
 **Verificar:** `npm test -w apps/admin`; abrir el panel en una ventana de incógnito.
 
 **Depende de:** T4 · **Archivos:** `apps/admin/*`, `apps/admin/src/middleware.ts`, `docs/decisions/0002-access.md` · **Tamaño:** M · **Skills:** `security-and-hardening`
+
+**Resultado:**
+- **Panel:** <https://gustito-admin.rurbis.workers.dev>, protegido con Cloudflare Access desde el 2026-12-09.
+  - Zero Trust Free, $0.
+  - Código por correo (One-time PIN).
+  - Política de correos exactos "Panel El Gustito - correos" en todo el tráfico del Worker.
+  - Sin login, Access manda todo a la página del código, incluidos los assets.
+- **El código verifica el JWT por su cuenta.** Si falta la configuración, responde 403; los dos datos de Access se guardaron como secretos del Worker.
+- **Pruebas:** 38 del panel (27 unitarias y 11 de integración contra el Worker compilado); `npm test` en la raíz corre 161.
+- **Documentos:** [ADR 0002](../docs/decisions/0002-access.md) y la guía [`docs/acceso-panel.md`](../docs/acceso-panel.md).
+- **Falta:** agregar el correo del dueño a la política cuando lo tengamos.
 
 ### T12 · Menú y precios
 **Qué:** CRUD de categorías y productos, con precio solo y con papas, disponible sí/no, orden con arrastrar o flechas y salsas. También la foto de cada pestaña (ajuste `settings → menu`, ver T8).

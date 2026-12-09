@@ -48,8 +48,9 @@ Esto se configura **una sola vez** desde el panel de Cloudflare. No hace falta c
 
 El panel vive en <https://gustito-admin.rurbis.workers.dev>.
 
-- **Ya publicado, pero cerrado** (2026-12-08). Se publicó desde la terminal con `npm run deploy -w apps/admin`. Sin los secretos de Access responde 403 a todo: así lo exige el código, no es un ajuste del dashboard.
-- **Para abrirlo**, sigue [`docs/acceso-panel.md`](acceso-panel.md). Ahí se activa Cloudflare Access y se guardan `ACCESS_TEAM_DOMAIN` y `ACCESS_AUD` como secretos.
+- **Publicado y protegido con Cloudflare Access** desde el 2026-12-09. Para entrar se pide un código por correo, y solo pueden pedirlo los correos de la política "Panel El Gustito - correos".
+- **Se publica desde la terminal** con `npm run deploy -w apps/admin`. Sin los secretos `ACCESS_TEAM_DOMAIN` y `ACCESS_AUD` responde 403 a todo: así lo exige el código, no es un ajuste del dashboard.
+- **Cómo se activó y cómo agregar a alguien:** [`docs/acceso-panel.md`](acceso-panel.md).
 
 ### Publicación automática (después de activar Access)
 

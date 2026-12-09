@@ -1,6 +1,12 @@
 # Activar el acceso al panel (Cloudflare Access)
 
-El panel ya está publicado en <https://gustito-admin.rurbis.workers.dev>, pero **cerrado**: responde "El panel está cerrado…" a todo. Se abre cuando terminas estos pasos.
+> ✅ **Activado el 2026-12-09.** El panel <https://gustito-admin.rurbis.workers.dev> pide un código por correo. Así quedó:
+> - Zero Trust en plan Free ($0).
+> - Inicio de sesión con One-time PIN.
+> - La política reutilizable **"Panel El Gustito - correos"** se aplicó a todo el tráfico del Worker (pestaña **Access** del Worker).
+> - Los dos datos de Access están guardados como secretos.
+>
+> Los pasos de abajo sirven para rehacerlo o para revisar algo.
 
 Al final, para entrar al panel, Cloudflare pide tu correo, te manda un código y con ese código entras. Sin contraseñas. Por qué se hizo así: [ADR 0002](decisions/0002-access.md).
 
@@ -23,14 +29,15 @@ Así cualquiera de la lista entra con un código que le llega al correo, sin cre
 
 ## 3. Proteger el Worker del panel
 
-1. Ve a **Workers & Pages → `gustito-admin` → Settings → Domains & Routes**.
-2. En la fila de **workers.dev**, haz clic en **Enable Cloudflare Access**.
-3. Luego haz clic en **Manage Cloudflare Access** para decidir quién entra:
-   - Edita la política `gustito-admin - Production`.
-   - En **Include**, elige **Emails** y escribe **tu correo**. El del dueño se agrega igual cuando lo tengas.
+1. **Crea la lista de correos.** Ve a **Zero Trust → Access controls → Policies → Add a policy**:
+   - En **Include**, elige **Emails** y escribe los correos que pueden entrar.
+   - Ponle de nombre `Panel El Gustito - correos`, deja **Action: Allow** y guárdala.
    - ❌ **No uses "Email domain" con `gmail.com`**: dejaría entrar a cualquiera que tenga Gmail.
-   - En los métodos de inicio de sesión de la aplicación, deja marcado **One-time PIN**.
-4. *(Opcional)* En la aplicación, cambia **Session Duration** de 24 horas a **1 semana**. Así el dueño no tiene que pedir un código cada día.
+2. **Aplícala al panel.** Ve a **Workers & Pages → `gustito-admin` → pestaña Access → Protect this Worker behind Access**:
+   - **Scope:** All traffic.
+   - **Authentication policy:** `Panel El Gustito - correos`.
+   - **Apply Access.**
+3. *(Opcional)* En la misma ventana, cambia **Session duration** de 24 horas a 1 semana. Así el dueño no tiene que pedir un código cada día.
 
 ## 4. Copiar los dos datos que el panel necesita
 
@@ -39,7 +46,7 @@ El panel revisa por su cuenta que cada visita venga de Access. Para eso necesita
 | Dato | Dónde está |
 |---|---|
 | `ACCESS_TEAM_DOMAIN` | **Zero Trust → Settings → Team name and domain**. Es la dirección completa: `https://<tu-equipo>.cloudflareaccess.com` |
-| `ACCESS_AUD` | **Zero Trust → Access controls → Applications → `gustito-admin` → Edit → Additional settings → Application Audience (AUD) Tag**. Es una cadena larga de letras y números. |
+| `ACCESS_AUD` | **Workers & Pages → `gustito-admin` → pestaña Access → Application values → AUD tag**. Es una cadena larga de letras y números. |
 
 ## 5. Guardarlos en el Worker
 
@@ -62,4 +69,4 @@ Si en el paso 3 sale "El panel está cerrado…", el panel no tiene los dos dato
 
 ## Agregar o quitar a alguien
 
-Ve a **Zero Trust → Access controls → Policies → `gustito-admin - Production`** y edita la lista de correos. El cambio aplica al momento.
+Ve a **Zero Trust → Access controls → Policies → `Panel El Gustito - correos`** y edita la lista de correos. El cambio aplica al momento.
