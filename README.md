@@ -42,7 +42,7 @@ npm run seed     # base y fotos de demostración locales
 npm run dev      # sitio en http://localhost:4322
 npm run dev:admin  # panel en http://localhost:4323 (copia apps/admin/.dev.vars.example a .dev.vars)
 npm test         # pruebas
-npm test -w apps/admin  # compila el panel y prueba el acceso contra el Worker en Miniflare
+npm test -w apps/admin  # compila el panel y prueba acceso y API contra el Worker en Miniflare
 npm run lint     # ESLint + Prettier
 npm run check    # tipos
 npm run build    # compilación

@@ -8,6 +8,7 @@
     "./schedule": "./src/schedule.ts",
     "./whatsapp": "./src/whatsapp.ts",
     "./money": "./src/money.ts",
+    "./media": "./src/media.ts",
     "./quote": "./src/quote.ts"
   },
   "scripts": {

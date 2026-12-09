@@ -1,0 +1,38 @@
+---
+// Menú y precios: la isla de React edita; aquí solo se lee el menú para pintarlo de una vez.
+import { env } from 'cloudflare:workers';
+import MenuEditor from '../components/menu/MenuEditor';
+import Panel from '../layouts/Panel.astro';
+import { leerMenuEditable, type MenuEditable } from '../lib/menu';
+import '../styles/menu.css';
+
+let menu: MenuEditable | null = null;
+let negocio: { name?: string; logoKey?: string } = {};
+try {
+  menu = await leerMenuEditable(env.DB);
+  const fila = await env.DB.prepare("SELECT value FROM settings WHERE key = 'business'").first<{
+    value: string;
+  }>();
+  if (fila) negocio = JSON.parse(fila.value) as typeof negocio;
+} catch (error) {
+  console.error('No se pudo leer el menú para el panel', error);
+}
+---
+
+<Panel
+  title="Menú y precios · Panel"
+  logo={negocio.logoKey ? `/media/${negocio.logoKey}` : undefined}
+  nombre={negocio.name}
+>
+  <a class="volver" href="/">
+    ← Inicio del panel
+  </a>
+  <h1 class="pagina__titulo">Menú y precios</h1>
+  {menu ? (
+    <MenuEditor client:load inicial={menu} sitio={env.SITIO_URL} />
+  ) : (
+    <p class="cat__aviso" role="alert">
+      No pude leer el menú. Recarga la página en un momento.
+    </p>
+  )}
+</Panel>

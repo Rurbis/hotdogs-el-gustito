@@ -8,13 +8,16 @@ import { normalizePhone } from './whatsapp.ts';
 
 const DAY = 24 * 60;
 
-const text = (max: number) => z.string().trim().min(1, 'No puede quedar vacío').max(max);
+const EMPTY = 'No puede quedar vacío';
+/** Los mensajes de error los ve el dueño en el panel, junto al campo: van en español y sin tecnicismos. */
+const text = (max: number) =>
+  z.string({ error: EMPTY }).trim().min(1, EMPTY).max(max, `Es muy largo: máximo ${max} letras`);
 /** Texto opcional: vacío o ausente se guarda como null. */
 const optionalText = (max: number) =>
   z
     .string()
     .trim()
-    .max(max)
+    .max(max, `Es muy largo: máximo ${max} letras`)
     .transform((value) => value || null)
     .nullable()
     .default(null);
@@ -31,7 +34,11 @@ export const dateSchema = z
   .refine(isRealDate, 'Esa fecha no existe');
 
 /** Pesos enteros. */
-export const priceSchema = z.number().int('Sin centavos').min(0, 'No puede ser negativo').max(99_999);
+export const priceSchema = z
+  .number({ error: 'Escribe el precio con números' })
+  .int('Sin centavos, solo pesos enteros')
+  .min(0, 'No puede ser negativo')
+  .max(99_999, 'Ese precio es demasiado alto');
 
 /** "19:30" → 1170. */
 export const clockSchema = z
@@ -111,21 +118,42 @@ export const noticeSchema = z
     path: ['endsOn'],
   });
 
+/** Lista corta de opciones (las salsas del boneless): sin vacías ni repetidas. */
+const extrasSchema = z
+  .array(text(40))
+  .max(30, 'Máximo 30 opciones')
+  .superRefine((extras, ctx) => {
+    const seen = new Set<string>();
+    for (const extra of extras) {
+      const key = extra.toLocaleLowerCase('es-MX');
+      if (seen.has(key)) {
+        ctx.addIssue({ code: 'custom', message: `“${extra}” está repetida` });
+        return;
+      }
+      seen.add(key);
+    }
+  });
+
 export const menuCategorySchema = z.object({
   slug: slugSchema,
   name: text(40),
   extrasTitle: optionalText(40),
-  extras: z.array(text(40)).max(30).default([]),
+  extras: extrasSchema.default([]),
 });
 
-export const menuItemSchema = z.object({
-  name: text(60),
-  description: optionalText(120),
-  price: priceSchema,
-  /** Solo los dogos tienen precio "con papas". */
-  priceWithFries: priceSchema.nullable().default(null),
-  isAvailable: z.boolean().default(true),
-});
+export const menuItemSchema = z
+  .object({
+    name: text(60),
+    description: optionalText(120),
+    price: priceSchema,
+    /** Solo los dogos tienen precio "con papas". */
+    priceWithFries: priceSchema.nullable().default(null),
+    isAvailable: z.boolean().default(true),
+  })
+  .refine((item) => item.priceWithFries === null || item.priceWithFries >= item.price, {
+    message: 'Con papas no puede costar menos que solo',
+    path: ['priceWithFries'],
+  });
 
 /** Cantidad de dogos → precio total. */
 export const eventPackageSchema = z.object({

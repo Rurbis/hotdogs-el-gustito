@@ -31,9 +31,13 @@ const logo = content ? `/media/${content.business.logoKey}` : undefined;
 
 // Las secciones del panel, en el orden en que más se usan. Cada una se vuelve enlace cuando
 // queda lista (T12–T18); mientras, se ven pero no se pueden abrir.
-const secciones = [
+const secciones: { titulo: string; texto: string; href?: string }[] = [
   { titulo: 'Avisos del día', texto: '“Hoy no abrimos”, “Hoy abrimos a las 8”… y se quitan solos.' },
-  { titulo: 'Menú y precios', texto: 'Cambia precios, marca lo que se acabó y ajusta las salsas.' },
+  {
+    titulo: 'Menú y precios',
+    texto: 'Cambia precios, marca lo que se acabó y ajusta las salsas.',
+    href: '/menu',
+  },
   { titulo: 'Fotos', texto: 'Sube fotos desde el cel. Se achican solas para que la página cargue rápido.' },
   { titulo: 'Fotos del inicio', texto: 'Escoge cuáles salen en el carrusel y en qué orden.' },
   { titulo: 'Sucursales y horario', texto: 'Días, horas y el pin del mapa de cada sucursal.' },
@@ -75,17 +79,31 @@ const secciones = [
 
   <section aria-labelledby="secciones-titulo">
     <h2 id="secciones-titulo" class="seccion__titulo">
-      Lo que vas a poder cambiar
+      Lo que puedes cambiar
     </h2>
-    <p class="seccion__nota">Cada parte se activa aquí en cuanto queda lista.</p>
+    <p class="seccion__nota">Las que dicen “Pronto” se activan aquí en cuanto quedan listas.</p>
     <ol class="secciones">
       {secciones.map((seccion) => (
-        <li class="seccion">
-          <div>
-            <h3 class="seccion__nombre">{seccion.titulo}</h3>
-            <p class="seccion__texto">{seccion.texto}</p>
-          </div>
-          <span class="pronto">Pronto</span>
+        <li>
+          {seccion.href ? (
+            <a class="seccion seccion--lista" href={seccion.href}>
+              <div>
+                <h3 class="seccion__nombre">{seccion.titulo}</h3>
+                <p class="seccion__texto">{seccion.texto}</p>
+              </div>
+              <span class="abrir" aria-hidden="true">
+                Abrir →
+              </span>
+            </a>
+          ) : (
+            <div class="seccion">
+              <div>
+                <h3 class="seccion__nombre">{seccion.titulo}</h3>
+                <p class="seccion__texto">{seccion.texto}</p>
+              </div>
+              <span class="pronto">Pronto</span>
+            </div>
+          )}
         </li>
       ))}
     </ol>
@@ -184,6 +202,33 @@ const secciones = [
     margin-top: 2px;
     font-size: 0.95rem;
     color: var(--cafe-suave);
+  }
+  .seccion--lista {
+    border: 2px solid var(--cafe);
+    background: var(--papel);
+    box-shadow: 0 3px 0 var(--cafe);
+    text-decoration: none;
+    transition:
+      transform 0.12s ease-out,
+      box-shadow 0.12s ease-out;
+  }
+  .seccion--lista:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--cafe);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .seccion--lista {
+      transition: none;
+    }
+  }
+  .abrir {
+    flex: none;
+    padding: 8px 14px 7px;
+    border-radius: 999px;
+    background: var(--mostaza);
+    font: 800 0.85rem/1 var(--f-texto);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
   .pronto {
     flex: none;

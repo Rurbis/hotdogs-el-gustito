@@ -65,10 +65,16 @@ function token({ aud = AUD, email = 'dueno@ejemplo.com' } = {}) {
 interface Pedido {
   method?: string;
   headers?: Record<string, string>;
+  body?: string;
 }
 
-const pedir = (worker: Worker, ruta: string, { method = 'GET', headers = {} }: Pedido = {}) =>
-  worker.fetch(`${PANEL}${ruta}`, { method, headers, redirect: 'manual' });
+const pedir = (worker: Worker, ruta: string, { method = 'GET', headers = {}, body }: Pedido = {}) =>
+  worker.fetch(`${PANEL}${ruta}`, {
+    method,
+    headers,
+    redirect: 'manual',
+    ...(body === undefined ? {} : { body }),
+  });
 
 beforeAll(async () => {
   const par = await generateKeyPair('RS256', { extractable: true });
@@ -159,6 +165,80 @@ describe('páginas del panel', () => {
     const respuesta = await pedir(sinConfigurar, '/');
     expect(respuesta.status).toBe(403);
     expect(await respuesta.text()).toContain('El panel está cerrado');
+  });
+});
+
+describe('API del menú', () => {
+  // En esta prueba D1 está vacía (sin tablas): lo que se revisa es lo que pasa antes de llegar a la base.
+  const escribir = async (ruta: string, cuerpo: unknown, cabeceras: Record<string, string> = {}) =>
+    pedir(conAccess, ruta, {
+      method: 'PUT',
+      headers: {
+        'cf-access-jwt-assertion': await token(),
+        origin: PANEL,
+        'content-type': 'application/json',
+        ...cabeceras,
+      },
+      body: JSON.stringify(cuerpo),
+    });
+
+  it('sin JWT no deja cambiar un precio (401)', async () => {
+    const respuesta = await pedir(conAccess, '/api/menu/productos/1', {
+      method: 'PUT',
+      headers: { origin: PANEL, 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'Sencillo', price: 1 }),
+    });
+    expect(respuesta.status).toBe(401);
+  });
+
+  it('con JWT pero desde otro sitio, tampoco (403)', async () => {
+    const respuesta = await escribir(
+      '/api/menu/productos/1',
+      { name: 'Sencillo', price: 1 },
+      {
+        origin: 'https://malo.ejemplo.com',
+      },
+    );
+    expect(respuesta.status).toBe(403);
+  });
+
+  it('solo acepta JSON (un formulario de otro sitio no pasa)', async () => {
+    const respuesta = await escribir('/api/menu/productos/1', 'x', { 'content-type': 'text/plain' });
+    expect(respuesta.status).toBe(415);
+  });
+
+  it('explica en español qué está mal, campo por campo', async () => {
+    const respuesta = await escribir('/api/menu/productos/1', { name: '', price: 60.5 });
+    expect(respuesta.status).toBe(400);
+    expect(await respuesta.json()).toEqual({
+      error: 'datos-invalidos',
+      mensaje: 'Revisa lo que está marcado.',
+      campos: { name: 'No puede quedar vacío', price: 'Sin centavos, solo pesos enteros' },
+    });
+  });
+
+  it('un id que no es número es como si no existiera (404)', async () => {
+    const respuesta = await escribir('/api/menu/productos/abc', { name: 'Sencillo', price: 60 });
+    expect(respuesta.status).toBe(404);
+  });
+
+  it('si la base falla, responde 500 sin enseñar detalles internos', async () => {
+    const respuesta = await pedir(conAccess, '/api/menu', {
+      headers: { 'cf-access-jwt-assertion': await token() },
+    });
+    expect(respuesta.status).toBe(500);
+    const cuerpo = JSON.stringify(await respuesta.json());
+    expect(cuerpo).toContain('Algo falló');
+    expect(cuerpo).not.toMatch(/D1|SQL|table/i);
+  });
+
+  it('la página del menú pide acceso y, sin base, lo dice en español', async () => {
+    expect((await pedir(conAccess, '/menu')).status).toBe(403);
+    const respuesta = await pedir(conAccess, '/menu', {
+      headers: { 'cf-access-jwt-assertion': await token() },
+    });
+    expect(respuesta.status).toBe(200);
+    expect(await respuesta.text()).toContain('No pude leer el menú');
   });
 });
 

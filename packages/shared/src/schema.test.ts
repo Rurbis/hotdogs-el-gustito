@@ -7,6 +7,7 @@ import {
   dayHoursInputSchema,
   dayHoursSchema,
   eventPackageSchema,
+  menuCategorySchema,
   menuItemSchema,
   noticeSchema,
   priceSchema,
@@ -39,6 +40,47 @@ describe('menuItemSchema', () => {
 
   it('no deja el nombre vacío', () => {
     expect(menuItemSchema.safeParse({ name: '   ', price: 60 }).success).toBe(false);
+  });
+
+  // El panel le muestra estos mensajes al dueño tal cual, junto al campo.
+  const mensaje = (input: unknown, campo: string) =>
+    menuItemSchema.safeParse(input).error?.issues.find((issue) => issue.path[0] === campo)?.message;
+
+  it('no deja que con papas cueste menos que solo', () => {
+    expect(mensaje({ name: 'Sencillo', price: 60, priceWithFries: 50 }, 'priceWithFries')).toBe(
+      'Con papas no puede costar menos que solo',
+    );
+    expect(menuItemSchema.safeParse({ name: 'Sencillo', price: 60, priceWithFries: 60 }).success).toBe(true);
+  });
+
+  it('explica en español cada dato mal escrito', () => {
+    expect(mensaje({ name: 'Sencillo', price: '60' }, 'price')).toBe('Escribe el precio con números');
+    expect(mensaje({ name: 'Sencillo', price: 60.5 }, 'price')).toBe('Sin centavos, solo pesos enteros');
+    expect(mensaje({ name: 'Sencillo', price: 100_000 }, 'price')).toBe('Ese precio es demasiado alto');
+    expect(mensaje({ name: 'x'.repeat(61), price: 60 }, 'name')).toBe('Es muy largo: máximo 60 letras');
+    expect(mensaje({ price: 60 }, 'name')).toBe('No puede quedar vacío');
+  });
+});
+
+describe('menuCategorySchema', () => {
+  it('acepta una categoría con su lista de salsas', () => {
+    expect(
+      menuCategorySchema.parse({
+        slug: 'boneless',
+        name: 'Boneless',
+        extrasTitle: 'Salsas',
+        extras: ['BBQ'],
+      }),
+    ).toEqual({ slug: 'boneless', name: 'Boneless', extrasTitle: 'Salsas', extras: ['BBQ'] });
+  });
+
+  it('no deja repetir una salsa, aunque cambien las mayúsculas', () => {
+    const result = menuCategorySchema.safeParse({
+      slug: 'boneless',
+      name: 'Boneless',
+      extras: ['BBQ', 'bbq '],
+    });
+    expect(result.error?.issues[0]).toMatchObject({ path: ['extras'], message: '“bbq” está repetida' });
   });
 });
 

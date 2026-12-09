@@ -268,17 +268,39 @@
 - **Documentos:** [ADR 0002](../docs/decisions/0002-access.md) y la guía [`docs/acceso-panel.md`](../docs/acceso-panel.md).
 - **Falta:** agregar el correo del dueño a la política cuando lo tengamos.
 
-### T12 · Menú y precios
+### T12 · Menú y precios ✅
 **Qué:** CRUD de categorías y productos, con precio solo y con papas, disponible sí/no, orden con arrastrar o flechas y salsas. También la foto de cada pestaña (ajuste `settings → menu`, ver T8).
 
 **Aceptación:**
-- [ ] Cambiar un precio toma menos de 1 minuto en el celular.
-- [ ] El sitio lo muestra al recargar.
-- [ ] Los datos inválidos muestran un mensaje claro en español.
+- [x] Cambiar un precio toma menos de 1 minuto en el celular.
+- [x] El sitio lo muestra al recargar.
+- [x] Los datos inválidos muestran un mensaje claro en español.
 
 **Verificar:** E2E en viewport de celular.
 
 **Depende de:** T11 · **Archivos:** `apps/admin/src/pages/menu.astro`, `components/MenuEditor.tsx`, `pages/api/menu/*` · **Tamaño:** M · **Skills:** `frontend-ui-engineering`
+
+**Resultado:**
+- **Pantalla:** `/menu` del panel, enlazada desde el inicio ("Abrir →").
+  - Tocar un producto abre su ventana con el precio ya enfocado.
+  - El switch "Hay / Agotado" quita o devuelve el producto en la página.
+  - "Cambiar el orden" muestra flechas para productos y pestañas.
+  - Cada categoría tiene su ventana con nombre, lista de opciones (las salsas) y foto de la pestaña, escogida entre las fotos ya guardadas. Subir fotos nuevas queda para la T13.
+- **API:** `apps/admin/src/pages/api/menu/*`. Pide JSON, valida con los esquemas de `@gustito/shared` y responde con el menú completo; los errores salen campo por campo y en español. La lógica está en `apps/admin/src/lib/menu.ts`.
+- **Validación nueva en los esquemas compartidos:**
+  - Mensajes en español.
+  - "Con papas no puede costar menos que solo".
+  - Sin salsas repetidas.
+- **Pruebas:**
+  - Lógica del menú (24) contra SQLite en memoria con la migración y el seed reales; cada cambio se revisa también con `getSiteContent`.
+  - API común (18) y pantalla (13).
+  - 7 de integración contra el Worker compilado: acceso, origen, JSON y mensajes.
+  - Totales: 220 en la raíz y 100 en `npm test -w apps/admin`.
+- **E2E en vista de celular (375×812), con los servidores locales:**
+  - Del inicio del panel al precio guardado: 3 toques y 2 teclas. Tardó 51 s contando la pausa del agente entre paso y paso.
+  - La página pública mostró el precio nuevo al recargar.
+  - "60.50" y "con papas $50 con solo $60" mostraron su mensaje junto al campo.
+- **Publicado:** `gustito-admin` el 2026-12-09. En vivo, `/menu` y `/api/menu/*` mandan a iniciar sesión con Access.
 
 ### T13 · Fotos: compresión y subida a R2
 **Qué:**
