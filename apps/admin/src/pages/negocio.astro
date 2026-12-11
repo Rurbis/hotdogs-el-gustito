@@ -1,0 +1,34 @@
+---
+// Logo y datos del negocio: la isla de React edita; aquí solo se leen para pintarlos de una vez.
+import { env } from 'cloudflare:workers';
+import LogoYDatos from '../components/negocio/LogoYDatos';
+import Panel from '../layouts/Panel.astro';
+import { leerNegocio, type NegocioEditable } from '../lib/negocio';
+import '../styles/carrusel.css';
+import '../styles/negocio.css';
+
+let negocio: NegocioEditable | null = null;
+try {
+  negocio = await leerNegocio(env.DB);
+} catch (error) {
+  console.error('No se pudieron leer los datos del negocio para el panel', error);
+}
+---
+
+<Panel
+  title="Logo y datos · Panel"
+  logo={negocio ? `/media/${negocio.logoKey}` : undefined}
+  nombre={negocio?.datos.name}
+>
+  <a class="volver" href="/">
+    ← Inicio del panel
+  </a>
+  <h1 class="pagina__titulo">Logo y datos</h1>
+  {negocio ? (
+    <LogoYDatos client:load inicial={negocio} sitio={env.SITIO_URL} />
+  ) : (
+    <p class="cat__aviso" role="alert">
+      No pude leer los datos del negocio. Recarga la página en un momento.
+    </p>
+  )}
+</Panel>

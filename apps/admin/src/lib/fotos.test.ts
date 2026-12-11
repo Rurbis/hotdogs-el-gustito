@@ -6,34 +6,13 @@ import { MEDIA_WIDTHS, getSiteContent } from '@gustito/shared';
 import sharp from 'sharp';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ZodError } from 'zod';
+import { cubetaEnMemoria } from '../../test/cubeta-memoria.ts';
 import { d1EnMemoria } from '../../test/d1-memoria.ts';
 import type { BaseD1 } from './d1.ts';
 import { NoEncontrado, Rechazo } from './errores.ts';
-import {
-  TOPE_DIARIO,
-  borrarFoto,
-  editarFoto,
-  leerBiblioteca,
-  subirFoto,
-  type Biblioteca,
-  type CubetaR2,
-} from './fotos.ts';
+import { TOPE_DIARIO, borrarFoto, editarFoto, leerBiblioteca, subirFoto, type Biblioteca } from './fotos.ts';
 
 const HOY = '2026-12-11';
-
-function cubetaEnMemoria() {
-  const objetos = new Map<string, { bytes: number; tipo: string }>();
-  const cubeta: CubetaR2 = {
-    put: async (key, value, { httpMetadata }) => {
-      objetos.set(key, { bytes: value.length, tipo: httpMetadata.contentType });
-      return null;
-    },
-    delete: async (keys) => {
-      for (const key of keys) objetos.delete(key);
-    },
-  };
-  return { cubeta, objetos };
-}
 
 const foto = async (ancho: number, alto: number, formato: 'webp' | 'jpeg' = 'webp') => {
   const lienzo = sharp({ create: { width: ancho, height: alto, channels: 3, background: '#f88f21' } });

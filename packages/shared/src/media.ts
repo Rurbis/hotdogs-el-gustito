@@ -7,6 +7,13 @@
 /** Anchos en px que se guardan además del original. 720 cubre la foto más grande del sitio a 2x. */
 export const MEDIA_WIDTHS = [360, 540, 720] as const;
 
+/**
+ * Íconos que se sacan del logo, con la misma regla de nombre (`<logo>@32`): 32 para la pestaña,
+ * 180 para la pantalla de inicio del iPhone y 512 para Android. Si faltan (el logo del seed),
+ * /media sirve el logo original.
+ */
+export const ICON_SIZES = [32, 180, 512] as const;
+
 /** Clave en R2 de un tamaño de la foto. */
 export const variantKey = (key: string, width: number): string => `${key}@${width}`;
 
@@ -15,7 +22,8 @@ export function parseVariantKey(key: string): { key: string; width: number } | n
   const match = /^(.+)@(\d+)$/.exec(key);
   if (!match?.[1] || !match[2]) return null;
   const width = Number(match[2]);
-  return (MEDIA_WIDTHS as readonly number[]).includes(width) ? { key: match[1], width } : null;
+  const conocidos: readonly number[] = [...MEDIA_WIDTHS, ...ICON_SIZES];
+  return conocidos.includes(width) ? { key: match[1], width } : null;
 }
 
 /** Los anchos que hay de una foto: los de MEDIA_WIDTHS menores que el original, y el original. */

@@ -146,7 +146,8 @@ export async function leerBiblioteca(db: BaseD1, hoy: string): Promise<Bibliotec
 const incompleta = () =>
   new Rechazo(400, { error: 'foto-incompleta', mensaje: 'La foto llegó incompleta. Intenta otra vez.' });
 
-async function leerArchivo(formulario: FormData, nombre: string): Promise<Uint8Array | null> {
+/** Un archivo del formulario de subida; null si no viene. Nunca más de 3 MB. */
+export async function leerArchivo(formulario: FormData, nombre: string): Promise<Uint8Array | null> {
   const valor = formulario.get(nombre);
   if (!(valor instanceof Blob)) return null;
   if (valor.size > TOPE_ARCHIVO) {
@@ -169,9 +170,32 @@ function leerDatos(formulario: FormData): unknown {
 }
 
 /** Nombre nuevo en R2: el día y algo al azar, para que nunca choque con otra foto ni con la caché. */
-function claveNueva(hoy: string): string {
+export function claveNueva(hoy: string, carpeta: 'fotos' | 'logos' = 'fotos'): string {
   const azar = crypto.getRandomValues(new Uint8Array(6));
-  return `fotos/${hoy}-${Array.from(azar, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+  return `${carpeta}/${hoy}-${Array.from(azar, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** Suma una subida al contador del día (o lo reinicia si ya cambió el día). Va en el mismo batch que la subida. */
+export const contarSubida = (db: BaseD1, hoy: string) =>
+  db
+    .prepare(
+      `INSERT INTO settings (key, value) VALUES ('uploads', json_object('day', ?, 'count', 1))
+       ON CONFLICT (key) DO UPDATE SET value = CASE
+         WHEN json_extract(settings.value, '$.day') = json_extract(excluded.value, '$.day')
+         THEN json_set(settings.value, '$.count', json_extract(settings.value, '$.count') + 1)
+         ELSE excluded.value END`,
+    )
+    .bind(hoy);
+
+/** Si ya se llegó al tope de subidas del día, lo dice en español. */
+export async function revisarTopeDiario(db: BaseD1, hoy: string): Promise<void> {
+  const { subidas } = await leerAjustes(db);
+  if (subidas?.day === hoy && subidas.count >= TOPE_DIARIO) {
+    throw new Rechazo(429, {
+      error: 'tope-diario',
+      mensaje: `Ya subiste ${TOPE_DIARIO} fotos hoy. Mañana puedes subir más.`,
+    });
+  }
 }
 
 /**
@@ -219,19 +243,14 @@ export async function subirFoto(
   }
   const total = archivos.reduce((suma, a) => suma + a.bytes.length, 0);
 
-  const [usado, { subidas }] = await Promise.all([espacioUsado(db), leerAjustes(db)]);
+  const usado = await espacioUsado(db);
   if (usado + total > TOPE_ESPACIO) {
     throw new Rechazo(413, {
       error: 'sin-espacio',
       mensaje: `Ya no cabe: usas ${pesoLegible(usado)} de ${pesoLegible(TOPE_ESPACIO)}. Borra fotos que ya no uses.`,
     });
   }
-  if (subidas?.day === hoy && subidas.count >= TOPE_DIARIO) {
-    throw new Rechazo(429, {
-      error: 'tope-diario',
-      mensaje: `Ya subiste ${TOPE_DIARIO} fotos hoy. Mañana puedes subir más.`,
-    });
-  }
+  await revisarTopeDiario(db, hoy);
 
   const key = claveNueva(hoy);
   const claves = archivos.map((a) => (a.ancho === ancho ? key : variantKey(key, a.ancho)));
@@ -246,15 +265,7 @@ export async function subirFoto(
            VALUES ('photo', ?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM media))`,
         )
         .bind(key, tipo, ancho, alto, total, datos.alt, datos.caption, datos.credit),
-      db
-        .prepare(
-          `INSERT INTO settings (key, value) VALUES ('uploads', json_object('day', ?, 'count', 1))
-           ON CONFLICT (key) DO UPDATE SET value = CASE
-             WHEN json_extract(settings.value, '$.day') = json_extract(excluded.value, '$.day')
-             THEN json_set(settings.value, '$.count', json_extract(settings.value, '$.count') + 1)
-             ELSE excluded.value END`,
-        )
-        .bind(hoy),
+      contarSubida(db, hoy),
     ]);
   } catch (error) {
     // Que no queden archivos sueltos en R2 ocupando espacio sin que el panel los vea.

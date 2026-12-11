@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MEDIA_WIDTHS, mediaSrcset, mediaWidths, parseVariantKey, variantKey } from './media.ts';
+import { ICON_SIZES, MEDIA_WIDTHS, mediaSrcset, mediaWidths, parseVariantKey, variantKey } from './media.ts';
 
 const url = (key: string) => `/media/${key}`;
 
@@ -20,6 +20,11 @@ describe('variantKey y parseVariantKey', () => {
   it('nombra cada tamaño con @ancho y lo sabe leer de vuelta', () => {
     expect(variantKey('seed/dogo', 540)).toBe('seed/dogo@540');
     expect(parseVariantKey('seed/dogo@540')).toEqual({ key: 'seed/dogo', width: 540 });
+  });
+
+  it('también reconoce los íconos del logo', () => {
+    expect(ICON_SIZES).toEqual([32, 180, 512]);
+    expect(parseVariantKey('logos/x@180')).toEqual({ key: 'logos/x', width: 180 });
   });
 
   it('solo reconoce los anchos que existen', () => {

@@ -409,12 +409,43 @@
 - WhatsApp, redes, lema y la frase del hero.
 
 **Aceptación:**
-- [ ] El logo nuevo aparece en el hero, el loader, la barra, el pie y el favicon.
-- [ ] El número de WhatsApp se valida (10 dígitos de México).
+- [x] El logo nuevo aparece en el hero, el loader, la barra, el pie y el favicon.
+- [x] El número de WhatsApp se valida (10 dígitos de México).
 
 **Verificar:** E2E.
 
 **Depende de:** T13 · **Archivos:** `components/BrandEditor.tsx`, `lib/icons.ts` · **Tamaño:** S
+
+**Resultado (2026-12-11):**
+- **Pantalla:** `/negocio` del panel ("Logo y datos"), enlazada desde el inicio.
+  - **Logo:** se ve sobre el naranja del sitio, con muestras de cómo sale en la pestaña del navegador y en la pantalla del cel. "Cambiar logo" acepta PNG, SVG o WebP y abre una hoja que lo prepara en el cel y lo enseña antes de subirlo; se guarda solo con "Guardar logo".
+  - **Datos:** nombre, lema, frase de arriba, WhatsApp, Instagram, TikTok y Facebook, con un botón "Guardar datos" que dice "Sin cambios" si no hay nada nuevo. Los errores salen en su campo y el foco va al primero.
+  - Acepta las redes como "@usuario", "usuario" o el enlace del perfil, y deja solo el usuario. Un Facebook pegado sin https se completa. Vacío quita la red del sitio.
+- **Logo en el navegador** (`apps/admin/src/lib/logo.ts`):
+  - Lo deja cuadrado (centrado, lo demás transparente) a lo más de 960 px; pide al menos 256 px. Un SVG se convierte a imagen ahí mismo: al sitio nunca llega un SVG, que podría traer código.
+  - Saca los íconos en PNG: 32 (pestaña), 180 (iPhone, con fondo naranja y margen, porque iOS pinta de negro lo transparente) y 512 (Android).
+  - Chrome deja los PNG para cuando la página está libre (hasta 1 s cada uno con la pestaña de fondo): se codifican todos a la vez.
+- **API:** `GET/PUT /api/negocio` y `POST /api/negocio/logo`, con la lógica en `apps/admin/src/lib/negocio.ts`.
+  - Cada cambio toca solo sus campos con `json_set`, así guardar datos y cambiar el logo no se pisan.
+  - El servidor vuelve a medir todo: logo cuadrado WebP o PNG de 256 a 1024 px, y los tres íconos PNG del tamaño exacto. Cuenta en las subidas del día.
+  - El logo va a `logos/<día>-<azar>` y los íconos a `<logo>@32`, `@180` y `@512`. Al cambiarlo se borra el anterior de R2, pero nunca el del seed. Si D1 falla, se borra lo que se subió.
+  - La subida de fotos y la del logo comparten el contador del día y la lectura de archivos (`lib/fotos.ts`).
+- **Sitio:**
+  - El lema que escribe el dueño sale en dos renglones como en los flyers: la última palabra en grande (`lemaEnDosRenglones` en `packages/shared`). Si es larga, la letra se achica para caber; el lema bajó a 32 letras como tope.
+  - La cabecera pide el ícono de 32, el `apple-touch-icon` de 180 y `/manifest.webmanifest` (nombre e íconos de 180 y 512, sin modo app).
+  - `/media` reconoce los tamaños de los íconos; si faltan, sirve el logo original.
+  - El seed saca los íconos del logo con sharp, igual que el panel.
+- **Pruebas:**
+  - 12 de datos y logo contra SQLite con el seed real, revisando también lo que lee el sitio (`getSiteContent`). 6 del logo en el navegador. 3 del lema y 1 de los íconos en `/media`.
+  - 5 de integración contra el Worker compilado: acceso, origen, WhatsApp y Facebook malos en español, un "logo" que no es imagen y la página sin base.
+  - Totales: 284 en la raíz y 175 en `npm test -w apps/admin`.
+- **E2E en vista de celular (375×812), panel → sitio con los servidores locales:**
+  - WhatsApp incompleto: lo marca en su campo sin preguntarle al servidor y pone ahí el foco.
+  - Guardé "¡Date otro Gustito!", "+52 (662) 555-0101", el enlace de Instagram, "@elgustito" y "facebook.com/elgustito". El panel los dejó como "662 555 0101", "el.gustito", "elgustito" y "https://facebook.com/elgustito"; el sitio mostró el lema nuevo, `wa.me/526625550101` y las tres redes.
+  - Lema más largo posible ("Los mejores dogos de Hermosillo"): cabe en 375 px sin desbordar.
+  - Logo SVG de 400×200 (con un `<script>` adentro): salió cuadrado en 960, con los íconos de 32 y 180 en la hoja. Al guardar, el logo nuevo salió en el hero, el loader, las barras, el pie, las sucursales, la pestaña, el ícono del iPhone, el manifiesto y `/eventos`.
+  - Un JPG se rechaza antes de abrir la hoja: "“logo.jpg” no sirve como logo. Súbelo en PNG, SVG o WebP."
+  - Después se volvió a correr el seed local.
 
 ### T16 · Sucursales, horario y pin del mapa
 **Qué:**

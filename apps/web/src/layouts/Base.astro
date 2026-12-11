@@ -1,18 +1,20 @@
 ---
 import { Font } from 'astro:assets';
+import { variantKey } from '@gustito/shared/media';
 import Icons from '../components/Icons.astro';
+import { mediaUrl } from '../lib/content';
 import '../styles/tokens.css';
 
 interface Props {
   title: string;
   description: string;
-  /** URL del ícono de la pestaña (el logo de settings). */
-  icon?: string;
+  /** Clave del logo (settings → logoKey): de ahí salen los íconos de la pestaña, el iPhone y Android. */
+  logoKey: string;
   /** La página trae el loader del dogo (solo el inicio). */
   loader?: boolean;
 }
 
-const { title, description, icon, loader = false } = Astro.props;
+const { title, description, logoKey, loader = false } = Astro.props;
 
 // Hasta el lanzamiento (T25) la vista previa no se indexa en Google.
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -27,7 +29,9 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     <meta name="theme-color" content="#f88f21" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {icon && <link rel="icon" href={icon} />}
+    <link rel="icon" type="image/png" sizes="32x32" href={mediaUrl(variantKey(logoKey, 32))} />
+    <link rel="apple-touch-icon" href={mediaUrl(variantKey(logoKey, 180))} />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <Font cssVariable="--font-lobster" preload />
     <Font cssVariable="--font-anton" preload />
     <Font cssVariable="--font-baloo" preload />

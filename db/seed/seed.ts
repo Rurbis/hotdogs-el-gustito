@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import sharp from 'sharp';
-import { mediaWidths, variantKey } from '../../packages/shared/src/media.ts';
+import { ICON_SIZES, mediaWidths, variantKey } from '../../packages/shared/src/media.ts';
 import { seedData } from './data.ts';
 import { buildSeedSql, seedKey } from './sql.ts';
 
@@ -81,16 +81,45 @@ for (const { file, label, width, height } of files) {
 
 // Los tamaños más chicos de cada foto real (`seed/<foto>@<ancho>`) para el srcset. Las imágenes de
 // demostración no los necesitan: si falta un tamaño, /media sirve el original.
-const variants: { key: string; path: string }[] = [];
+const variants: { key: string; path: string; contentType: string }[] = [];
 for (const media of seedData.media) {
   const upload = uploads.get(media.file);
   if (upload?.contentType !== 'image/webp') continue;
   for (const width of mediaWidths(media.width).slice(0, -1)) {
     const path = join(workDir, `${media.file}@${width}.webp`);
     await sharp(upload.path).resize({ width }).webp({ quality: 78 }).toFile(path);
-    variants.push({ key: variantKey(seedKey(media.file), width), path });
+    variants.push({ key: variantKey(seedKey(media.file), width), path, contentType: 'image/webp' });
     // media.bytes cuenta todos los tamaños, como al subir desde el panel (tope de 2 GB).
     upload.bytes += statSync(path).size;
+  }
+}
+
+// Los íconos del logo (pestaña, iPhone y Android), como los saca el panel al subir uno nuevo:
+// PNG cuadrados; el del iPhone con fondo naranja y margen, porque iOS pinta de negro lo transparente.
+const logo = uploads.get(seedData.business.logoFile);
+if (logo) {
+  for (const size of ICON_SIZES) {
+    const margin = size === 180 ? 14 : 0;
+    const inner = await sharp(logo.path)
+      .resize(size - margin * 2, size - margin * 2, {
+        fit: 'contain',
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      })
+      .png()
+      .toBuffer();
+    const icon = margin
+      ? sharp(inner)
+          .extend({ top: margin, bottom: margin, left: margin, right: margin, background: '#f88f21' })
+          .flatten({ background: '#f88f21' })
+      : sharp(inner);
+    const path = join(workDir, `logo@${size}.png`);
+    // Con paleta: igual a la vista y pesa la cuarta parte (el de 512 baja de 330 a 84 KB).
+    await icon.png({ palette: true, quality: 95, compressionLevel: 9, effort: 10 }).toFile(path);
+    variants.push({
+      key: variantKey(seedKey(seedData.business.logoFile), size),
+      path,
+      contentType: 'image/png',
+    });
   }
 }
 
@@ -112,10 +141,7 @@ wrangler('d1', 'execute', DATABASE, target, '--file', sqlPath, '--yes');
 console.log(
   `Fotos a R2 ${BUCKET}: ${uploads.size} (${demos} de demostración) y ${variants.length} tamaños chicos…`,
 );
-const objects = [
-  ...[...uploads].map(([file, upload]) => ({ key: seedKey(file), ...upload })),
-  ...variants.map((v) => ({ ...v, contentType: 'image/webp' })),
-];
+const objects = [...[...uploads].map(([file, upload]) => ({ key: seedKey(file), ...upload })), ...variants];
 for (const { key, path, contentType } of objects) {
   wrangler('r2', 'object', 'put', `${BUCKET}/${key}`, '--file', path, '--content-type', contentType, target);
 }

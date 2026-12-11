@@ -91,7 +91,7 @@ export interface FotoComprimida extends Medida {
 
 const NO_SE_PUDO = 'No pude preparar la foto. Prueba con otra o tómale captura de pantalla.';
 
-function lienzo({ ancho, alto }: Medida): HTMLCanvasElement {
+export function lienzo({ ancho, alto }: Medida): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = ancho;
   c.height = alto;
@@ -99,12 +99,12 @@ function lienzo({ ancho, alto }: Medida): HTMLCanvasElement {
 }
 
 /** Safari guarda la memoria de cada lienzo hasta que se achica: con fotos grandes, se acaba. */
-function soltar(c: HTMLCanvasElement) {
+export function soltar(c: HTMLCanvasElement) {
   c.width = 0;
   c.height = 0;
 }
 
-function aBlob(c: HTMLCanvasElement, tipo: TipoFoto, calidad?: number): Promise<Blob> {
+export function aBlob(c: HTMLCanvasElement, tipo: TipoFoto, calidad?: number): Promise<Blob> {
   return new Promise((listo, fallo) => {
     c.toBlob((blob) => (blob ? listo(blob) : fallo(new ErrorDeFoto(NO_SE_PUDO))), tipo, calidad);
   });
@@ -121,7 +121,7 @@ function dibujar(fuente: CanvasImageSource, medida: Medida): HTMLCanvasElement {
 }
 
 /** Baja a la mitad mientras se pueda y luego al tamaño final: de un jalón se vería pixeleada. */
-function reducir(fuente: CanvasImageSource, desde: Medida, hasta: Medida): HTMLCanvasElement {
+export function reducir(fuente: CanvasImageSource, desde: Medida, hasta: Medida): HTMLCanvasElement {
   let actual = fuente;
   let medida = desde;
   const pasos: HTMLCanvasElement[] = [];
@@ -145,7 +145,7 @@ function tieneTransparencia(c: HTMLCanvasElement): boolean {
 
 let sabeWebp: Promise<boolean> | undefined;
 /** Si el navegador sabe hacer WebP (Safari dice que sí pero entrega PNG: se revisa el resultado). */
-function codificaWebp(): Promise<boolean> {
+export function codificaWebp(): Promise<boolean> {
   sabeWebp ??= aBlob(lienzo({ ancho: 2, alto: 2 }), 'image/webp', 0.8).then(
     (blob) => blob.type === 'image/webp',
     () => false,
@@ -153,14 +153,18 @@ function codificaWebp(): Promise<boolean> {
   return sabeWebp;
 }
 
-async function abrir(url: string, nombre: string): Promise<HTMLImageElement> {
+export async function abrir(
+  url: string,
+  nombre: string,
+  problema = `No pude abrir “${nombre}”. Prueba con otra foto o tómale captura de pantalla.`,
+): Promise<HTMLImageElement> {
   const imagen = new Image();
   imagen.decoding = 'async';
   imagen.src = url;
   try {
     await imagen.decode();
   } catch {
-    throw new ErrorDeFoto(`No pude abrir “${nombre}”. Prueba con otra foto o tómale captura de pantalla.`);
+    throw new ErrorDeFoto(problema);
   }
   return imagen;
 }

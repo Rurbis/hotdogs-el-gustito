@@ -20,7 +20,7 @@ const { business, texts } = content;
 <Base
   title={`${business.name} · ${business.tagline} · Hermosillo`}
   description={texts.heroText}
-  icon={mediaUrl(business.logoKey)}
+  logoKey={business.logoKey}
   loader
 >
   <Loader logo={mediaUrl(business.logoKey)} />

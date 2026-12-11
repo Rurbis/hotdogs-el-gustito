@@ -2,6 +2,7 @@
 import {
   describeStatus,
   getBranchStatus,
+  lemaEnDosRenglones,
   orderMessage,
   whatsappLink,
   type SiteContent,
@@ -17,6 +18,8 @@ const { business, texts } = content;
 
 const pedir = whatsappLink(business.whatsapp, orderMessage());
 const logo = mediaUrl(business.logoKey);
+// El lema que escribe el dueño, en dos renglones como en los flyers ("¡Date un" / "Gustito!").
+const lema = lemaEnDosRenglones(business.tagline);
 
 // El estado se calcula aquí (llega bien aunque no corra JavaScript) y el script lo refresca cada 30 s.
 const location = mainLocation(content);
@@ -69,8 +72,10 @@ const sucursal = content.locations.length > 1 ? location?.name : undefined;
       <svg class="chispa chispa--1" aria-hidden="true">
         <use href="#i-chispa"></use>
       </svg>
-      <span class="lema__1">¡Date un</span>
-      <span class="lema__2">Gustito!</span>
+      {lema.arriba && <span class="lema__1">{lema.arriba}</span>}
+      <span class="lema__2" style={`--letras:${[...lema.grande].length}`}>
+        {lema.grande}
+      </span>
       <svg class="chispa chispa--2" aria-hidden="true">
         <use href="#i-chispa"></use>
       </svg>
@@ -295,7 +300,8 @@ const sucursal = content.locations.length > 1 ? location?.name : undefined;
   }
   .lema__2 {
     display: block;
-    font-size: clamp(4.3rem, 9vw, 6rem);
+    /* Si la palabra grande es larga, se achica para caber en el ancho de la pantalla. */
+    font-size: min(clamp(4.3rem, 9vw, 6rem), calc((100vw - 2 * var(--m, 16px)) / (var(--letras, 8) * 0.5)));
     transform: rotate(-5deg);
     margin-top: -0.08em;
   }

@@ -373,6 +373,81 @@ describe('API del carrusel', () => {
   });
 });
 
+describe('API del negocio', () => {
+  const LIMITE = 'gustito-logo';
+  const conJwt = async (cabeceras: Record<string, string> = {}) => ({
+    'cf-access-jwt-assertion': await token(),
+    origin: PANEL,
+    ...cabeceras,
+  });
+
+  it('sin JWT no deja ver ni cambiar los datos ni el logo (401)', async () => {
+    expect((await pedir(conAccess, '/api/negocio')).status).toBe(401);
+    const logo = await pedir(conAccess, '/api/negocio/logo', {
+      method: 'POST',
+      headers: { origin: PANEL, 'content-type': `multipart/form-data; boundary=${LIMITE}` },
+      body: `--${LIMITE}--\r\n`,
+    });
+    expect(logo.status).toBe(401);
+  });
+
+  it('con JWT pero desde otro sitio, tampoco (403)', async () => {
+    const respuesta = await pedir(conAccess, '/api/negocio/logo', {
+      method: 'POST',
+      headers: await conJwt({
+        origin: 'https://malo.ejemplo.com',
+        'content-type': `multipart/form-data; boundary=${LIMITE}`,
+      }),
+      body: `--${LIMITE}--\r\n`,
+    });
+    expect(respuesta.status).toBe(403);
+  });
+
+  it('explica en español un WhatsApp incompleto y un Facebook que no es https', async () => {
+    const respuesta = await pedir(conAccess, '/api/negocio', {
+      method: 'PUT',
+      headers: await conJwt({ 'content-type': 'application/json' }),
+      body: JSON.stringify({
+        name: "Hot Dog's El Gustito",
+        tagline: '¡Date un Gustito!',
+        heroText: 'Hot dogs estilo Sonora.',
+        whatsapp: '662 173',
+        instagram: '',
+        tiktok: '',
+        facebook: 'javascript:alert(1)',
+      }),
+    });
+    expect(respuesta.status).toBe(400);
+    expect(await respuesta.json()).toMatchObject({
+      campos: {
+        whatsapp: 'El WhatsApp debe tener 10 dígitos',
+        facebook: expect.stringContaining('https://'),
+      },
+    });
+  });
+
+  it('un logo que no es imagen se rechaza en español', async () => {
+    const respuesta = await pedir(conAccess, '/api/negocio/logo', {
+      method: 'POST',
+      headers: await conJwt({ 'content-type': `multipart/form-data; boundary=${LIMITE}` }),
+      body:
+        `--${LIMITE}\r\nContent-Disposition: form-data; name="logo"; filename="logo"\r\n` +
+        `Content-Type: image/png\r\n\r\n<svg onload="alert(1)"/>\r\n--${LIMITE}--\r\n`,
+    });
+    expect(respuesta.status).toBe(415);
+    expect(await respuesta.json()).toMatchObject({ error: 'no-es-logo' });
+  });
+
+  it('la página de logo y datos pide acceso y, sin base, lo dice en español', async () => {
+    expect((await pedir(conAccess, '/negocio')).status).toBe(403);
+    const respuesta = await pedir(conAccess, '/negocio', {
+      headers: { 'cf-access-jwt-assertion': await token() },
+    });
+    expect(respuesta.status).toBe(200);
+    expect(await respuesta.text()).toContain('No pude leer los datos del negocio');
+  });
+});
+
 describe('Worker compilado', () => {
   it('no trae el atajo de desarrollo (ACCESS_BYPASS)', () => {
     const servidor = join(RAIZ, 'dist/server');

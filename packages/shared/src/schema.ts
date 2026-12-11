@@ -209,7 +209,8 @@ export const reviewSchema = z.object({
 
 export const businessSettingsSchema = z.object({
   name: text(60),
-  tagline: text(60),
+  /** Sale en letras grandes en el hero, en dos renglones (ver lemaEnDosRenglones). */
+  tagline: text(32),
   whatsapp: z
     .string()
     .transform(normalizePhone)
