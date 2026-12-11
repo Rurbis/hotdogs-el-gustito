@@ -321,6 +321,58 @@ describe('API de fotos', () => {
   });
 });
 
+describe('API del carrusel', () => {
+  const poner = async (ruta: string, cuerpo: unknown, cabeceras: Record<string, string> = {}) =>
+    pedir(conAccess, ruta, {
+      method: 'PUT',
+      headers: {
+        'cf-access-jwt-assertion': await token(),
+        origin: PANEL,
+        'content-type': 'application/json',
+        ...cabeceras,
+      },
+      body: JSON.stringify(cuerpo),
+    });
+
+  it('sin JWT no deja ver ni cambiar el carrusel (401)', async () => {
+    expect((await pedir(conAccess, '/api/carrusel')).status).toBe(401);
+    const respuesta = await pedir(conAccess, '/api/carrusel/ajuste', {
+      method: 'PUT',
+      headers: { origin: PANEL, 'content-type': 'application/json' },
+      body: JSON.stringify({ display: 'tira', firstView: 'tira' }),
+    });
+    expect(respuesta.status).toBe(401);
+  });
+
+  it('con JWT pero desde otro sitio, tampoco (403)', async () => {
+    const respuesta = await poner('/api/carrusel/fotos', { ids: [] }, { origin: 'https://malo.ejemplo.com' });
+    expect(respuesta.status).toBe(403);
+  });
+
+  it('rechaza en español una forma que no existe', async () => {
+    const respuesta = await poner('/api/carrusel/ajuste', { display: 'circulo', firstView: 'tira' });
+    expect(respuesta.status).toBe(400);
+    const cuerpo = (await respuesta.json()) as { error: string; campos: Record<string, string> };
+    expect(cuerpo.error).toBe('datos-invalidos');
+    expect(Object.keys(cuerpo.campos)).toEqual(['display']);
+  });
+
+  it('no acepta la misma foto dos veces', async () => {
+    const respuesta = await poner('/api/carrusel/fotos', { ids: [3, 3] });
+    expect(respuesta.status).toBe(400);
+    expect(await respuesta.json()).toMatchObject({ campos: { ids: 'Hay una foto repetida' } });
+  });
+
+  it('la página del carrusel pide acceso y, sin base, lo dice en español', async () => {
+    expect((await pedir(conAccess, '/carrusel')).status).toBe(403);
+    const respuesta = await pedir(conAccess, '/carrusel', {
+      headers: { 'cf-access-jwt-assertion': await token() },
+    });
+    expect(respuesta.status).toBe(200);
+    expect(await respuesta.text()).toContain('No pude leer las fotos del inicio');
+  });
+});
+
 describe('Worker compilado', () => {
   it('no trae el atajo de desarrollo (ACCESS_BYPASS)', () => {
     const servidor = join(RAIZ, 'dist/server');

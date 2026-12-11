@@ -4,9 +4,10 @@
  * El switch de "hay" y las flechas cambian la pantalla antes de que el servidor conteste; si falla,
  * se vuelve a leer el menú guardado y se avisa.
  */
-import { useCallback, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { MenuEditable, ProductoEditable } from '../../lib/menu';
-import { pedir, type Metodo } from '../comun/api';
+import { enfocarFlecha } from '../comun/Flechas';
+import { useGuardado } from '../comun/useGuardado';
 import { AvisoFlotante, useAviso } from '../comun/AvisoFlotante';
 import { CategoriaForm } from './CategoriaForm';
 import { cambiarProducto, cuerpoProducto, mover, ordenarCategoriasEn, ordenarProductosEn } from './estado';
@@ -24,38 +25,7 @@ export default function MenuEditor({ inicial, sitio }: { inicial: MenuEditable; 
   const [abierta, setAbierta] = useState<Abierta>(null);
   const [ordenando, setOrdenando] = useState(false);
   const [aviso, setAviso] = useAviso();
-  const cola = useRef<Promise<unknown>>(Promise.resolve());
-  const pendientes = useRef(0);
-
-  /** Manda un cambio. `adelantado`: la pantalla ya lo muestra; si falla se relee el menú. */
-  const guardar = useCallback(
-    (metodo: Metodo, ruta: string, cuerpo: unknown, listo: string, adelantado = false) => {
-      pendientes.current++;
-      const tarea = cola.current.then(async () => {
-        try {
-          const nuevo = await pedir<MenuEditable>(metodo, ruta, cuerpo);
-          if (--pendientes.current === 0) setMenu(nuevo);
-          setAviso({ tipo: 'ok', texto: listo });
-          return nuevo;
-        } catch (error) {
-          pendientes.current--;
-          if (adelantado) {
-            setAviso({
-              tipo: 'error',
-              texto: error instanceof Error ? error.message : 'No se pudo guardar.',
-            });
-            pedir<MenuEditable>('GET', '/api/menu')
-              .then((guardado) => pendientes.current === 0 && setMenu(guardado))
-              .catch(() => undefined);
-          }
-          throw error;
-        }
-      });
-      cola.current = tarea.catch(() => undefined);
-      return tarea;
-    },
-    [],
-  );
+  const guardar = useGuardado<MenuEditable>('/api/menu', setMenu, setAviso);
 
   const enCola = (promesa: Promise<unknown>) => promesa.catch(() => undefined);
   const cerrar = () => setAbierta(null);
@@ -69,18 +39,6 @@ export default function MenuEditor({ inicial, sitio }: { inicial: MenuEditable; 
     void enCola(guardar('PUT', `/api/menu/productos/${producto.id}`, cuerpoProducto(nuevo), listo, true));
   }
 
-  /** Después de mover, el foco sigue en la flecha (o en la otra, si ya llegó a la orilla). */
-  function enfocar(id: string, paso: -1 | 1) {
-    // setTimeout y no requestAnimationFrame: corre después de que React acomoda la lista, aun con la pestaña en segundo plano.
-    setTimeout(() => {
-      const flecha = document.getElementById(
-        `${id}-${paso < 0 ? 'subir' : 'bajar'}`,
-      ) as HTMLButtonElement | null;
-      const otra = document.getElementById(`${id}-${paso < 0 ? 'bajar' : 'subir'}`);
-      (flecha && !flecha.disabled ? flecha : otra)?.focus();
-    });
-  }
-
   function moverProducto(categoriaId: number, indice: number, paso: -1 | 1) {
     const categoria = menu.categorias.find((c) => c.id === categoriaId);
     if (!categoria) return;
@@ -90,7 +48,7 @@ export default function MenuEditor({ inicial, sitio }: { inicial: MenuEditable; 
       paso,
     );
     setMenu((m) => ordenarProductosEn(m, categoriaId, ids));
-    enfocar(`prod-${categoria.items[indice]?.id}`, paso);
+    enfocarFlecha(`prod-${categoria.items[indice]?.id}`, paso);
     void enCola(guardar('PUT', `/api/menu/categorias/${categoriaId}/orden`, ids, 'Orden guardado', true));
   }
 
@@ -101,7 +59,7 @@ export default function MenuEditor({ inicial, sitio }: { inicial: MenuEditable; 
       paso,
     );
     setMenu((m) => ordenarCategoriasEn(m, ids));
-    enfocar(`cat-${menu.categorias[indice]?.id}`, paso);
+    enfocarFlecha(`cat-${menu.categorias[indice]?.id}`, paso);
     void enCola(guardar('PUT', '/api/menu/categorias/orden', ids, 'Orden de las pestañas guardado', true));
   }
 

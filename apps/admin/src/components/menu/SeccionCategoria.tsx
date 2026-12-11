@@ -3,6 +3,7 @@
  * En modo ordenar: flechas para subir y bajar productos y la categoría misma.
  */
 import type { CategoriaEditable, ProductoEditable } from '../../lib/menu';
+import { Flechas } from '../comun/Flechas';
 import { textoPrecios } from './estado';
 
 interface Props {
@@ -107,40 +108,5 @@ export function SeccionCategoria(props: Props) {
         </button>
       )}
     </section>
-  );
-}
-
-interface FlechasProps {
-  nombre: string;
-  id: string;
-  arriba: boolean;
-  abajo: boolean;
-  onMover: (paso: -1 | 1) => void;
-}
-
-function Flechas({ nombre, id, arriba, abajo, onMover }: FlechasProps) {
-  return (
-    <span className="flechas">
-      <button
-        type="button"
-        id={`${id}-subir`}
-        className="flecha"
-        disabled={!arriba}
-        onClick={() => onMover(-1)}
-      >
-        <span aria-hidden="true">↑</span>
-        <span className="sr">Subir {nombre}</span>
-      </button>
-      <button
-        type="button"
-        id={`${id}-bajar`}
-        className="flecha"
-        disabled={!abajo}
-        onClick={() => onMover(1)}
-      >
-        <span aria-hidden="true">↓</span>
-        <span className="sr">Bajar {nombre}</span>
-      </button>
-    </span>
   );
 }

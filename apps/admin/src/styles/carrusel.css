@@ -1,0 +1,327 @@
+/* Fotos del inicio. Las muestras chicas imitan las fotos impresas del sitio: marco de papel,
+   un poco giradas. Nada depende solo del color: la opción escogida lleva palomita. */
+
+.car-arriba {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 10px;
+}
+.car-arriba__ayuda {
+  max-width: 46ch;
+  color: var(--cafe-suave);
+}
+
+/* ¿Cómo se muestran? */
+.formas {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.forma {
+  position: relative;
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--crema);
+  box-shadow: inset 0 0 0 2px rgb(74 16 3 / 0.15);
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+.forma:has(input:checked) {
+  background: var(--crema-2);
+  box-shadow: inset 0 0 0 3px var(--cafe);
+}
+.forma:has(input:checked)::after {
+  content: '✓';
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--cafe);
+  border-radius: 50%;
+  background: var(--mostaza);
+  color: var(--cafe);
+  font-weight: 900;
+}
+.forma:has(input:focus-visible) {
+  outline: 3px dashed var(--cafe);
+  outline-offset: 4px;
+}
+.forma__dibujo {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.forma__texto {
+  display: grid;
+  gap: 2px;
+}
+.forma__titulo {
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+.forma__ayuda {
+  color: var(--cafe-suave);
+  line-height: 1.3;
+}
+
+.muestra {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 78px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--cafe);
+}
+.muestra__foto {
+  display: block;
+  padding: 2px;
+  border-radius: 3px;
+  background: var(--papel);
+  box-shadow: 0 3px 6px -2px rgb(20 4 0 / 0.6);
+}
+.muestra__foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.muestra--tira {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 4px;
+}
+.muestra--tira .muestra__foto {
+  flex: none;
+  width: 30px;
+  height: 38px;
+  transform: rotate(-4deg) translateY(2px);
+}
+.muestra--tira .muestra__foto:nth-child(even) {
+  transform: rotate(3deg) translateY(-3px);
+}
+.muestra--abanico .muestra__foto {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 52px;
+  margin: -26px 0 0 -20px;
+}
+.muestra--abanico .muestra__foto:nth-child(1) {
+  transform: translateX(-30px) rotate(-14deg) scale(0.86);
+  opacity: 0.75;
+}
+.muestra--abanico .muestra__foto:nth-child(2) {
+  z-index: 1;
+}
+.muestra--abanico .muestra__foto:nth-child(3) {
+  transform: translateX(30px) rotate(14deg) scale(0.86);
+  opacity: 0.75;
+}
+.muestra__botones {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--cafe);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.muestra__botones span {
+  padding: 4px 7px;
+  border-radius: 999px;
+  color: var(--crema);
+}
+.muestra__botones .activo {
+  background: var(--mostaza);
+  color: var(--cafe);
+}
+
+/* ¿Cuál ven primero? */
+.primero {
+  margin-top: 20px;
+  padding: 0;
+  border: 0;
+}
+.primero__titulo {
+  padding: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.primero__ayuda {
+  margin-top: 2px;
+  color: var(--cafe-suave);
+}
+.segmento {
+  display: inline-flex;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 3px;
+  border: 2px solid var(--cafe);
+  border-radius: 999px;
+  background: var(--papel);
+}
+.segmento__opcion {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.segmento__opcion:has(input:checked) {
+  background: var(--cafe);
+  color: var(--crema);
+}
+.segmento__opcion:has(input:focus-visible) {
+  outline: 3px dashed var(--cafe);
+  outline-offset: 3px;
+}
+
+/* En el carrusel */
+.car-nota,
+.car-vacio {
+  margin-top: 6px;
+  color: var(--cafe-suave);
+}
+.car-vacio {
+  color: var(--cafe);
+  font-weight: 700;
+}
+.car-lista {
+  margin-top: 6px;
+  padding: 0;
+  list-style: none;
+}
+.car-foto {
+  display: grid;
+  grid-template-areas:
+    'img alt alt'
+    'img quitar flechas';
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-top: 2px dashed rgb(74 16 3 / 0.16);
+}
+.car-foto:first-child {
+  border-top: 0;
+}
+.car-foto__img {
+  position: relative;
+  grid-area: img;
+  align-self: start;
+  width: 76px;
+  height: 76px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--crema-2);
+}
+.car-foto__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.car-foto__num {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--cafe);
+  color: var(--crema);
+  font: 800 0.9rem/26px var(--f-texto);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.car-foto__alt {
+  display: -webkit-box;
+  grid-area: alt;
+  overflow: hidden;
+  font-weight: 700;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.car-foto__quitar {
+  grid-area: quitar;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--cafe);
+  font: 800 1rem/1 var(--f-texto);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.car-foto .flechas {
+  grid-area: flechas;
+}
+
+/* Hoja para agregar */
+.galeria--hoja {
+  padding-bottom: 0;
+}
+.galeria__foto:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.agregar-hoja__nota {
+  color: var(--cafe-suave);
+}
+.agregar-hoja__nota a {
+  color: var(--cafe);
+  font-weight: 800;
+}
+.agregar-hoja__pie {
+  position: sticky;
+  bottom: calc(-28px - env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 0 calc(14px + env(safe-area-inset-bottom));
+  border-top: 2px dashed rgb(74 16 3 / 0.16);
+  background: var(--papel);
+}
+.agregar-hoja__estado {
+  font-weight: 700;
+}
+
+@media (min-width: 720px) {
+  .formas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .forma {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .muestra {
+    height: 104px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forma {
+    transition: none;
+  }
+}

@@ -345,16 +345,39 @@
   - Safari se probó simulado en Chromium (el navegador entrega PNG cuando se le pide WebP): salió JPEG de 163 KB y el recorte en PNG con transparencia. **Falta probarlo en un iPhone de verdad.**
 - **El seed** ahora también cuenta los tamaños chicos en `media.bytes`.
 
-### T14 · Fotos del inicio (carrusel)
+### T14 · Fotos del inicio (carrusel) ✅
 **Qué:** escoger qué fotos van al carrusel y su orden, más el ajuste "¿Cómo se muestran?" y "¿Cuál ven primero?" con vista previa de cada forma (SPEC §4, "Por hacer").
 
 **Aceptación:**
-- [ ] Al guardar, el inicio refleja el ajuste.
-- [ ] El selector aparece solo con "Que el cliente escoja".
+- [x] Al guardar, el inicio refleja el ajuste.
+- [x] El selector aparece solo con "Que el cliente escoja".
 
 **Verificar:** E2E: panel → sitio.
 
 **Depende de:** T13, T7 · **Archivos:** `components/HomePhotos.tsx`, `pages/api/settings.ts` · **Tamaño:** S
+
+**Resultado:**
+- **Pantalla:** `/carrusel` del panel ("Fotos del inicio"), enlazada desde el inicio. Cada cambio se guarda al momento.
+  - "¿Cómo se muestran?": Solo en tira, Solo en abanico o Que el cliente escoja. Cada opción trae una muestra chica hecha con las fotos de verdad.
+  - "¿Cuál ven primero?" (Tira o Abanico) solo aparece con "Que el cliente escoja".
+  - "En el carrusel": las fotos numeradas en el orden en que pasan, con flechas para moverlas y "Quitar". "+ Agregar fotos" abre una hoja con las demás fotos; cada toque agrega una al final y la hoja se queda abierta.
+  - Con el carrusel vacío lo dice: la página no muestra fotos arriba.
+- **API:** `apps/admin/src/pages/api/carrusel/*`, con la lógica en `apps/admin/src/lib/carrusel.ts`.
+  - `PUT /api/carrusel/ajuste` guarda `settings.carousel` validado con `carouselSettingsSchema`.
+  - `PUT /api/carrusel/fotos` recibe `{ ids }` en orden y deja exactamente esas fotos en el carrusel (`in_carousel` y `sort_order`). Rechaza repetidas y más de 30. Si alguna ya no existe, no cambia nada y pide recargar.
+  - No hizo falta migración: el sitio ya leía `media.in_carousel` y `settings.carousel`.
+  - El sitio público lee D1 en cada visita, así que se actualiza enseguida (no hay caché que limpiar).
+- **Piezas comunes:** la cola de guardado (`components/comun/useGuardado.ts`), las flechas y las tarjetas ahora las comparten el menú y el carrusel.
+- **Pruebas:**
+  - 8 contra SQLite con el seed real. Cada cambio se revisa también con `getSiteContent`, lo mismo que lee el inicio.
+  - 5 de integración contra el Worker compilado: acceso, origen, forma que no existe, foto repetida y página sin base.
+  - Totales: 260 en la raíz y 152 en `npm test -w apps/admin`.
+- **E2E en vista de celular (375×812), panel → sitio con los servidores locales:**
+  - "Solo en tira": el inicio sale en tira y sin selector.
+  - "Que el cliente escoja" con el abanico primero: sale en abanico, con el selector y "En abanico" marcado.
+  - Mover, agregar y quitar: el inicio muestra las mismas 12 fotos en el mismo orden que el panel. El foco del teclado se queda en la flecha o pasa a la foto de al lado.
+  - Carrusel vacío: el inicio ya no pinta el carrusel.
+  - Al terminar se dejó todo como en el seed.
 
 ### ✅ Punto de control F3a
 - [ ] Revisión de seguridad: Access + JWT, validación, límites de subida y CSRF.

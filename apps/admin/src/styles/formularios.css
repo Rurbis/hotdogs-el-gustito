@@ -22,6 +22,66 @@
   background: var(--crema-2);
 }
 
+/* Tarjeta de una sección (una categoría del menú, una parte de las fotos del inicio) */
+.cat {
+  margin-top: 24px;
+  padding: clamp(16px, 4vw, 24px);
+  border-radius: var(--radio);
+  background: var(--papel);
+  box-shadow: var(--sombra-chica);
+  scroll-margin-top: calc(max(10px, env(safe-area-inset-top)) + 140px);
+}
+.cat__cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cat__titulo {
+  min-width: 0;
+  font: 400 1.75rem/1.05 var(--f-titulo);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+/* Flechas para ordenar y el botón punteado de agregar */
+.flechas {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.flecha {
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--cafe);
+  border-radius: 50%;
+  background: var(--mostaza);
+  color: var(--cafe);
+  font: 800 1.3rem/1 var(--f-texto);
+  cursor: pointer;
+}
+.flecha:disabled {
+  border-color: rgb(74 16 3 / 0.2);
+  background: none;
+  color: rgb(74 16 3 / 0.3);
+  cursor: default;
+}
+
+.agregar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 12px;
+  border: 2px dashed rgb(74 16 3 / 0.35);
+  border-radius: 16px;
+  background: none;
+  color: var(--cafe);
+  font: 800 1.02rem/1.2 var(--f-texto);
+  cursor: pointer;
+}
+
 /* Ventana de edición: pantalla completa en el cel, tarjeta en compu. */
 .hoja {
   width: min(100% - 32px, 520px);

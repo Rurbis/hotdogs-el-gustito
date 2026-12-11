@@ -120,22 +120,22 @@ Reseñas destacables: "Deliciosos hotdogs y muy buena atención", "el doguero es
 
 **Cómo se ven las fotos del inicio (pedido el 2026-12-07).** El prototipo `design/v2` ya trae las dos formas y el selector; falta que el dueño lo controle desde el panel.
 
-- [ ] `content-model`: un ajuste `carrusel` con dos campos, validados con Zod:
+- [x] `content-model`: un ajuste `carrusel` con dos campos, validados con Zod:
   - `opciones`: `'tira' | 'abanico' | 'ambos'` (por defecto `'ambos'`);
   - `inicio`: `'tira' | 'abanico'` (por defecto `'tira'`); solo cuenta cuando `opciones` es `'ambos'`.
-- [ ] `admin-panel`: una sección **"Fotos del inicio"** con:
+- [x] `admin-panel`: una sección **"Fotos del inicio"** con:
   - "¿Cómo se muestran?" con tres opciones: Solo en tira, Solo en abanico, Que el cliente escoja.
   - Si elige "Que el cliente escoja": "¿Cuál ven primero?" (Tira o Abanico).
   - Una vista previa chica de cada forma para que sepa cuál es cuál.
   - Al guardar, el sitio público se actualiza enseguida (limpiar caché).
-- [ ] `public-site`: pintar la forma que diga el ajuste.
+- [x] `public-site`: pintar la forma que diga el ajuste.
   - El selector "En tira / En abanico" solo aparece con `'ambos'`.
   - Lo que escoge el cliente dura solo esa visita (sessionStorage); la siguiente vez vuelve a salir la que eligió el dueño.
   - Con movimiento reducido las dos formas se quedan quietas.
   - Agregar un botón de pausa para cumplir WCAG 2.2.2: las dos formas se mueven solas más de 5 s.
-- [ ] Pruebas:
+- [x] Pruebas:
   - Unitarias: el ajuste rechaza valores fuera de la lista.
-  - E2E: cambiar el ajuste en el panel cambia el inicio, y el selector aparece y desaparece según la opción.
+  - E2E: cambiar el ajuste en el panel cambia el inicio, y el selector aparece y desaparece según la opción. (Se hizo a mano en el navegador; el detalle está en la T14 de `tasks/todo.md`.)
 
 ---
 
