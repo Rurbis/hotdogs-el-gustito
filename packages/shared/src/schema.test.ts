@@ -10,6 +10,7 @@ import {
   menuCategorySchema,
   menuItemSchema,
   noticeSchema,
+  reviewSchema,
   priceSchema,
 } from './schema.ts';
 
@@ -229,6 +230,24 @@ describe('businessSettingsSchema', () => {
 
   it('rechaza un WhatsApp incompleto', () => {
     expect(businessSettingsSchema.safeParse({ ...base, whatsapp: '173 1333' }).success).toBe(false);
+  });
+
+  it('el enlace de Facebook solo puede ser https: nada de javascript: ni data:', () => {
+    const conFacebook = (facebook: string) =>
+      businessSettingsSchema.safeParse({ ...base, whatsapp: '6621731333', facebook }).success;
+    expect(conFacebook('https://www.facebook.com/hotdogselgustito')).toBe(true);
+    for (const malo of ['javascript:alert(1)', 'data:text/html,hola', 'http://www.facebook.com/x']) {
+      expect(conFacebook(malo), malo).toBe(false);
+    }
+  });
+});
+
+describe('reviewSchema', () => {
+  it('el enlace a la reseña solo puede ser https', () => {
+    const conEnlace = (sourceUrl: string) =>
+      reviewSchema.safeParse({ author: 'Ana', rating: 5, body: 'Muy ricos', sourceUrl }).success;
+    expect(conEnlace('https://maps.google.com/x')).toBe(true);
+    expect(conEnlace('javascript:alert(1)')).toBe(false);
   });
 });
 

@@ -9,8 +9,11 @@ export { Rechazo };
 
 z.config(z.locales.es());
 
-/** Más que suficiente para un producto o una categoría; corta cuerpos absurdos antes de leerlos. */
+/** Más que suficiente para un producto o una categoría; deja de leer en cuanto un cuerpo lo pasa. */
 const TOPE_BYTES = 16 * 1024;
+
+const muyGrande = () =>
+  new Rechazo(413, { error: 'muy-grande', mensaje: 'Son demasiados datos para guardar de una vez.' });
 
 export const fallo = (status: number, cuerpo: Fallo) => Response.json(cuerpo, { status });
 
@@ -26,12 +29,10 @@ export async function leerJson(request: Request): Promise<unknown> {
       mensaje: 'La pantalla mandó los datos en otro formato.',
     });
   }
-  const texto = await request.text();
-  if (new TextEncoder().encode(texto).length > TOPE_BYTES) {
-    throw new Rechazo(413, { error: 'muy-grande', mensaje: 'Son demasiados datos para guardar de una vez.' });
-  }
+  if (Number(request.headers.get('content-length')) > TOPE_BYTES) throw muyGrande();
+  const cuerpo = await leerConTope(request, TOPE_BYTES, muyGrande);
   try {
-    return JSON.parse(texto) as unknown;
+    return JSON.parse(new TextDecoder().decode(cuerpo)) as unknown;
   } catch {
     throw new Rechazo(400, {
       error: 'json-invalido',
@@ -50,7 +51,11 @@ const muyPesada = () =>
   });
 
 /** El cuerpo completo, cortando en cuanto pase del tope (por si no trae Content-Length). */
-async function leerConTope(request: Request, tope: number): Promise<Uint8Array<ArrayBuffer>> {
+async function leerConTope(
+  request: Request,
+  tope: number,
+  rechazo: () => Rechazo,
+): Promise<Uint8Array<ArrayBuffer>> {
   const lector = request.body?.getReader();
   const trozos: Uint8Array[] = [];
   let total = 0;
@@ -60,7 +65,7 @@ async function leerConTope(request: Request, tope: number): Promise<Uint8Array<A
     total += trozo.value.length;
     if (total > tope) {
       await lector?.cancel();
-      throw muyPesada();
+      throw rechazo();
     }
     trozos.push(trozo.value);
   }
@@ -87,7 +92,7 @@ export async function leerFormulario(request: Request): Promise<FormData> {
     });
   }
   if (Number(request.headers.get('content-length')) > TOPE_FORMULARIO) throw muyPesada();
-  const cuerpo = await leerConTope(request, TOPE_FORMULARIO);
+  const cuerpo = await leerConTope(request, TOPE_FORMULARIO, muyPesada);
   try {
     return await new Response(cuerpo, { headers: { 'content-type': tipo } }).formData();
   } catch {

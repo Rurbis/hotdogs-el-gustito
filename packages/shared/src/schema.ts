@@ -21,6 +21,12 @@ const optionalText = (max: number) =>
     .transform((value) => value || null)
     .nullable()
     .default(null);
+/**
+ * Un enlace que el sitio pone en un <a href>: solo https. z.url() por sí solo acepta `javascript:`
+ * y `data:`, que al tocarlos correrían código dentro de la página.
+ */
+const httpsUrl = () =>
+  z.url({ protocol: /^https$/, error: 'Pega el enlace completo, que empiece con https://' });
 
 const isRealDate = (value: string) => {
   const date = new Date(`${value}T00:00:00Z`);
@@ -196,7 +202,7 @@ export const reviewSchema = z.object({
   rating: z.number().int().min(1).max(5),
   body: text(600),
   source: z.enum(['manual', 'google', 'facebook', 'instagram']).default('manual'),
-  sourceUrl: z.url().nullable().default(null),
+  sourceUrl: httpsUrl().nullable().default(null),
   reviewedOn: dateSchema.nullable().default(null),
   isVisible: z.boolean().default(true),
 });
@@ -214,7 +220,7 @@ export const businessSettingsSchema = z.object({
     .regex(/^[A-Za-z0-9._]{1,30}$/, 'Solo el usuario, sin @')
     .nullable()
     .default(null),
-  facebook: z.url().nullable().default(null),
+  facebook: httpsUrl().nullable().default(null),
   tiktok: z
     .string()
     .trim()

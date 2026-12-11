@@ -380,8 +380,28 @@
   - Al terminar se dejó todo como en el seed.
 
 ### ✅ Punto de control F3a
-- [ ] Revisión de seguridad: Access + JWT, validación, límites de subida y CSRF.
-- [ ] Se cumplen las metas del dueño (precio en < 1 min, foto en < 2 min).
+- [x] Revisión de seguridad: Access + JWT, validación, límites de subida y CSRF.
+- [x] Se cumplen las metas del dueño (precio en < 1 min, foto en < 2 min).
+
+**Resultado (2026-12-11):** revisión enfocada del código del panel, sin pruebas contra el panel en vivo más allá de comprobar que pide iniciar sesión.
+
+- **Sin hallazgos en lo que pide el punto de control:**
+  - **Access y JWT:** el middleware verifica el JWT en cada petición: firma RS256 con las llaves del equipo, emisor, audiencia, vencimiento y correo. Sin los secretos de Access todo responde 403. El atajo de desarrollo no llega al Worker publicado (hay una prueba que lo revisa).
+  - **CSRF:** toda escritura (POST, PUT y DELETE) necesita la cabecera Origin igual a la del panel; si falta, se rechaza. La API solo acepta JSON, salvo la subida de fotos, que depende de esa misma revisión de Origin. Ningún GET cambia datos.
+  - **Validación:** cada escritura pasa por Zod antes de tocar la base, los ids de la ruta se revisan y todo el SQL va con parámetros. Los errores salen en español sin detalles internos.
+  - **Subidas:** máximo 8 MB por subida y 3 MB por archivo, leídos en partes y cortando al pasarse. El servidor revisa el tipo real y las medidas de cada archivo y pone él mismo la clave de R2 y el tipo de contenido.
+  - **Topes:** 2 GB de espacio y 200 subidas al día.
+  - **Cabeceras:** sin caché, sin abrirse dentro de otra página, `nosniff` y `noindex` en todo el panel, también en las fotos.
+  - **Secretos:** no hay secretos ni correos privados en el repo.
+  - **Sin HTML sin escapar:** ni el panel ni el sitio usan `set:html` ni `innerHTML`.
+- **Arreglado:**
+  - **Enlaces solo https:** `z.url()` aceptaba `javascript:` y `data:`, y el enlace de Facebook sale tal cual en un `<a href>` del sitio. Hoy nadie lo puede editar (llega con la T15), pero ya quedó cerrado en el esquema compartido (`httpsUrl`), igual que el enlace de las reseñas. La base en vivo no tenía enlaces que se rompieran con el cambio.
+  - **Tope del JSON:** el panel leía todo el cuerpo antes de revisar el tope de 16 KB. Ahora deja de leer al pasarse, igual que con las fotos. Solo alguien que ya entró al panel llegaba ahí.
+  - Hay pruebas nuevas para los dos arreglos.
+- **Aceptado:** dos subidas al mismo tiempo podrían pasarse del tope por una foto (8 MB o 1 subida de más). Solo el dueño sube y no rompe el plan gratis.
+- **Metas del dueño:**
+  - **Precio:** desde "Menú y precios" se toca el producto (el precio se abre ya seleccionado), se escribe el número y Enter. En local la pantalla tardó 0.3 s en total, más lo que tarde en escribir.
+  - **Foto:** con la de 10 MB de la T13, quedó lista en 0.4 s y se subió en 0.6 s. Lo que se sube pesa unos 250 KB, poco aun con datos del cel.
 
 ### T15 · Logo y datos del negocio
 **Qué:**

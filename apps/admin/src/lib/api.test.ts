@@ -31,6 +31,23 @@ describe('leerJson', () => {
       status: 413,
     });
   });
+
+  it('deja de leer en cuanto pasa de 16 KB, aunque no diga su largo', async () => {
+    let leidos = 0;
+    const sinFin = new Request('https://panel.prueba/api/menu/productos/1', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: new ReadableStream({
+        pull: (c) => {
+          leidos += 4096;
+          c.enqueue(new Uint8Array(4096).fill(32));
+        },
+      }),
+      duplex: 'half',
+    } as RequestInit);
+    await expect(leerJson(sinFin)).rejects.toMatchObject({ status: 413 });
+    expect(leidos).toBeLessThanOrEqual(32 * 1024);
+  });
 });
 
 describe('leerFormulario', () => {
