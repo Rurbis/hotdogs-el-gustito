@@ -1,0 +1,36 @@
+---
+// Avisos del día: la isla de React los pone y los quita; aquí solo se leen para pintarlos de una vez.
+import { env } from 'cloudflare:workers';
+import Avisos from '../components/avisos/Avisos';
+import Panel from '../layouts/Panel.astro';
+import { hoyEnHermosillo, leerAvisos, type AvisosEditables } from '../lib/avisos';
+import { leerNegocio, type NegocioEditable } from '../lib/negocio';
+import '../styles/carrusel.css';
+import '../styles/avisos.css';
+
+let avisos: AvisosEditables | null = null;
+let negocio: NegocioEditable | null = null;
+try {
+  [avisos, negocio] = await Promise.all([leerAvisos(env.DB, hoyEnHermosillo()), leerNegocio(env.DB)]);
+} catch (error) {
+  console.error('No se pudieron leer los avisos para el panel', error);
+}
+---
+
+<Panel
+  title="Avisos del día · Panel"
+  logo={negocio ? `/media/${negocio.logoKey}` : undefined}
+  nombre={negocio?.datos.name}
+>
+  <a class="volver" href="/">
+    ← Inicio del panel
+  </a>
+  <h1 class="pagina__titulo">Avisos del día</h1>
+  {avisos ? (
+    <Avisos client:load inicial={avisos} sitio={env.SITIO_URL} />
+  ) : (
+    <p class="cat__aviso" role="alert">
+      No pude leer los avisos. Recarga la página en un momento.
+    </p>
+  )}
+</Panel>

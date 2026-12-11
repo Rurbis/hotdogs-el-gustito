@@ -3,6 +3,7 @@
  * Todo lo que vive aquí es puro (sin red ni base de datos) y está cubierto por pruebas.
  */
 export * from './money.ts';
+export * from './avisos.ts';
 export * from './content.ts';
 export * from './lema.ts';
 export * from './maps-link.ts';

@@ -1,0 +1,77 @@
+---
+// Avisos del día hasta arriba del inicio, como letrero pintado: una pincelada mostaza por aviso.
+// Salen desde que el dueño los pone hasta su último día; la etiqueta ("Hoy", "Mañana",
+// "Del 24 al 26 de diciembre") se calcula al servir la página, así nunca queda vieja.
+import type { AvisoVisible } from '@gustito/shared';
+
+interface Props {
+  avisos: readonly AvisoVisible[];
+}
+
+const { avisos } = Astro.props;
+---
+
+{avisos.length > 0 && (
+  <aside class="avisos" aria-label="Avisos" data-entra style="--d:60">
+    <ul class="avisos__lista">
+      {avisos.map((aviso) => (
+        <li class="aviso">
+          <svg class="icono aviso__icono" aria-hidden="true">
+            <use href="#i-aviso" />
+          </svg>
+          <p class="aviso__texto">
+            <strong class="aviso__cuando">
+              {aviso.cuando}
+              {aviso.sucursal && ` · ${aviso.sucursal}`}
+              <span class="sr">:</span>
+            </strong>{' '}
+            {aviso.texto}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}
+
+<style>
+  .avisos {
+    width: min(720px, 100%);
+    margin-bottom: clamp(8px, 1.6vh, 16px);
+  }
+  .avisos__lista {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+  }
+  .aviso {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 100%;
+    padding: 12px 26px 12px 20px;
+    background: var(--brocha-mostaza) center / 100% 100% no-repeat;
+    color: var(--cafe);
+    filter: drop-shadow(0 6px 8px rgb(60 12 2 / 0.28));
+    rotate: -1.2deg;
+  }
+  .aviso:nth-child(even) {
+    rotate: 0.9deg;
+  }
+  .aviso__icono {
+    width: 28px;
+    height: 28px;
+    stroke-width: 2.4;
+  }
+  .aviso__texto {
+    font-weight: 800;
+    font-size: clamp(1.02rem, 2.4vw, 1.2rem);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .aviso__cuando {
+    margin-right: 0.2em;
+    font: 400 1.08em/1 var(--f-titulo);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+</style>

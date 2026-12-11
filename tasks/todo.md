@@ -490,12 +490,35 @@
 **Qué:** avisos como "Hoy no abrimos", "Hoy abrimos a las 8" o "Hoy estamos en…", por sucursal o para todas, con fecha de fin automática.
 
 **Aceptación:**
-- [ ] El aviso sale arriba en el sitio y cambia el estado.
-- [ ] Al vencer, desaparece solo.
+- [x] El aviso sale arriba en el sitio y cambia el estado.
+- [x] Al vencer, desaparece solo.
 
 **Verificar:** pruebas con fechas; E2E.
 
 **Depende de:** T11, T3 · **Archivos:** `components/NoticeEditor.tsx`, `components/Notice.astro` · **Tamaño:** S
+
+**Resultado (2026-12-11):**
+- **Pantalla:** `/avisos` del panel ("Avisos del día"), enlazada desde el inicio.
+  - Arriba, los avisos puestos: cuándo aplican, dónde, qué le hacen al horario y cuándo se quitan solos. "Quitar aviso" pide confirmación.
+  - Abajo, "Poner un aviso": ¿Qué pasa? (No abrimos / Abrimos con otro horario / Otro aviso), ¿Cuándo? (Hoy / Mañana / Otros días) y, con varias sucursales, ¿En qué sucursal? Lo más común ya viene escogido: "No abrimos", hoy, todas.
+  - El texto se propone solo ("No abrimos", "Abrimos de 8 p.m. a 1 a.m.") hasta que el dueño lo cambia. Las horas propuestas son las de siempre de esa sucursal ese día.
+  - Una muestra enseña la franja tal como sale en la página y cómo cambia "Abierto ahora".
+  - Con "Otros días", la fecha de fin sigue a la de inicio para no quedar antes.
+  - Máximo 6 avisos a la vez; con 6, el formulario explica que hay que quitar uno.
+- **Cuándo sale:** desde que se pone hasta su último día. El texto no dice el día: la página calcula la etiqueta al servirse ("Hoy", "Mañana", "El sábado", "Del 24 al 26 de diciembre"), así un aviso puesto la víspera no dice "mañana" cuando ya es hoy (`cuandoAviso` en `packages/shared/src/avisos.ts`).
+- **Sitio:**
+  - Franja hasta arriba del inicio, antes del logo: una pincelada mostaza por aviso, como letrero pintado, con la sucursal si hay varias. Va dentro del hero, así las fotos siguen asomando en el cel.
+  - La tarjeta de cada sucursal en "¿Dónde nos encuentras?" repite sus avisos.
+  - "No abrimos" pone "Hoy no abrimos" en el estado; "otro horario" cambia "Abierto ahora" esos días; los de una sucursal escondida no se anuncian.
+- **Arreglo de paso:** el sitio pedía solo los avisos de hoy en adelante, así que a las 12:30 a.m. un aviso de ayer con cierre a la 1 ya no contaba y decía "Cerrado". Ahora también lee los de ayer, solo para el horario.
+- **API:** `GET/POST /api/avisos` y `DELETE /api/avisos/:id` (`apps/admin/src/lib/avisos.ts`). Revisa mensaje, horas, fechas (no pasadas, hasta un año adelante) y que la sucursal exista y salga en la página. Al poner uno se borran los vencidos.
+- **Pruebas:**
+  - 18 de las etiquetas y la lista visible, con fechas (incluye cambio de año y el aviso de la víspera). 11 del panel contra SQLite con el seed real, revisando la franja y "Abierto ahora" (madrugada incluida). 1 nueva del seed. 8 de los cálculos de la pantalla.
+  - 4 de integración contra el Worker compilado: acceso, origen, errores por campo en español y la página sin base.
+- **E2E (375×812 y compu, local):**
+  - "Abrimos con otro horario" en San Javier de 8 p.m. a 1 a.m.: franja "HOY · SAN JAVIER", estado "Cerrado · Abre hoy a las 8 p.m." y la línea en su tarjeta.
+  - "No abrimos" para todas: el estado pasó a "Hoy no abrimos · Abre mañana a las 7 p.m.". Al quitarlo, volvió.
+  - Un aviso que terminó ayer, metido directo en la base, no salió en la página ni en el panel. Con 6 avisos el formulario se esconde y el servidor responde 409. Datos locales restaurados con el seed.
 
 ### T18 · Eventos
 **Qué:** editar los nombres y descripciones de los paquetes, la tabla de precios por cantidad y las listas "cada dogo incluye", "en la barra" y "costo extra", más la foto del panel "Incluye" y las preguntas de `/eventos` (ajuste `settings → events`, ver T9).

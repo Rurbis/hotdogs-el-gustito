@@ -9,6 +9,7 @@
     "./whatsapp": "./src/whatsapp.ts",
     "./money": "./src/money.ts",
     "./maps-link": "./src/maps-link.ts",
+    "./avisos": "./src/avisos.ts",
     "./media": "./src/media.ts",
     "./quote": "./src/quote.ts"
   },

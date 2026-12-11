@@ -11,9 +11,13 @@ import Loader from '../components/Loader.astro';
 import Locations from '../components/Locations.astro';
 import Menu from '../components/Menu.astro';
 import Base from '../layouts/Base.astro';
+import { avisosVisibles, getLocalTime } from '@gustito/shared';
 import { loadSiteContent, mediaUrl } from '../lib/content';
 
-const content = await loadSiteContent();
+const ahora = new Date();
+const content = await loadSiteContent(ahora);
+// Los avisos del día que siguen vigentes, con su "Hoy" / "Mañana" ya calculado en Hermosillo.
+const avisos = avisosVisibles(content.notices, content.locations, getLocalTime(ahora).date);
 const { business, texts } = content;
 ---
 
@@ -26,12 +30,12 @@ const { business, texts } = content;
   <Loader logo={mediaUrl(business.logoKey)} />
   <Ground />
   <main id="inicio">
-    <Hero content={content}>
+    <Hero content={content} avisos={avisos}>
       <Carousel media={content.media} settings={content.carousel} />
     </Hero>
     <Menu content={content} />
     <Events content={content} />
-    <Locations content={content} />
+    <Locations content={content} avisos={avisos} />
     <Delivery content={content} />
   </main>
   <Footer content={content} />

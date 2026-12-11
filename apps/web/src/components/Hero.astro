@@ -5,15 +5,19 @@ import {
   lemaEnDosRenglones,
   orderMessage,
   whatsappLink,
+  type AvisoVisible,
   type SiteContent,
 } from '@gustito/shared';
 import { mainLocation, mediaUrl } from '../lib/content';
+import Notices from './Notices.astro';
 
 interface Props {
   content: SiteContent;
+  /** Los avisos del día: salen hasta arriba, antes del logo. */
+  avisos: readonly AvisoVisible[];
 }
 
-const { content } = Astro.props;
+const { content, avisos } = Astro.props;
 const { business, texts } = content;
 
 const pedir = whatsappLink(business.whatsapp, orderMessage());
@@ -30,7 +34,8 @@ const text = describeStatus(status);
 const sucursal = content.locations.length > 1 ? location?.name : undefined;
 ---
 
-<header class="hero">
+<header class:list={['hero', { 'hero--avisos': avisos.length > 0 }]}>
+  <Notices avisos={avisos} />
   <div class="cabeza">
     <nav aria-label="Secciones">
       <a class="enlace" href="#menu">
@@ -164,6 +169,10 @@ const sucursal = content.locations.length > 1 ? location?.name : undefined;
     justify-items: center;
     padding: clamp(12px, 2.2vh, 26px) var(--m) 0;
     overflow-x: clip;
+  }
+  /* Con avisos, la franja es la primera fila y las fotos siguen llenando lo que queda. */
+  .hero--avisos {
+    grid-template-rows: auto auto auto minmax(300px, 1fr);
   }
   .cabeza {
     width: min(1180px, 100%);

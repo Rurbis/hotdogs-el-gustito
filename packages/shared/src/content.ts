@@ -206,6 +206,7 @@ const QUERIES = {
   locations: `SELECT id, slug, name, address, reference, maps_query, lat, lng, hours_note
     FROM locations WHERE is_active = 1 ORDER BY sort_order, id`,
   hours: 'SELECT location_id, weekday, opens, closes FROM location_hours',
+  // Desde ayer: un aviso de ayer con cierre de madrugada sigue mandando hasta esa hora de hoy.
   notices: `SELECT id, location_id, message, starts_on, ends_on, effect, opens, closes
     FROM notices WHERE ends_on >= ?1 ORDER BY starts_on, id`,
   categories: 'SELECT id, slug, name, extras_title, extras FROM menu_categories ORDER BY sort_order, id',
@@ -248,6 +249,12 @@ const toChange = (notice: Notice): HoursChange | null => {
   return null;
 };
 
+/** "2026-12-11" → "2026-12-10". */
+function previousDay(date: string): string {
+  const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10);
+}
+
 /**
  * Todo el contenido público en un solo lote de consultas.
  * @param today Fecha de hoy en Hermosillo (YYYY-MM-DD) para dejar fuera los avisos vencidos.
@@ -255,13 +262,16 @@ const toChange = (notice: Notice): HoursChange | null => {
 export async function getSiteContent(db: D1Like, today: string): Promise<SiteContent> {
   const keys = Object.keys(QUERIES) as (keyof typeof QUERIES)[];
   const results = await db.batch(
-    keys.map((key) => (key === 'notices' ? db.prepare(QUERIES[key]).bind(today) : db.prepare(QUERIES[key]))),
+    keys.map((key) =>
+      key === 'notices' ? db.prepare(QUERIES[key]).bind(previousDay(today)) : db.prepare(QUERIES[key]),
+    ),
   );
   const rowsOf = <T>(key: keyof typeof QUERIES) => (results[keys.indexOf(key)]?.results ?? []) as T[];
 
   const settings = new Map(rowsOf<SettingRow>('settings').map((row) => [row.key, row.value]));
 
-  const notices: Notice[] = rowsOf<NoticeRow>('notices').map((row) => ({
+  // Los de ayer solo cuentan para el horario (turno de madrugada); ya no se anuncian.
+  const allNotices: Notice[] = rowsOf<NoticeRow>('notices').map((row) => ({
     id: row.id,
     locationId: row.location_id,
     message: row.message,
@@ -270,6 +280,7 @@ export async function getSiteContent(db: D1Like, today: string): Promise<SiteCon
     effect: row.effect,
     hours: row.opens !== null && row.closes !== null ? { opens: row.opens, closes: row.closes } : null,
   }));
+  const notices = allNotices.filter((notice) => notice.endsOn >= today);
 
   const hoursByLocation = groupBy(rowsOf<HourRow>('hours'), (row) => row.location_id);
   const locations: Location[] = rowsOf<LocationRow>('locations').map((row) => ({
@@ -286,7 +297,7 @@ export async function getSiteContent(db: D1Like, today: string): Promise<SiteCon
       weekly: Object.fromEntries(
         (hoursByLocation.get(row.id) ?? []).map((h) => [h.weekday, { opens: h.opens, closes: h.closes }]),
       ),
-      changes: notices
+      changes: allNotices
         .filter((notice) => notice.locationId === null || notice.locationId === row.id)
         .map(toChange)
         .filter((change) => change !== null),

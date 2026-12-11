@@ -514,6 +514,73 @@ describe('API de sucursales', () => {
   });
 });
 
+describe('API de avisos', () => {
+  const conJwt = async () => ({
+    'cf-access-jwt-assertion': await token(),
+    origin: PANEL,
+    'content-type': 'application/json',
+  });
+
+  it('sin JWT no deja ver, poner ni quitar avisos (401)', async () => {
+    expect((await pedir(conAccess, '/api/avisos')).status).toBe(401);
+    for (const [ruta, metodo] of [
+      ['/api/avisos', 'POST'],
+      ['/api/avisos/1', 'DELETE'],
+    ] as const) {
+      const respuesta = await pedir(conAccess, ruta, {
+        method: metodo,
+        headers: { origin: PANEL, 'content-type': 'application/json' },
+        body: metodo === 'DELETE' ? undefined : '{}',
+      });
+      expect(respuesta.status, `${metodo} ${ruta}`).toBe(401);
+    }
+  });
+
+  it('con JWT pero desde otro sitio, tampoco (403)', async () => {
+    const respuesta = await pedir(conAccess, '/api/avisos', {
+      method: 'POST',
+      headers: { ...(await conJwt()), origin: 'https://malo.ejemplo.com' },
+      body: JSON.stringify({
+        effect: 'closed',
+        message: 'No abrimos',
+        startsOn: '2026-12-11',
+        endsOn: '2026-12-11',
+      }),
+    });
+    expect(respuesta.status).toBe(403);
+  });
+
+  it('un aviso mal llenado se explica en español, campo por campo', async () => {
+    const respuesta = await pedir(conAccess, '/api/avisos', {
+      method: 'POST',
+      headers: await conJwt(),
+      body: JSON.stringify({
+        effect: 'hours',
+        message: 'Abrimos tarde',
+        startsOn: '2026-12-11',
+        endsOn: '2026-12-10',
+      }),
+    });
+    expect(respuesta.status).toBe(400);
+    expect(await respuesta.json()).toMatchObject({
+      error: 'datos-invalidos',
+      campos: {
+        hours: 'Pon la hora en que abres y la hora en que cierras',
+        endsOn: 'Termina antes de empezar',
+      },
+    });
+  });
+
+  it('la página de avisos pide acceso y, sin base, lo dice en español', async () => {
+    expect((await pedir(conAccess, '/avisos')).status).toBe(403);
+    const respuesta = await pedir(conAccess, '/avisos', {
+      headers: { 'cf-access-jwt-assertion': await token() },
+    });
+    expect(respuesta.status).toBe(200);
+    expect(await respuesta.text()).toContain('No pude leer los avisos');
+  });
+});
+
 describe('Worker compilado', () => {
   it('no trae el atajo de desarrollo (ACCESS_BYPASS)', () => {
     const servidor = join(RAIZ, 'dist/server');

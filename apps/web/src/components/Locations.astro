@@ -2,14 +2,23 @@
 // "¿Dónde nos encuentras?": una tarjeta por sucursal activa de D1 y el mapa de la elegida.
 // Una sucursal nueva del panel sale sola; con una sola no hay nada que escoger.
 // El mapa es el embed público de Google Maps (sin llave ni cobro) y carga hasta que asoma.
-import { describeWeek, mapaEmbebido, type Location, type SiteContent } from '@gustito/shared';
+import {
+  describeWeek,
+  mapaEmbebido,
+  type AvisoVisible,
+  type Location,
+  type SiteContent,
+} from '@gustito/shared';
 import { mediaUrl } from '../lib/content';
 
 interface Props {
   content: SiteContent;
+  /** Los avisos del día: cada tarjeta repite los suyos y los que son para todas. */
+  avisos?: readonly AvisoVisible[];
 }
 
-const { content } = Astro.props;
+const { content, avisos = [] } = Astro.props;
+const avisosDe = (l: Location) => avisos.filter((a) => a.locationId === null || a.locationId === l.id);
 const { business, locations } = content;
 
 // Con coordenadas del panel el pin cae exacto; si no, Google busca la dirección.
@@ -55,6 +64,11 @@ const Tarjeta = varias ? 'button' : 'div';
                 )}
               </span>{' '}
               <span class="suc__hora">
+                {avisosDe(l).map((aviso) => (
+                  <span class="suc__aviso">
+                    {aviso.cuando}: {aviso.texto}{' '}
+                  </span>
+                ))}
                 {semana.length > 0
                   ? semana.map((linea) => (
                       <span>
@@ -168,6 +182,14 @@ const Tarjeta = varias ? 'button' : 'div';
     font-weight: 600;
     font-size: 0.95rem;
     line-height: 1.35;
+  }
+  .suc__aviso {
+    justify-self: start;
+    margin: 2px 0 6px;
+    padding: 4px 14px;
+    background: var(--brocha-mostaza) center / 100% 100% no-repeat;
+    color: var(--cafe);
+    font-weight: 800;
   }
   .suc[aria-pressed='true'],
   div.suc {

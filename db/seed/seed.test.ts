@@ -165,10 +165,21 @@ describe('avisos', () => {
   });
 
   it('un aviso vencido ya no llega', async () => {
-    addNotice(`(NULL, 'Ayer no abrimos', '2026-12-10', '2026-12-10', 'closed', NULL, NULL)`);
+    addNotice(`(NULL, 'Antier no abrimos', '2026-12-09', '2026-12-09', 'closed', NULL, NULL)`);
     const { notices, locations } = await getSiteContent(asD1(db), TODAY);
     expect(notices).toEqual([]);
     expect(locations[0]?.schedule.changes).toEqual([]);
+  });
+
+  it('el de ayer ya no se anuncia, pero su turno de madrugada sigue contando hoy temprano', async () => {
+    addNotice(`(NULL, 'Abrimos hasta la 1', '2026-12-10', '2026-12-10', 'hours', 1200, 1500)`);
+    const { notices, locations } = await getSiteContent(asD1(db), TODAY);
+    expect(notices).toEqual([]);
+    const status = getBranchStatus(
+      locations[0]?.schedule ?? { weekly: {} },
+      new Date(`${TODAY}T00:30:00-07:00`),
+    );
+    expect(status).toMatchObject({ kind: 'open', closesAt: 1500 });
   });
 
   it('un aviso de una sucursal no toca a la otra', async () => {

@@ -32,7 +32,11 @@ const logo = content ? `/media/${content.business.logoKey}` : undefined;
 // Las secciones del panel, en el orden en que más se usan. Cada una se vuelve enlace cuando
 // queda lista (T12–T18); mientras, se ven pero no se pueden abrir.
 const secciones: { titulo: string; texto: string; href?: string }[] = [
-  { titulo: 'Avisos del día', texto: '“Hoy no abrimos”, “Hoy abrimos a las 8”… y se quitan solos.' },
+  {
+    titulo: 'Avisos del día',
+    texto: '“Hoy no abrimos”, “Hoy abrimos a las 8”… y se quitan solos.',
+    href: '/avisos',
+  },
   {
     titulo: 'Menú y precios',
     texto: 'Cambia precios, marca lo que se acabó y ajusta las salsas.',
