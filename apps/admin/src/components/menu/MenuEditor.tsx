@@ -4,12 +4,13 @@
  * El switch de "hay" y las flechas cambian la pantalla antes de que el servidor conteste; si falla,
  * se vuelve a leer el menú guardado y se avisa.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { MenuEditable, ProductoEditable } from '../../lib/menu';
-import { pedir } from './api';
+import { pedir, type Metodo } from '../comun/api';
+import { AvisoFlotante, useAviso } from '../comun/AvisoFlotante';
 import { CategoriaForm } from './CategoriaForm';
 import { cambiarProducto, cuerpoProducto, mover, ordenarCategoriasEn, ordenarProductosEn } from './estado';
-import { Hoja } from './Hoja';
+import { Hoja } from '../comun/Hoja';
 import { ProductoForm } from './ProductoForm';
 import { SeccionCategoria } from './SeccionCategoria';
 
@@ -18,26 +19,13 @@ type Abierta =
   | { tipo: 'categoria'; categoriaId: number | null }
   | null;
 
-interface Aviso {
-  tipo: 'ok' | 'error';
-  texto: string;
-}
-
-type Metodo = Parameters<typeof pedir>[0];
-
 export default function MenuEditor({ inicial, sitio }: { inicial: MenuEditable; sitio: string }) {
   const [menu, setMenu] = useState(inicial);
   const [abierta, setAbierta] = useState<Abierta>(null);
   const [ordenando, setOrdenando] = useState(false);
-  const [aviso, setAviso] = useState<Aviso | null>(null);
+  const [aviso, setAviso] = useAviso();
   const cola = useRef<Promise<unknown>>(Promise.resolve());
   const pendientes = useRef(0);
-
-  useEffect(() => {
-    if (aviso?.tipo !== 'ok') return;
-    const reloj = setTimeout(() => setAviso(null), 2500);
-    return () => clearTimeout(reloj);
-  }, [aviso]);
 
   /** Manda un cambio. `adelantado`: la pantalla ya lo muestra; si falla se relee el menú. */
   const guardar = useCallback(
@@ -45,7 +33,7 @@ export default function MenuEditor({ inicial, sitio }: { inicial: MenuEditable; 
       pendientes.current++;
       const tarea = cola.current.then(async () => {
         try {
-          const nuevo = await pedir(metodo, ruta, cuerpo);
+          const nuevo = await pedir<MenuEditable>(metodo, ruta, cuerpo);
           if (--pendientes.current === 0) setMenu(nuevo);
           setAviso({ tipo: 'ok', texto: listo });
           return nuevo;
@@ -56,7 +44,7 @@ export default function MenuEditor({ inicial, sitio }: { inicial: MenuEditable; 
               tipo: 'error',
               texto: error instanceof Error ? error.message : 'No se pudo guardar.',
             });
-            pedir('GET', '/api/menu')
+            pedir<MenuEditable>('GET', '/api/menu')
               .then((guardado) => pendientes.current === 0 && setMenu(guardado))
               .catch(() => undefined);
           }
@@ -272,23 +260,7 @@ export default function MenuEditor({ inicial, sitio }: { inicial: MenuEditable; 
         </Hoja>
       )}
 
-      <div className="aviso-flotante" role="status" aria-live="polite">
-        {aviso && (
-          <p className={`aviso-flotante__texto aviso-flotante__texto--${aviso.tipo}`}>
-            <span aria-hidden="true">{aviso.tipo === 'ok' ? '✓' : '!'}</span> {aviso.texto}
-            {aviso.tipo === 'error' && (
-              <button
-                type="button"
-                className="aviso-flotante__cerrar"
-                onClick={() => setAviso(null)}
-                aria-label="Cerrar aviso"
-              >
-                <span aria-hidden="true">✕</span>
-              </button>
-            )}
-          </p>
-        )}
-      </div>
+      <AvisoFlotante aviso={aviso} onCerrar={() => setAviso(null)} />
     </>
   );
 }

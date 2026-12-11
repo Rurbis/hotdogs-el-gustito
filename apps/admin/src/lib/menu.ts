@@ -5,18 +5,8 @@
  */
 import { menuCategorySchema, menuItemSchema, menuSettingsSchema, type MenuSettings } from '@gustito/shared';
 import { z } from 'zod';
-
-/** Lo que se usa de D1. El binding real cumple con esta forma, y el de las pruebas también. */
-export interface SentenciaD1 {
-  bind(...valores: unknown[]): SentenciaD1;
-  first<T = Record<string, unknown>>(): Promise<T | null>;
-  all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
-  run(): Promise<unknown>;
-}
-export interface BaseD1 {
-  prepare(sql: string): SentenciaD1;
-  batch(sentencias: SentenciaD1[]): Promise<{ results: unknown[] }[]>;
-}
+import type { BaseD1 } from './d1.ts';
+import { Conflicto, DatosInvalidos, NoEncontrado } from './errores.ts';
 
 export interface ProductoEditable {
   readonly id: number;
@@ -49,30 +39,6 @@ export interface FotoElegible {
 export interface MenuEditable {
   readonly categorias: readonly CategoriaEditable[];
   readonly fotos: readonly FotoElegible[];
-}
-
-/** Lo que se pidió cambiar ya no existe (lo borraron en otra pestaña o en otro cel). */
-export class NoEncontrado extends Error {
-  constructor(que: string) {
-    super(`${que} ya no existe`);
-    this.name = 'NoEncontrado';
-  }
-}
-
-/** El menú cambió por otro lado mientras se editaba; el mensaje es para el dueño. */
-export class Conflicto extends Error {
-  constructor(mensaje = 'El menú cambió mientras lo editabas. Recarga la página y vuelve a intentarlo.') {
-    super(mensaje);
-    this.name = 'Conflicto';
-  }
-}
-
-/** Un dato que pasó el esquema pero no cuadra con lo guardado. `campos`: campo → mensaje. */
-export class DatosInvalidos extends Error {
-  constructor(readonly campos: Readonly<Record<string, string>>) {
-    super(Object.values(campos).join(' '));
-    this.name = 'DatosInvalidos';
-  }
 }
 
 const categoriaEntradaSchema = menuCategorySchema.omit({ slug: true });

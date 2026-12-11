@@ -1,0 +1,188 @@
+/* Fotos. Lo primero es el botón de subir, al alcance del pulgar; abajo, todas las fotos en
+   cuadritos. Lo que sale en la página lo dice con letras ("En la página"), no solo con color. */
+
+.fotos-arriba {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+@media (min-width: 640px) {
+  .fotos-arriba {
+    grid-template-columns: minmax(220px, auto) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.subir {
+  gap: 10px;
+  min-height: 64px;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.subir:has(input:focus-visible) {
+  outline: 3px solid var(--cafe);
+  outline-offset: 3px;
+}
+.subir--agotado {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.subir__mas {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.espacio {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--papel);
+  box-shadow: inset 0 0 0 2px rgb(74 16 3 / 0.12);
+}
+.espacio__texto {
+  font-weight: 700;
+}
+.espacio__barra {
+  height: 10px;
+  margin: 8px 0 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--crema-2);
+}
+.espacio__barra span {
+  display: block;
+  height: 100%;
+  background: var(--naranja);
+  transform: scaleX(var(--parte));
+  transform-origin: left;
+}
+.espacio__nota {
+  font-size: 0.95rem;
+  color: var(--cafe-suave);
+}
+
+.fotos__titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+  font: 400 1.7rem/1.1 var(--f-titulo);
+  text-transform: uppercase;
+}
+.fotos__cuenta {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--cafe);
+  color: var(--crema);
+  font: 800 1rem/1.4 var(--f-texto);
+}
+.fotos__nota {
+  max-width: 60ch;
+  margin-top: 6px;
+  color: var(--cafe-suave);
+}
+.fotos__nota a {
+  color: var(--cafe);
+  font-weight: 800;
+  text-underline-offset: 3px;
+}
+
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+  /* Que el aviso flotante no tape la última fila. */
+  padding-bottom: 96px;
+}
+.galeria__foto {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: var(--crema-2);
+  box-shadow: inset 0 0 0 2px rgb(74 16 3 / 0.12);
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.galeria__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.galeria__foto:focus-visible {
+  outline: 3px solid var(--cafe);
+  outline-offset: 2px;
+}
+.galeria__foto:active {
+  transform: scale(0.96);
+}
+.galeria__uso {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cafe);
+  color: var(--crema);
+  font: 800 0.75rem/1.4 var(--f-texto);
+}
+
+/* La foto dentro de la ventana */
+.vista {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.vista img,
+.vista__espera {
+  width: 100%;
+  height: auto;
+  max-height: min(42dvh, 360px);
+  border-radius: 14px;
+  background: var(--crema-2);
+}
+.vista img {
+  object-fit: contain;
+}
+.vista__espera {
+  aspect-ratio: 4 / 3;
+  animation: preparando 1.2s ease-in-out infinite alternate;
+}
+.vista__espera--mal {
+  background: rgb(216 64 31 / 0.12);
+  animation: none;
+}
+@keyframes preparando {
+  to {
+    background: var(--papel);
+  }
+}
+.vista__pie {
+  min-height: 1.5em;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--cafe-suave);
+}
+
+.donde {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--crema-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galeria__foto {
+    transition: none;
+  }
+  .vista__espera {
+    animation: none;
+  }
+}

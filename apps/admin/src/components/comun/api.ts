@@ -1,8 +1,8 @@
 /**
- * Las llamadas de la pantalla a /api/menu. Cada una devuelve el menú completo ya guardado.
- * Los errores llegan como ErrorDeApi con el mensaje para el dueño y, si aplica, uno por campo.
+ * Las llamadas de las pantallas del panel a su API. Cada escritura devuelve el estado completo ya
+ * guardado (el menú, la biblioteca de fotos…). Los errores llegan como ErrorDeApi con el mensaje
+ * para el dueño y, si aplica, uno por campo.
  */
-import type { MenuEditable } from '../../lib/menu';
 
 export class ErrorDeApi extends Error {
   constructor(
@@ -14,11 +14,14 @@ export class ErrorDeApi extends Error {
   }
 }
 
-type Metodo = 'GET' | 'POST' | 'PUT' | 'DELETE';
+export type Metodo = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
-export async function pedir(metodo: Metodo, ruta: string, cuerpo?: unknown): Promise<MenuEditable> {
+/** `cuerpo` va como JSON; un FormData (las fotos) va tal cual y el navegador pone su tipo. */
+export async function pedir<T>(metodo: Metodo, ruta: string, cuerpo?: unknown): Promise<T> {
   const init: RequestInit = { method: metodo, credentials: 'same-origin', redirect: 'manual' };
-  if (cuerpo !== undefined) {
+  if (cuerpo instanceof FormData) {
+    init.body = cuerpo;
+  } else if (cuerpo !== undefined) {
     init.headers = { 'content-type': 'application/json' };
     init.body = JSON.stringify(cuerpo);
   }
@@ -44,5 +47,5 @@ export async function pedir(metodo: Metodo, ruta: string, cuerpo?: unknown): Pro
       datos?.campos,
     );
   }
-  return datos as unknown as MenuEditable;
+  return datos as T;
 }

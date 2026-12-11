@@ -1,11 +1,11 @@
 /**
  * Cambiar o agregar un producto. El precio va primero y ya enfocado: es lo que más se cambia.
  */
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import type { ProductoEditable } from '../../lib/menu';
-import { ErrorDeApi } from './api';
+import { ErrorDeApi } from '../comun/api';
 import { leerPrecio } from './estado';
-import { Campo, Confirmar, MensajeGeneral } from './Campo';
+import { Campo, Confirmar, MensajeGeneral } from '../comun/Campo';
 
 export interface DatosProducto {
   name: string;
@@ -37,7 +37,7 @@ export function ProductoForm({ producto, conPapas, onGuardar, onBorrar, onCancel
   const [general, setGeneral] = useState('');
   const [guardando, setGuardando] = useState(false);
 
-  async function enviar(evento: FormEvent) {
+  async function enviar(evento: SubmitEvent<HTMLFormElement>) {
     evento.preventDefault();
     const solo = leerPrecio(precio);
     const papas = leerPrecio(verPapas ? precioPapas : '', { opcional: true });

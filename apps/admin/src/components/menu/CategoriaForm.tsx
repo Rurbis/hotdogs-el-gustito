@@ -2,10 +2,10 @@
  * Cambiar o agregar una categoría (una pestaña del menú): nombre, su lista de opciones
  * (las salsas del boneless) y la foto que sale junto a sus precios.
  */
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import type { CategoriaEditable, FotoElegible } from '../../lib/menu';
-import { ErrorDeApi } from './api';
-import { Campo, Confirmar, MensajeGeneral } from './Campo';
+import { ErrorDeApi } from '../comun/api';
+import { Campo, Confirmar, MensajeGeneral } from '../comun/Campo';
 import { ElegirFoto, type FotoElegida } from './ElegirFoto';
 
 export interface DatosCategoria {
@@ -48,7 +48,7 @@ export function CategoriaForm({ categoria, fotos, onGuardar, onBorrar, onCancela
     });
   }
 
-  async function enviar(evento: FormEvent) {
+  async function enviar(evento: SubmitEvent<HTMLFormElement>) {
     evento.preventDefault();
     setGeneral('');
     if (!nombre.trim()) {

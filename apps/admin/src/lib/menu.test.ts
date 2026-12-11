@@ -6,10 +6,8 @@ import { getSiteContent } from '@gustito/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ZodError } from 'zod';
 import { d1EnMemoria } from '../../test/d1-memoria.ts';
+import { Conflicto, DatosInvalidos, NoEncontrado } from './errores.ts';
 import {
-  Conflicto,
-  DatosInvalidos,
-  NoEncontrado,
   borrarCategoria,
   borrarProducto,
   crearCategoria,

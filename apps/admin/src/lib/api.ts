@@ -3,32 +3,16 @@
  * respuesta con un mensaje en español que el dueño entienda. El acceso ya lo revisó el middleware.
  */
 import { z, ZodError } from 'zod';
-import { Conflicto, DatosInvalidos, NoEncontrado } from './menu.ts';
+import { Conflicto, DatosInvalidos, NoEncontrado, Rechazo, type Fallo } from './errores.ts';
+
+export { Rechazo };
 
 z.config(z.locales.es());
 
 /** Más que suficiente para un producto o una categoría; corta cuerpos absurdos antes de leerlos. */
 const TOPE_BYTES = 16 * 1024;
 
-export interface Fallo {
-  readonly error: string;
-  readonly mensaje: string;
-  /** Campo → mensaje, para ponerlo junto al campo. */
-  readonly campos?: Readonly<Record<string, string>>;
-}
-
 export const fallo = (status: number, cuerpo: Fallo) => Response.json(cuerpo, { status });
-
-/** Error que ya trae su respuesta (cuerpo vacío, JSON roto, id que no es número…). */
-export class Rechazo extends Error {
-  constructor(
-    readonly status: number,
-    readonly cuerpo: Fallo,
-  ) {
-    super(cuerpo.mensaje);
-    this.name = 'Rechazo';
-  }
-}
 
 /**
  * El cuerpo JSON de una escritura. Pedir `application/json` también cierra la puerta a formularios
@@ -52,6 +36,64 @@ export async function leerJson(request: Request): Promise<unknown> {
     throw new Rechazo(400, {
       error: 'json-invalido',
       mensaje: 'Los datos llegaron incompletos. Intenta otra vez.',
+    });
+  }
+}
+
+/** Lo más que puede pesar una subida: la foto en sus 4 tamaños, con holgura. */
+const TOPE_FORMULARIO = 8_000_000;
+
+const muyPesada = () =>
+  new Rechazo(413, {
+    error: 'muy-pesada',
+    mensaje: 'La foto pesa demasiado aun achicada. Prueba con otra o tómale captura de pantalla.',
+  });
+
+/** El cuerpo completo, cortando en cuanto pase del tope (por si no trae Content-Length). */
+async function leerConTope(request: Request, tope: number): Promise<Uint8Array<ArrayBuffer>> {
+  const lector = request.body?.getReader();
+  const trozos: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const trozo = lector ? await lector.read() : { done: true as const, value: undefined };
+    if (trozo.done) break;
+    total += trozo.value.length;
+    if (total > tope) {
+      await lector?.cancel();
+      throw muyPesada();
+    }
+    trozos.push(trozo.value);
+  }
+  const cuerpo = new Uint8Array(total);
+  let desde = 0;
+  for (const trozo of trozos) {
+    cuerpo.set(trozo, desde);
+    desde += trozo.length;
+  }
+  return cuerpo;
+}
+
+/**
+ * El formulario con el que se sube una foto, sin leer nunca más de 8 MB. Un formulario sí lo puede
+ * mandar otro sitio (no pide permiso como el JSON), así que aquí lo que protege es la revisión de
+ * origen del middleware: los navegadores siempre mandan Origin en un POST.
+ */
+export async function leerFormulario(request: Request): Promise<FormData> {
+  const tipo = request.headers.get('content-type') ?? '';
+  if (!/^multipart\/form-data\b/i.test(tipo)) {
+    throw new Rechazo(415, {
+      error: 'tipo-no-soportado',
+      mensaje: 'La pantalla mandó los datos en otro formato.',
+    });
+  }
+  if (Number(request.headers.get('content-length')) > TOPE_FORMULARIO) throw muyPesada();
+  const cuerpo = await leerConTope(request, TOPE_FORMULARIO);
+  try {
+    return await new Response(cuerpo, { headers: { 'content-type': tipo } }).formData();
+  } catch {
+    throw new Rechazo(400, {
+      error: 'foto-incompleta',
+      mensaje: 'La foto llegó incompleta. Intenta otra vez.',
     });
   }
 }

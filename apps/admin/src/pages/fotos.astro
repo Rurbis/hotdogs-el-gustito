@@ -1,0 +1,39 @@
+---
+// Fotos: la isla de React sube y edita; aquí solo se lee la biblioteca para pintarla de una vez.
+import { env } from 'cloudflare:workers';
+import { getLocalTime } from '@gustito/shared';
+import BibliotecaFotos from '../components/fotos/BibliotecaFotos';
+import Panel from '../layouts/Panel.astro';
+import { leerBiblioteca, type Biblioteca } from '../lib/fotos';
+import '../styles/fotos.css';
+
+let biblioteca: Biblioteca | null = null;
+let negocio: { name?: string; logoKey?: string } = {};
+try {
+  biblioteca = await leerBiblioteca(env.DB, getLocalTime(new Date()).date);
+  const fila = await env.DB.prepare("SELECT value FROM settings WHERE key = 'business'").first<{
+    value: string;
+  }>();
+  if (fila) negocio = JSON.parse(fila.value) as typeof negocio;
+} catch (error) {
+  console.error('No se pudieron leer las fotos para el panel', error);
+}
+---
+
+<Panel
+  title="Fotos · Panel"
+  logo={negocio.logoKey ? `/media/${negocio.logoKey}` : undefined}
+  nombre={negocio.name}
+>
+  <a class="volver" href="/">
+    ← Inicio del panel
+  </a>
+  <h1 class="pagina__titulo">Fotos</h1>
+  {biblioteca ? (
+    <BibliotecaFotos client:load inicial={biblioteca} />
+  ) : (
+    <p class="cat__aviso" role="alert">
+      No pude leer las fotos. Recarga la página en un momento.
+    </p>
+  )}
+</Panel>

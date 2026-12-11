@@ -242,6 +242,85 @@ describe('API del menú', () => {
   });
 });
 
+describe('API de fotos', () => {
+  // Igual que arriba: D1 y R2 vacías. Se revisa todo lo que pasa antes de guardar.
+  const LIMITE = 'gustito-prueba';
+  const formulario = (partes: Record<string, string>) =>
+    Object.entries(partes)
+      .map(
+        ([nombre, contenido]) =>
+          `--${LIMITE}\r\nContent-Disposition: form-data; name="${nombre}"` +
+          (nombre === 'datos' ? '' : `; filename="${nombre}"\r\nContent-Type: image/webp`) +
+          `\r\n\r\n${contenido}\r\n`,
+      )
+      .join('') + `--${LIMITE}--\r\n`;
+  const subir = async (cuerpo: string, cabeceras: Record<string, string> = {}) =>
+    pedir(conAccess, '/api/fotos', {
+      method: 'POST',
+      headers: {
+        'cf-access-jwt-assertion': await token(),
+        origin: PANEL,
+        'content-type': `multipart/form-data; boundary=${LIMITE}`,
+        ...cabeceras,
+      },
+      body: cuerpo,
+    });
+  const pdf = formulario({ datos: '{"alt":"Dogo con tocino"}', original: '%PDF-1.7 no soy foto' });
+
+  it('sin JWT no deja ver ni subir fotos (401)', async () => {
+    expect((await pedir(conAccess, '/api/fotos')).status).toBe(401);
+    const respuesta = await pedir(conAccess, '/api/fotos', {
+      method: 'POST',
+      headers: { origin: PANEL, 'content-type': `multipart/form-data; boundary=${LIMITE}` },
+      body: pdf,
+    });
+    expect(respuesta.status).toBe(401);
+  });
+
+  it('con JWT pero desde otro sitio, tampoco (403): un formulario ajeno no pasa', async () => {
+    expect((await subir(pdf, { origin: 'https://malo.ejemplo.com' })).status).toBe(403);
+    expect((await subir(pdf, { origin: '' })).status).toBe(403);
+  });
+
+  it('solo acepta el formulario de subida', async () => {
+    expect((await subir('{"alt":"x"}', { 'content-type': 'application/json' })).status).toBe(415);
+  });
+
+  it('rechaza en español lo que no es foto, aunque diga que sí', async () => {
+    const respuesta = await subir(pdf);
+    expect(respuesta.status).toBe(415);
+    expect(await respuesta.json()).toEqual({
+      error: 'no-es-foto',
+      mensaje: 'Ese archivo no es una foto. Sube una foto JPG, PNG o WebP.',
+    });
+  });
+
+  it('pide que diga qué se ve en la foto', async () => {
+    const respuesta = await subir(formulario({ datos: '{"alt":""}', original: 'x' }));
+    expect(respuesta.status).toBe(400);
+    expect(((await respuesta.json()) as { campos: unknown }).campos).toEqual({
+      alt: 'No puede quedar vacío',
+    });
+  });
+
+  it('un id que no es número es como si no existiera (404)', async () => {
+    const respuesta = await pedir(conAccess, '/api/fotos/abc', {
+      method: 'DELETE',
+      headers: { 'cf-access-jwt-assertion': await token(), origin: PANEL },
+    });
+    expect(respuesta.status).toBe(404);
+  });
+
+  it('la página de fotos pide acceso y, sin base, lo dice en español', async () => {
+    expect((await pedir(conAccess, '/fotos')).status).toBe(403);
+    const respuesta = await pedir(conAccess, '/fotos', {
+      headers: { 'cf-access-jwt-assertion': await token() },
+    });
+    expect(respuesta.status).toBe(200);
+    expect(await respuesta.text()).toContain('No pude leer las fotos');
+  });
+});
+
 describe('Worker compilado', () => {
   it('no trae el atajo de desarrollo (ACCESS_BYPASS)', () => {
     const servidor = join(RAIZ, 'dist/server');

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { menuItemSchema } from '@gustito/shared';
-import { idDeRuta, leerJson, Rechazo, responder } from './api.ts';
-import { Conflicto, DatosInvalidos, NoEncontrado } from './menu.ts';
+import { idDeRuta, leerFormulario, leerJson, Rechazo, responder } from './api.ts';
+import { Conflicto, DatosInvalidos, NoEncontrado } from './errores.ts';
 
 const pedido = (cuerpo: string, tipo = 'application/json') =>
   new Request('https://panel.prueba/api/menu', {
@@ -30,6 +30,63 @@ describe('leerJson', () => {
     await expect(leerJson(pedido(JSON.stringify({ name: 'x'.repeat(20_000) })))).rejects.toMatchObject({
       status: 413,
     });
+  });
+});
+
+describe('leerFormulario', () => {
+  const formulario = () => {
+    const f = new FormData();
+    f.set('datos', '{"alt":"Dogo"}');
+    f.set('original', new Blob(['foto']), 'original');
+    return new Request('https://panel.prueba/api/fotos', { method: 'POST', body: f });
+  };
+  const estado = (promesa: Promise<unknown>) =>
+    promesa.then(
+      () => 'leído',
+      (e: unknown) => (e instanceof Rechazo ? e.status : 'otro error'),
+    );
+
+  it('lee el formulario de una subida', async () => {
+    const leido = await leerFormulario(formulario());
+    expect(leido.get('datos')).toBe('{"alt":"Dogo"}');
+    expect(leido.get('original')).toBeInstanceOf(Blob);
+  });
+
+  it('solo acepta multipart/form-data', async () => {
+    expect(await estado(leerFormulario(pedido('{"alt":"Dogo"}')))).toBe(415);
+  });
+
+  it('no lee más de 8 MB, diga o no su largo', async () => {
+    const diceQuePesaMucho = new Request('https://panel.prueba/api/fotos', {
+      method: 'POST',
+      headers: { 'content-type': 'multipart/form-data; boundary=x', 'content-length': '9000000' },
+      body: 'x',
+    });
+    expect(await estado(leerFormulario(diceQuePesaMucho))).toBe(413);
+
+    let leidos = 0;
+    const sinLargo = new Request('https://panel.prueba/api/fotos', {
+      method: 'POST',
+      headers: { 'content-type': 'multipart/form-data; boundary=x' },
+      body: new ReadableStream({
+        pull: (c) => {
+          leidos += 1_000_000;
+          c.enqueue(new Uint8Array(1_000_000));
+        },
+      }),
+      duplex: 'half',
+    } as RequestInit);
+    expect(await estado(leerFormulario(sinLargo))).toBe(413);
+    expect(leidos).toBeLessThanOrEqual(10_000_000);
+  });
+
+  it('un formulario roto es una foto incompleta', async () => {
+    const roto = new Request('https://panel.prueba/api/fotos', {
+      method: 'POST',
+      headers: { 'content-type': 'multipart/form-data; boundary=x' },
+      body: '--x\r\nesto no es un formulario',
+    });
+    expect(await estado(leerFormulario(roto))).toBe(400);
   });
 });
 

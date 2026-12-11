@@ -302,21 +302,48 @@
   - "60.50" y "con papas $50 con solo $60" mostraron su mensaje junto al campo.
 - **Publicado:** `gustito-admin` el 2026-12-09. En vivo, `/menu` y `/api/menu/*` mandan a iniciar sesión con Access.
 
-### T13 · Fotos: compresión y subida a R2
+### T13 · Fotos: compresión y subida a R2 ✅
 **Qué:**
 - Comprimir en el navegador a 3 tamaños (WebP, o JPEG en Safari) y subir a R2 con los nombres de `media.ts`: el original en `<clave>` y los demás en `<clave>@360`, `@540` y `@720` (solo los menores que el original).
 - Biblioteca de fotos con texto alternativo, pie, crédito del fotógrafo y borrar.
 
 **Aceptación:**
-- [ ] Una foto de 10 MB del celular queda en ≤ 250 KB en el tamaño grande.
-- [ ] Subir una foto toma menos de 2 minutos.
-- [ ] Rechaza archivos que no sean imagen y los mayores a 25 MB.
-- [ ] Tope de espacio para no salir nunca del plan gratis de R2: el panel lleva en D1 cuánto ocupa todo (fotos y video) y no deja subir si se pasaría de 2 GB (la quinta parte de los 10 GB gratis). Muestra "Usas X de 2 GB".
-- [ ] Tope de subidas: máximo 200 al día, muy por debajo del millón de operaciones gratis al mes.
+- [x] Una foto de 10 MB del celular queda en ≤ 250 KB en el tamaño grande.
+- [x] Subir una foto toma menos de 2 minutos.
+- [x] Rechaza archivos que no sean imagen y los mayores a 25 MB.
+- [x] Tope de espacio para no salir nunca del plan gratis de R2: el panel lleva en D1 cuánto ocupa todo (fotos y video) y no deja subir si se pasaría de 2 GB (la quinta parte de los 10 GB gratis). Muestra "Usas X de 2 GB".
+- [x] Tope de subidas: máximo 200 al día, muy por debajo del millón de operaciones gratis al mes.
 
 **Verificar:** E2E con fixture; probar en Safari iOS (o WebKit de Playwright).
 
 **Depende de:** T11 · **Archivos:** `apps/admin/src/lib/compress.ts`, `components/MediaLibrary.tsx`, `pages/api/media/*` · **Tamaño:** M
+
+**Resultado:**
+- **Pantalla:** `/fotos` del panel, enlazada desde el inicio.
+  - "Subir fotos" abre la galería o la cámara del cel. Se pueden escoger varias: la ventana va de una en una ("Foto 2 de 3") y repite el crédito de la anterior.
+  - Mientras la foto se achica, el dueño escribe qué se ve (obligatorio), el pie y quién la tomó (opcionales).
+  - Tocar una foto guardada deja cambiar esos textos o borrarla. Antes de borrar dice dónde sale ("Pestaña Boneless", "Carrusel del inicio") y al borrarla se quita de ahí.
+  - Arriba dice "Usas X de 2 GB" con una barra; cuando quedan menos de 50 subidas en el día, dice cuántas.
+- **Compresión en el navegador:** `apps/admin/src/lib/comprimir.ts`.
+  - El tamaño grande cabe en 1080 × 1350 y baja de calidad hasta pesar 250 KB o menos. Los chicos (360, 540 y 720) tienen el mismo corte.
+  - Respeta el giro del cel (EXIF) y le quita los metadatos, GPS incluido.
+  - Usa WebP. Si el navegador no sabe hacerlo (Safari), JPEG, o PNG si la foto tiene transparencia.
+- **API:** `apps/admin/src/pages/api/fotos/*`, con la lógica en `apps/admin/src/lib/fotos.ts`.
+  - El servidor no le cree al navegador: lee el encabezado de cada archivo (`lib/imagen.ts`) para saber si es WebP, JPEG o PNG y sus medidas reales, y revisa que cada tamaño chico cuadre con el grande.
+  - Nunca lee más de 8 MB por subida ni más de 3 MB por archivo.
+  - Las fotos nuevas se guardan como `fotos/<día>-<azar>` y `media.bytes` cuenta todos sus tamaños.
+  - El tope de 2 GB sale de la suma de `media.bytes`. El de 200 al día se lleva en `settings` (clave `uploads`), sin migración.
+  - Si D1 falla después de subir a R2, se borran los archivos que ya se habían subido.
+- **Pruebas:**
+  - Medidas reales de fotos hechas con sharp (4), compresión (8) y biblioteca contra SQLite y una cubeta de mentira (16).
+  - Lectura del formulario (3) y 7 de integración contra el Worker compilado: acceso, origen, formato y mensajes.
+  - Totales: 252 en la raíz y 139 en `npm test -w apps/admin`.
+- **E2E en vista de celular (375×812), con los servidores locales:**
+  - Una foto de 10.1 MB quedó en 121 KB (grande) y estuvo lista en 0.4 s; subida en 0.6 s. Una de 19.7 MB de la cámara del fotógrafo quedó en 73 KB.
+  - Una de 30.7 MB y un PDF se rechazaron con su mensaje.
+  - Funcionaron la foto girada por EXIF, el recorte con transparencia, el lote de dos y la foto puesta en la pestaña Boneless (la página pública la mostró). Al borrarla, desapareció de R2 y del sitio.
+  - Safari se probó simulado en Chromium (el navegador entrega PNG cuando se le pide WebP): salió JPEG de 163 KB y el recorte en PNG con transparencia. **Falta probarlo en un iPhone de verdad.**
+- **El seed** ahora también cuenta los tamaños chicos en `media.bytes`.
 
 ### T14 · Fotos del inicio (carrusel)
 **Qué:** escoger qué fotos van al carrusel y su orden, más el ajuste "¿Cómo se muestran?" y "¿Cuál ven primero?" con vista previa de cada forma (SPEC §4, "Por hacer").

@@ -89,6 +89,8 @@ for (const media of seedData.media) {
     const path = join(workDir, `${media.file}@${width}.webp`);
     await sharp(upload.path).resize({ width }).webp({ quality: 78 }).toFile(path);
     variants.push({ key: variantKey(seedKey(media.file), width), path });
+    // media.bytes cuenta todos los tamaños, como al subir desde el panel (tope de 2 GB).
+    upload.bytes += statSync(path).size;
   }
 }
 

@@ -30,6 +30,8 @@ export function Campo({ id, etiqueta, ayuda, error, prefijo, children }: CampoPr
         )}
         {isValidElement(control)
           ? cloneElement(control, {
+              // La etiqueta apunta a este id: el control lo lleva siempre, aunque no lo traiga.
+              id,
               className: 'campo__control',
               'aria-invalid': error ? true : undefined,
               'aria-describedby': descritoPor,
