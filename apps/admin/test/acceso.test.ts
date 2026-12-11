@@ -448,6 +448,72 @@ describe('API del negocio', () => {
   });
 });
 
+describe('API de sucursales', () => {
+  const conJwt = async () => ({
+    'cf-access-jwt-assertion': await token(),
+    origin: PANEL,
+    'content-type': 'application/json',
+  });
+
+  it('sin JWT no deja ver, cambiar ni sacar el pin (401)', async () => {
+    expect((await pedir(conAccess, '/api/sucursales')).status).toBe(401);
+    for (const [ruta, metodo] of [
+      ['/api/sucursales/1', 'PUT'],
+      ['/api/sucursales/1', 'DELETE'],
+      ['/api/sucursales/orden', 'PUT'],
+      ['/api/sucursales/pin', 'POST'],
+    ] as const) {
+      const respuesta = await pedir(conAccess, ruta, {
+        method: metodo,
+        headers: { origin: PANEL, 'content-type': 'application/json' },
+        body: metodo === 'DELETE' ? undefined : '{}',
+      });
+      expect(respuesta.status, `${metodo} ${ruta}`).toBe(401);
+    }
+  });
+
+  it('con JWT pero desde otro sitio, tampoco (403)', async () => {
+    const respuesta = await pedir(conAccess, '/api/sucursales/pin', {
+      method: 'POST',
+      headers: { ...(await conJwt()), origin: 'https://malo.ejemplo.com' },
+      body: JSON.stringify({ link: '29.08, -110.96' }),
+    });
+    expect(respuesta.status).toBe(403);
+  });
+
+  it('el pin sale de unas coordenadas o de un link largo sin tocar la base', async () => {
+    const respuesta = await pedir(conAccess, '/api/sucursales/pin', {
+      method: 'POST',
+      headers: await conJwt(),
+      body: JSON.stringify({ link: 'https://www.google.com/maps/@29.0892,-110.9613,17z' }),
+    });
+    expect(respuesta.status).toBe(200);
+    expect(await respuesta.json()).toEqual({ lat: 29.0892, lng: -110.9613 });
+  });
+
+  it('un link que no es de Google Maps se explica en español y no sale a internet', async () => {
+    const respuesta = await pedir(conAccess, '/api/sucursales/pin', {
+      method: 'POST',
+      headers: await conJwt(),
+      body: JSON.stringify({ link: 'http://169.254.169.254/latest/meta-data' }),
+    });
+    expect(respuesta.status).toBe(422);
+    expect(await respuesta.json()).toMatchObject({
+      error: 'no-es-mapa',
+      campos: { link: expect.any(String) },
+    });
+  });
+
+  it('la página de sucursales pide acceso y, sin base, lo dice en español', async () => {
+    expect((await pedir(conAccess, '/sucursales')).status).toBe(403);
+    const respuesta = await pedir(conAccess, '/sucursales', {
+      headers: { 'cf-access-jwt-assertion': await token() },
+    });
+    expect(respuesta.status).toBe(200);
+    expect(await respuesta.text()).toContain('No pude leer las sucursales');
+  });
+});
+
 describe('Worker compilado', () => {
   it('no trae el atajo de desarrollo (ACCESS_BYPASS)', () => {
     const servidor = join(RAIZ, 'dist/server');

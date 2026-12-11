@@ -2,7 +2,7 @@
 // "¿Dónde nos encuentras?": una tarjeta por sucursal activa de D1 y el mapa de la elegida.
 // Una sucursal nueva del panel sale sola; con una sola no hay nada que escoger.
 // El mapa es el embed público de Google Maps (sin llave ni cobro) y carga hasta que asoma.
-import { describeWeek, type Location, type SiteContent } from '@gustito/shared';
+import { describeWeek, mapaEmbebido, type Location, type SiteContent } from '@gustito/shared';
 import { mediaUrl } from '../lib/content';
 
 interface Props {
@@ -14,7 +14,6 @@ const { business, locations } = content;
 
 // Con coordenadas del panel el pin cae exacto; si no, Google busca la dirección.
 const consulta = (l: Location) => (l.lat !== null && l.lng !== null ? `${l.lat},${l.lng}` : l.mapsQuery);
-const mapa = (q: string) => `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=16&output=embed`;
 const ruta = (q: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
 
 const primera = locations[0];
@@ -39,7 +38,7 @@ const Tarjeta = varias ? 'button' : 'div';
               type={varias ? 'button' : undefined}
               aria-pressed={varias ? (i === 0 ? 'true' : 'false') : undefined}
               data-nombre={l.name}
-              data-mapa={mapa(consulta(l))}
+              data-mapa={mapaEmbebido(consulta(l))}
               data-ruta={ruta(consulta(l))}
             >
               <svg class="icono" aria-hidden="true">
@@ -79,7 +78,7 @@ const Tarjeta = varias ? 'button' : 'div';
         <span class="cinta cinta--2" aria-hidden="true"></span>
         <iframe
           title={`Mapa: El Gustito en ${primera.name}`}
-          src={mapa(consulta(primera))}
+          src={mapaEmbebido(consulta(primera))}
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
         ></iframe>

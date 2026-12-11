@@ -1,0 +1,36 @@
+---
+// Sucursales y horario: la isla de React edita; aquí solo se leen para pintarlas de una vez.
+import { env } from 'cloudflare:workers';
+import Sucursales from '../components/sucursales/Sucursales';
+import Panel from '../layouts/Panel.astro';
+import { leerNegocio, type NegocioEditable } from '../lib/negocio';
+import { leerSucursales, type SucursalesEditables } from '../lib/sucursales';
+import '../styles/carrusel.css';
+import '../styles/sucursales.css';
+
+let sucursales: SucursalesEditables | null = null;
+let negocio: NegocioEditable | null = null;
+try {
+  [sucursales, negocio] = await Promise.all([leerSucursales(env.DB), leerNegocio(env.DB)]);
+} catch (error) {
+  console.error('No se pudieron leer las sucursales para el panel', error);
+}
+---
+
+<Panel
+  title="Sucursales y horario · Panel"
+  logo={negocio ? `/media/${negocio.logoKey}` : undefined}
+  nombre={negocio?.datos.name}
+>
+  <a class="volver" href="/">
+    ← Inicio del panel
+  </a>
+  <h1 class="pagina__titulo">Sucursales y horario</h1>
+  {sucursales ? (
+    <Sucursales client:load inicial={sucursales} sitio={env.SITIO_URL} />
+  ) : (
+    <p class="cat__aviso" role="alert">
+      No pude leer las sucursales. Recarga la página en un momento.
+    </p>
+  )}
+</Panel>

@@ -1,0 +1,169 @@
+/* Sucursales y horario. Las tarjetas dicen lo mismo que la página (dirección, horario, pin) para
+   que el dueño revise sin abrirlas. Nada depende solo del color: el pin y lo escondido llevan texto. */
+
+.sucursales {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+}
+.suc-tarjeta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radio);
+  background: var(--papel);
+  box-shadow: var(--sombra-chica);
+}
+.suc-tarjeta--oculta {
+  background: var(--crema);
+  box-shadow: inset 0 0 0 2px rgb(74 16 3 / 0.25);
+}
+.suc-tarjeta .flechas {
+  flex-direction: column;
+  padding: 4px 4px 0 0;
+}
+.suc-tarjeta__abrir {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px 6px 8px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.suc-tarjeta__nombre {
+  font: 400 1.5rem/1.1 var(--f-titulo);
+  text-transform: uppercase;
+}
+.suc-tarjeta__marca {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--crema-2);
+  font: 800 0.8rem/1.2 var(--f-texto);
+}
+.suc-tarjeta__dir {
+  color: var(--cafe-suave);
+}
+.suc-tarjeta__horas {
+  display: grid;
+  gap: 1px;
+  font-weight: 700;
+}
+.suc-tarjeta__pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cafe-suave);
+  font-size: 0.92rem;
+}
+.suc-tarjeta__pin::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--cafe-suave);
+  border-radius: 50%;
+}
+.suc-tarjeta__pin--puesto {
+  color: var(--verde);
+}
+.suc-tarjeta__pin--puesto::before {
+  border-color: var(--verde);
+  background: var(--verde);
+}
+.suc-tarjeta__editar {
+  margin-top: 4px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Pin del mapa */
+.pin__mapa {
+  width: 100%;
+  height: 220px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--crema-2);
+}
+.pin__estado {
+  font-size: 0.98rem;
+}
+.pin__usar {
+  justify-self: start;
+}
+
+/* Horario */
+.dias {
+  display: grid;
+  gap: 8px;
+}
+.dia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--crema);
+}
+.dia--descansa {
+  background: none;
+  box-shadow: inset 0 0 0 2px rgb(74 16 3 / 0.12);
+}
+.dia__nombre {
+  display: flex;
+  flex: 1 0 8.5rem;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.dia__nombre input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--cafe);
+}
+.dia__horas {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 8px;
+}
+/* A lo ancho del renglón: en el cel la hora sale como "07:00 p. m." y en 7 rem no cabía. */
+.dia__horas input {
+  flex: 1 1 0;
+  width: 100%;
+  max-width: 11rem;
+  min-width: 0;
+  height: 44px;
+  padding: 0 6px;
+  border: 2px solid var(--cafe);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--cafe);
+  font: 700 1rem/1 var(--f-texto);
+}
+.dia--error .dia__horas input {
+  border-color: var(--rojo);
+  box-shadow: inset 0 0 0 1px var(--rojo);
+}
+.dia__descansa {
+  color: var(--cafe-suave);
+  font-weight: 700;
+}
+.dia__nota {
+  flex-basis: 100%;
+  color: var(--cafe-suave);
+  font-size: 0.92rem;
+}

@@ -49,7 +49,7 @@ const fotoEntradaSchema = z.object({
 });
 
 /** "Piñas locas" → "pinas-locas". Es el id de la pestaña en la página y la llave de su foto. */
-export function slugDe(nombre: string): string {
+export function slugDe(nombre: string, respaldo = 'categoria'): string {
   const slug = nombre
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
@@ -57,7 +57,7 @@ export function slugDe(nombre: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .slice(0, 40)
     .replace(/^-+|-+$/g, '');
-  return slug || 'categoria';
+  return slug || respaldo;
 }
 
 interface CategoriaFila {

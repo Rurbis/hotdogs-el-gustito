@@ -5,6 +5,7 @@
 export * from './money.ts';
 export * from './content.ts';
 export * from './lema.ts';
+export * from './maps-link.ts';
 export * from './media.ts';
 export * from './menu.ts';
 export * from './quote.ts';

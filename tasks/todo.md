@@ -454,12 +454,37 @@
 - Horario por día con "cerrado" y cierre después de medianoche.
 
 **Aceptación:**
-- [ ] Un link `maps.app.goo.gl` o `google.com/maps/@lat,lng` llena las coordenadas.
-- [ ] "Abierto ahora" usa el horario nuevo al instante.
+- [x] Un link `maps.app.goo.gl` o `google.com/maps/@lat,lng` llena las coordenadas.
+- [x] "Abierto ahora" usa el horario nuevo al instante.
 
 **Verificar:** pruebas del parser de links; E2E.
 
 **Depende de:** T11 · **Archivos:** `components/LocationEditor.tsx`, `packages/shared/src/mapsLink.ts` (+ test) · **Tamaño:** M
+
+**Resultado (2026-12-11):**
+- **Pantalla:** `/sucursales` del panel ("Sucursales y horario"), enlazada desde el inicio.
+  - Una tarjeta por sucursal con su dirección, cómo encontrarla, el horario como sale en la página y si tiene pin. Las escondidas dicen "No sale en la página". Las flechas cambian el orden y se guardan solas.
+  - Tocar la tarjeta abre una hoja con nombre, dirección, "Cómo encontrarla", el pin del mapa, el horario y "Sale en la página". Todo se guarda junto con "Guardar".
+  - "Quitar sucursal" pide confirmación y no aparece si solo queda una. El servidor tampoco deja quitar la última (409).
+- **Pin del mapa:**
+  - Se pega el link que da "Compartir" en Google Maps, o las coordenadas. Los links largos y las coordenadas se leen en el navegador. Los cortos (`maps.app.goo.gl`, `goo.gl/maps`) los resuelve el panel en `POST /api/sucursales/pin`, que no guarda nada.
+  - Para que el Worker no pida cualquier dirección, solo consulta hosts de links cortos, sin seguir redirecciones por su cuenta (máximo 3 saltos, 6 s cada uno), y lee el destino sin descargar la página.
+  - Orden al leer un link: el destino o la búsqueda (`destination`, `q`, `ll`…), luego el último `!3d…!4d…` (el lugar marcado), luego `lat,lng` en la ruta y al final el centro `@lat,lng`.
+  - Un link a un negocio con nombre a veces no trae el punto; el mensaje explica cómo sacar el del pin.
+  - La vista previa usa el mismo mapa que la página (`mapaEmbebido`, ahora compartido con el sitio). Sin pin, el mapa busca la dirección (más ", Hermosillo, Sonora") o lo que se escriba en "Sin pin, el mapa busca".
+- **Horario:**
+  - Siete renglones de lunes a domingo, cada uno con palomita y dos horas. Si cierra a una hora menor que la de abrir, es después de medianoche y se dice así ("Cierra a las 2 a.m. del sábado").
+  - Si falta una hora o abre y cierra a la misma, el error sale en ese día y el foco va ahí. Un botón copia las horas del primer día abierto a los demás.
+  - Sin ningún día abierto aparece "Sin horario, tu página dice" (por ejemplo, "Pregunta el horario por WhatsApp").
+- **API:** `GET/POST /api/sucursales`, `PUT/DELETE /api/sucursales/:id`, `PUT /api/sucursales/orden` y `POST /api/sucursales/pin`, con la lógica en `apps/admin/src/lib/sucursales.ts`. El parser de links está en `packages/shared/src/maps-link.ts`.
+  - Datos y horario se guardan en un solo batch. Al quitar una sucursal se van con ella su horario y sus avisos.
+- **Pruebas:**
+  - 10 del parser con URLs reales, incluida la redirección de un link corto. 16 de sucursales contra SQLite con el seed real, entre ellas "Abierto ahora" después de editar y el cierre después de medianoche. 7 del horario del formulario.
+  - 5 de integración contra el Worker compilado: acceso, origen, pin de un link largo, un link a una IP interna rechazado y la página sin base.
+- **E2E (375×812, local):**
+  - Link corto real: pin exacto. Link de otro sitio: mensaje claro y el pin anterior se queda. Link `@lat,lng`: pin al instante, sin ir al servidor.
+  - Viernes de 9:00 a 15:00 en San Javier: al recargar, el sitio pasó de "Cerrado · Abre hoy a las 7 p.m." a "Abierto ahora · Cierra a las 3 p.m.".
+  - Agregar una sucursal, subirla al primer lugar ("Abierto ahora" la siguió), esconderla (desapareció del sitio) y quitarla. Los datos locales se restauraron con el seed.
 
 ### T17 · Avisos del día
 **Qué:** avisos como "Hoy no abrimos", "Hoy abrimos a las 8" o "Hoy estamos en…", por sucursal o para todas, con fecha de fin automática.
