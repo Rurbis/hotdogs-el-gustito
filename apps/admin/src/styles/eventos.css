@@ -1,0 +1,248 @@
+/* Eventos. La tabla de precios es la de /eventos: la cantidad en ficha mostaza a la orilla, el total
+   en grande y la fila entera se toca para cambiarla. Lo demás son renglones para el pulgar. */
+
+.ev-ayuda {
+  max-width: 46ch;
+  margin-top: 6px;
+  color: var(--cafe-suave);
+}
+.ev-subtitulo {
+  margin-top: 28px;
+  font: 400 1.35rem/1.1 var(--f-titulo);
+  text-transform: uppercase;
+}
+.ev-nota {
+  margin-top: 12px;
+  color: var(--cafe-suave);
+  font-weight: 700;
+}
+.formulario__acciones .ev-nota {
+  margin-top: 0;
+  text-align: center;
+}
+
+/* La tabla de precios */
+.tabla-precios {
+  /* Los textos para lector de pantalla (.sr) van en absoluto: sin esto se salen de la caja que se
+     desliza y ensanchan toda la página en el cel cuando la tabla no cabe. */
+  position: relative;
+  margin-top: 14px;
+  overflow-x: auto;
+  border-radius: 16px;
+  background: var(--crema);
+  box-shadow: inset 0 0 0 2px rgb(74 16 3 / 0.12);
+}
+.tabla-precios table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.tabla-precios th,
+.tabla-precios td {
+  padding: 8px 10px;
+  text-align: right;
+}
+.tabla-precios th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--crema);
+  text-align: left;
+}
+.tabla-precios thead th {
+  padding-top: 12px;
+  color: var(--cafe-suave);
+  font: 800 0.8rem/1.15 var(--f-texto);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  vertical-align: bottom;
+}
+.tabla-precios tbody tr {
+  border-top: 2px dashed rgb(74 16 3 / 0.14);
+  cursor: pointer;
+}
+.tabla-precios td {
+  font-size: 1.05rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.tabla-precios__vacio {
+  color: rgb(74 16 3 / 0.35);
+}
+.tabla-precios__cantidad {
+  min-width: 58px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--cafe);
+  border-radius: 999px;
+  background: var(--mostaza);
+  color: var(--cafe);
+  font: 400 1.25rem/1 var(--f-titulo);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .tabla-precios tbody tr:hover > * {
+    background: var(--papel);
+  }
+}
+
+/* Paquetes y preguntas: renglones que se tocan */
+.ev-filas {
+  margin-top: 4px;
+  padding: 0;
+  list-style: none;
+}
+.ev-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 2px dashed rgb(74 16 3 / 0.16);
+}
+.ev-fila:first-child {
+  border-top: 0;
+}
+.ev-fila__dato {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ev-fila__nombre {
+  font-size: 1.08rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.ev-fila__detalle {
+  color: var(--cafe-suave);
+  overflow-wrap: anywhere;
+}
+.ev-fila__detalle--corto {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+@media (hover: hover) {
+  .ev-fila__dato:hover .ev-fila__nombre {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* Listas, foto y texto: cómo se ven ahora y su botón de cambiar */
+.ev-bloques {
+  margin-top: 6px;
+}
+.ev-bloque {
+  display: grid;
+  gap: 8px;
+  padding: 16px 0;
+}
+.ev-bloque + .ev-bloque {
+  border-top: 2px dashed rgb(74 16 3 / 0.16);
+}
+.ev-bloque:last-child {
+  padding-bottom: 0;
+}
+.ev-bloque__cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ev-bloque__titulo {
+  min-width: 0;
+  font: 800 1.08rem/1.2 var(--f-texto);
+}
+.ev-bloque__texto {
+  max-width: 60ch;
+  color: var(--cafe-suave);
+}
+.ev-bloque__vacio {
+  color: var(--cafe-suave);
+  font-weight: 700;
+}
+/* La foto como en el sitio: impresa, con marco blanco y un poco girada. */
+.ev-foto {
+  width: 112px;
+  height: 112px;
+  border: 5px solid #fff;
+  border-radius: 6px;
+  object-fit: cover;
+  box-shadow: var(--sombra-chica);
+  transform: rotate(-2deg);
+}
+
+/* Formularios de eventos */
+.ev-precios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 12px;
+}
+.ev-orden {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.ev-orden .ev-nota {
+  margin-top: 0;
+}
+.ev-cosas {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.ev-cosa {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ev-cosa > .campo__caja {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+}
+.ev-cosa .campo__control {
+  height: 44px;
+  padding: 0 12px;
+  font-size: 1.05rem;
+}
+.ev-cosa .flechas {
+  gap: 4px;
+}
+.ev-cosa .flecha {
+  width: 44px;
+  height: 44px;
+}
+.ev-cosa__quitar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--rojo);
+  font: 800 1.1rem/1 var(--f-texto);
+  cursor: pointer;
+}
+.ev-agregar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+}
+.ev-agregar > .boton {
+  min-height: 56px;
+  margin-top: 31px;
+}

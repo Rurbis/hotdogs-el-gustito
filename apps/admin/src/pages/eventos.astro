@@ -1,0 +1,36 @@
+---
+// Eventos: la isla de React edita; aquí solo se lee todo para pintarlo de una vez.
+import { env } from 'cloudflare:workers';
+import Eventos from '../components/eventos/Eventos';
+import Panel from '../layouts/Panel.astro';
+import { leerEventos, type EventosEditables } from '../lib/eventos';
+import { leerNegocio, type NegocioEditable } from '../lib/negocio';
+import '../styles/carrusel.css';
+import '../styles/eventos.css';
+
+let eventos: EventosEditables | null = null;
+let negocio: NegocioEditable | null = null;
+try {
+  [eventos, negocio] = await Promise.all([leerEventos(env.DB), leerNegocio(env.DB)]);
+} catch (error) {
+  console.error('No se pudieron leer los eventos para el panel', error);
+}
+---
+
+<Panel
+  title="Eventos · Panel"
+  logo={negocio ? `/media/${negocio.logoKey}` : undefined}
+  nombre={negocio?.datos.name}
+>
+  <a class="volver" href="/">
+    ← Inicio del panel
+  </a>
+  <h1 class="pagina__titulo">Eventos</h1>
+  {eventos ? (
+    <Eventos client:load inicial={eventos} sitio={env.SITIO_URL} />
+  ) : (
+    <p class="cat__aviso" role="alert">
+      No pude leer los eventos. Recarga la página en un momento.
+    </p>
+  )}
+</Panel>

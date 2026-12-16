@@ -581,6 +581,83 @@ describe('API de avisos', () => {
   });
 });
 
+describe('API de eventos', () => {
+  const conJwt = async () => ({
+    'cf-access-jwt-assertion': await token(),
+    origin: PANEL,
+    'content-type': 'application/json',
+  });
+  const paquete = (name: string) => ({ id: null, name, includes: 'Lo de la lista', prices: { '100': 3300 } });
+
+  it('sin JWT no deja ver ni cambiar nada de eventos (401)', async () => {
+    expect((await pedir(conAccess, '/api/eventos')).status).toBe(401);
+    for (const ruta of [
+      '/api/eventos/paquetes',
+      '/api/eventos/listas/bar',
+      '/api/eventos/texto',
+      '/api/eventos/foto',
+      '/api/eventos/preguntas',
+    ]) {
+      const respuesta = await pedir(conAccess, ruta, {
+        method: 'PUT',
+        headers: { origin: PANEL, 'content-type': 'application/json' },
+        body: '[]',
+      });
+      expect(respuesta.status, ruta).toBe(401);
+    }
+  });
+
+  it('con JWT pero desde otro sitio, tampoco (403)', async () => {
+    const respuesta = await pedir(conAccess, '/api/eventos/paquetes', {
+      method: 'PUT',
+      headers: { ...(await conJwt()), origin: 'https://malo.ejemplo.com' },
+      body: JSON.stringify([paquete('Paquete 1')]),
+    });
+    expect(respuesta.status).toBe(403);
+  });
+
+  it('explica en español una tabla de precios mal llenada', async () => {
+    const repetido = await pedir(conAccess, '/api/eventos/paquetes', {
+      method: 'PUT',
+      headers: await conJwt(),
+      body: JSON.stringify([paquete('Paquete 1'), paquete('paquete 1')]),
+    });
+    expect(repetido.status).toBe(400);
+    expect(await repetido.json()).toMatchObject({
+      error: 'datos-invalidos',
+      campos: { name: 'Ya hay un paquete que se llama «paquete 1»' },
+    });
+
+    const preguntas = Array.from({ length: 13 }, (_, i) => ({ question: `¿Pregunta ${i}?`, answer: 'Sí' }));
+    const muchas = await pedir(conAccess, '/api/eventos/preguntas', {
+      method: 'PUT',
+      headers: await conJwt(),
+      body: JSON.stringify(preguntas),
+    });
+    expect(muchas.status).toBe(400);
+    expect(await muchas.json()).toMatchObject({ campos: { preguntas: 'Máximo 12 preguntas' } });
+  });
+
+  it('una lista que no existe responde 404 en español', async () => {
+    const respuesta = await pedir(conAccess, '/api/eventos/listas/postres', {
+      method: 'PUT',
+      headers: await conJwt(),
+      body: '["Pay de queso"]',
+    });
+    expect(respuesta.status).toBe(404);
+    expect(await respuesta.json()).toMatchObject({ mensaje: expect.stringContaining('Esa lista') });
+  });
+
+  it('la página de eventos pide acceso y, sin base, lo dice en español', async () => {
+    expect((await pedir(conAccess, '/eventos')).status).toBe(403);
+    const respuesta = await pedir(conAccess, '/eventos', {
+      headers: { 'cf-access-jwt-assertion': await token() },
+    });
+    expect(respuesta.status).toBe(200);
+    expect(await respuesta.text()).toContain('No pude leer los eventos');
+  });
+});
+
 describe('Worker compilado', () => {
   it('no trae el atajo de desarrollo (ACCESS_BYPASS)', () => {
     const servidor = join(RAIZ, 'dist/server');

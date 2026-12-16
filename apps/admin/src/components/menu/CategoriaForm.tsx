@@ -6,7 +6,7 @@ import { useState, type SubmitEvent } from 'react';
 import type { CategoriaEditable, FotoElegible } from '../../lib/menu';
 import { ErrorDeApi } from '../comun/api';
 import { Campo, Confirmar, MensajeGeneral } from '../comun/Campo';
-import { ElegirFoto, type FotoElegida } from './ElegirFoto';
+import { ElegirFoto, type FotoElegida } from '../comun/ElegirFoto';
 
 export interface DatosCategoria {
   name: string;
@@ -145,7 +145,15 @@ export function CategoriaForm({ categoria, fotos, onGuardar, onBorrar, onCancela
       </fieldset>
 
       {categoria ? (
-        <ElegirFoto fotos={fotos} elegida={foto} error={errores['key']} onElegir={setFoto} />
+        <ElegirFoto
+          titulo="Foto de la pestaña"
+          ayuda="Sale junto a los precios. Sin foto, usa la de la pestaña de al lado."
+          fotos={fotos}
+          elegida={foto}
+          error={errores['key']}
+          conRecorte
+          onElegir={setFoto}
+        />
       ) : (
         <p className="campo__ayuda">La foto de la pestaña se escoge después de crearla.</p>
       )}

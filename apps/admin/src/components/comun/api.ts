@@ -49,3 +49,24 @@ export async function pedir<T>(metodo: Metodo, ruta: string, cuerpo?: unknown): 
   }
   return datos as T;
 }
+
+/**
+ * Un error al guardar, repartido para un formulario: lo de sus campos va junto a cada campo y lo
+ * demás (o el mensaje general) arriba de los botones.
+ */
+export function erroresDeForm(
+  error: unknown,
+  campos: readonly string[],
+): { porCampo: Record<string, string>; general: string } {
+  if (!(error instanceof ErrorDeApi)) {
+    return { porCampo: {}, general: error instanceof Error ? error.message : 'No se pudo guardar.' };
+  }
+  const porCampo: Record<string, string> = {};
+  const otros: string[] = [];
+  for (const [campo, mensaje] of Object.entries(error.campos)) {
+    if (campos.includes(campo)) porCampo[campo] = mensaje;
+    else otros.push(mensaje);
+  }
+  const general = otros.length > 0 ? otros.join(' ') : Object.keys(porCampo).length > 0 ? '' : error.message;
+  return { porCampo, general };
+}

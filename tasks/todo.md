@@ -524,12 +524,44 @@
 **Qué:** editar los nombres y descripciones de los paquetes, la tabla de precios por cantidad y las listas "cada dogo incluye", "en la barra" y "costo extra", más la foto del panel "Incluye" y las preguntas de `/eventos` (ajuste `settings → events`, ver T9).
 
 **Aceptación:**
-- [ ] El cotizador usa los precios nuevos.
-- [ ] Agregar una cantidad (por ejemplo, 250) crea su columna.
+- [x] El cotizador usa los precios nuevos.
+- [x] Agregar una cantidad (por ejemplo, 250) crea su columna.
 
 **Verificar:** E2E.
 
 **Depende de:** T11 · **Archivos:** `components/EventsEditor.tsx`, `pages/api/events/*` · **Tamaño:** M
+
+**Resultado (2026-12-16):**
+- **Pantalla:** `/eventos` del panel, enlazada desde el inicio, con saltos a Precios, Lo que incluye, Texto y ocasiones y Preguntas, y un botón a la página de eventos del sitio.
+  - **Precios:** la misma tabla que ve el cliente (renglones por cantidad, columnas por paquete). Al tocar un renglón se cambian sus precios.
+    - "+ Agregar cantidad" pide cuántos dogos y el precio de cada paquete; vacío quiere decir que ese paquete no se ofrece. Debajo de cada precio sale cuánto queda por dogo, así un cero de más ("$380 c/u") se nota antes de guardar.
+    - "Quitar N dogos" pide confirmación. No deja quitar una cantidad si un paquete se quedaría sin precios.
+  - **Paquetes:** nombre, qué incluye, precio por cantidad y "Lugar en la tabla" (el 1 va a la izquierda en la tabla y arriba en el cotizador). "+ Nuevo paquete" y "Borrar paquete", con confirmación, mientras quede al menos uno. Máximo 6 paquetes y 12 cantidades.
+  - **Listas** ("Cada dogo incluye", "En la barra", "Con costo extra", "Lo que llevamos", "Para qué ocasiones"):
+    - Un renglón por cosa. Enter agrega y ✕ quita; "Cambiar el orden" muestra las flechas, así los renglones quedan anchos en el cel.
+    - No acepta repetidas. Máximo 30. Una lista vacía esconde esa parte de la página.
+  - **Foto del panel "Incluye":** se escoge de las fotos guardadas, o "Sin foto".
+  - **Texto de arriba:** hasta 240 letras.
+  - **Preguntas:** agregar, cambiar, ordenar con flechas y borrar con confirmación. Máximo 12. Sin preguntas, esa parte no sale en la página.
+- **Lo que se comparte con otras pantallas:**
+  - `ElegirFoto` pasó a `components/comun/`.
+  - Los estilos de saltos, fotos, chips y textarea pasaron a `formularios.css`.
+- **Arreglo de paso:** con 4 paquetes, los textos para lector de pantalla de la tabla se salían de la caja deslizable y ensanchaban toda la página en el cel (407 px en una pantalla de 375). Con `position: relative` en la caja, ya solo se desliza la tabla.
+- **API** (`apps/admin/src/lib/eventos.ts`):
+  - `GET /api/eventos`.
+  - `PUT /api/eventos/paquetes`: la tabla completa en su orden. Si alguien más cambió los paquetes mientras tanto, responde 409.
+  - `PUT /api/eventos/listas/:tipo`, `PUT /api/eventos/texto`, `PUT /api/eventos/foto` y `PUT /api/eventos/preguntas`.
+  - Todo responde con los errores por campo en español.
+- **Pruebas:**
+  - 13 contra SQLite con el seed real. Entre ellas, el cotizador (`quoteEvent`) con un precio nuevo, y 250 agregado: sale en las cantidades y cotiza 8,250 / 9,500 / no se ofrece.
+  - 11 de la lógica de la tabla (precios, cantidades, lugar de cada paquete, listas).
+  - 5 de integración contra el Worker compilado: acceso, origen, errores en español, una lista que no existe y la página sin base.
+- **E2E (375×812 y compu, local):**
+  - Agregué 250 dogos (Paquete 1 en $8,250, Paquete 2 en $9,500, Paquete 3 sin ofrecer). En `/eventos` del sitio salió el 250 en el cotizador y como renglón nuevo de la tabla, con "—" en Paquete 3. Con 250 escogido, el Paquete 3 queda desactivado y WhatsApp lleva "Paquete 2 … para 250 dogos, $9,500".
+  - Cambié el Paquete 2 de 100 dogos a $3,990: la tabla del sitio dice "$3,990 · $40 c/u".
+  - Un paquete nuevo en el lugar 1 salió primero, y al borrarlo se fue. El Paquete 3 movido al lugar 1 salió primero en el cotizador y en la tabla.
+  - La lista de la barra, el texto de arriba, la foto y una pregunta salieron en el sitio igual que en el panel, sin errores en la consola.
+  - Datos locales restaurados con el seed.
 
 ### T19 · PWA y pulido del panel en el celular
 **Qué:** manifest e instalación, botones grandes para el pulgar, estados de "guardando" y "guardado", deshacer al borrar y prueba con datos extremos.

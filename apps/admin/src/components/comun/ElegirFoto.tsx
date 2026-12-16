@@ -1,6 +1,6 @@
 /**
- * La foto de una pestaña del menú, escogida entre las fotos ya guardadas.
- * Subir fotos nuevas es otra sección del panel (T13); aquí solo se escoge.
+ * Escoger una de las fotos ya guardadas, o ninguna: la de una pestaña del menú y la del panel
+ * "Cada dogo incluye" de eventos. Subir fotos nuevas es otra sección del panel (T13).
  */
 import { MEDIA_WIDTHS, variantKey } from '@gustito/shared/media';
 import type { FotoElegible } from '../../lib/menu';
@@ -8,22 +8,26 @@ import type { FotoElegible } from '../../lib/menu';
 export type FotoElegida = { key: string; cutout: boolean } | null;
 
 interface Props {
+  titulo: string;
+  ayuda: string;
   fotos: readonly FotoElegible[];
   elegida: FotoElegida;
   error?: string | undefined;
+  /** Ofrecer "Es un recorte sin fondo" (las pestañas del menú). */
+  conRecorte?: boolean;
   onElegir: (foto: FotoElegida) => void;
 }
 
 const MINIATURA = MEDIA_WIDTHS[0];
-const miniatura = (foto: FotoElegible) =>
+export const miniatura = (foto: FotoElegible) =>
   `/media/${foto.width > MINIATURA ? variantKey(foto.key, MINIATURA) : foto.key}`;
 
-export function ElegirFoto({ fotos, elegida, error, onElegir }: Props) {
+export function ElegirFoto({ titulo, ayuda, fotos, elegida, error, conRecorte = false, onElegir }: Props) {
   const guardadaYaNoExiste = elegida !== null && !fotos.some((f) => f.key === elegida.key);
   return (
     <fieldset className="grupo">
-      <legend className="grupo__titulo">Foto de la pestaña</legend>
-      <p className="campo__ayuda">Sale junto a los precios. Sin foto, usa la de la pestaña de al lado.</p>
+      <legend className="grupo__titulo">{titulo}</legend>
+      <p className="campo__ayuda">{ayuda}</p>
       {guardadaYaNoExiste && <p className="campo__error">La foto que tenía ya no está guardada.</p>}
       {error && <p className="campo__error">{error}</p>}
 
@@ -59,7 +63,7 @@ export function ElegirFoto({ fotos, elegida, error, onElegir }: Props) {
         ))}
       </div>
 
-      {elegida && (
+      {conRecorte && elegida && (
         <label className="casilla">
           <input
             type="checkbox"
