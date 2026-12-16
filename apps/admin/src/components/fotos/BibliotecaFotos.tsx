@@ -7,9 +7,20 @@ import { revisarArchivo } from '../../lib/comprimir';
 import type { Biblioteca, UsoDeEspacio } from '../../lib/fotos';
 import { pesoLegible } from '../../lib/peso';
 import { AvisoFlotante, useAviso } from '../comun/AvisoFlotante';
+import { useGuardado } from '../comun/useGuardado';
 import { EditarFoto } from './EditarFoto';
 import { SubirFoto } from './SubirFoto';
 import { urlDeFoto } from './url';
+
+/** La biblioteca sin esa foto, con su espacio ya libre: así se ve mientras se puede deshacer. */
+function sinFoto(biblioteca: Biblioteca, id: number): Biblioteca {
+  const foto = biblioteca.fotos.find((f) => f.id === id);
+  if (!foto) return biblioteca;
+  return {
+    fotos: biblioteca.fotos.filter((f) => f.id !== id),
+    uso: { ...biblioteca.uso, bytes: Math.max(0, biblioteca.uso.bytes - foto.bytes) },
+  };
+}
 
 interface Lote {
   archivos: readonly File[];
@@ -23,6 +34,13 @@ export default function BibliotecaFotos({ inicial }: { inicial: Biblioteca }) {
   const [lote, setLote] = useState<Lote | null>(null);
   const [abierta, setAbierta] = useState<number | null>(null);
   const [aviso, setAviso] = useAviso();
+  // Subir y editar llaman a la API desde su hoja; aquí solo se borra (con "Deshacer") y se aplica
+  // lo que contestan sin lo que está por borrarse.
+  const { borrar, alServidor, mandarPendiente } = useGuardado<Biblioteca>(
+    '/api/fotos',
+    setBiblioteca,
+    setAviso,
+  );
 
   const { fotos, uso } = biblioteca;
   const quedanHoy = Math.max(0, uso.topeDiario - uso.subidasHoy);
@@ -30,6 +48,7 @@ export default function BibliotecaFotos({ inicial }: { inicial: Biblioteca }) {
   const actual = lote?.archivos[lote.indice];
 
   function escoger(entrada: HTMLInputElement) {
+    mandarPendiente();
     const archivos = Array.from(entrada.files ?? []);
     entrada.value = ''; // para poder volver a escoger la misma
     const problemas = archivos.map(revisarArchivo).filter((p): p is string => p !== null);
@@ -87,7 +106,14 @@ export default function BibliotecaFotos({ inicial }: { inicial: Biblioteca }) {
         <ul className="galeria">
           {fotos.map((foto) => (
             <li key={foto.id}>
-              <button type="button" className="galeria__foto" onClick={() => setAbierta(foto.id)}>
+              <button
+                type="button"
+                className="galeria__foto"
+                onClick={() => {
+                  mandarPendiente();
+                  setAbierta(foto.id);
+                }}
+              >
                 <img
                   src={urlDeFoto(foto, 360)}
                   alt=""
@@ -112,7 +138,7 @@ export default function BibliotecaFotos({ inicial }: { inicial: Biblioteca }) {
           total={lote.archivos.length}
           credito={lote.credito}
           onSubida={(nueva, credito) => {
-            setBiblioteca(nueva);
+            alServidor(nueva);
             seguir(lote, true, credito);
           }}
           onSaltar={() => seguir(lote, false)}
@@ -125,9 +151,20 @@ export default function BibliotecaFotos({ inicial }: { inicial: Biblioteca }) {
           key={editando.id}
           foto={editando}
           onListo={(nueva, texto) => {
-            setBiblioteca(nueva);
+            alServidor(nueva);
             setAbierta(null);
             setAviso({ tipo: 'ok', texto });
+          }}
+          onBorrar={() => {
+            const id = editando.id;
+            borrar({
+              antes: biblioteca,
+              quitar: (b) => sinFoto(b, id),
+              metodo: 'DELETE',
+              ruta: `/api/fotos/${id}`,
+              listo: 'Foto borrada',
+            });
+            setAbierta(null);
           }}
           onCerrar={() => setAbierta(null)}
         />

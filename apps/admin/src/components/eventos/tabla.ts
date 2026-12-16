@@ -95,7 +95,7 @@ export function conCantidad(
   });
 }
 
-export const sinCantidad = (paquetes: readonly PaqueteEnTabla[], cantidad: number): PaqueteEnTabla[] =>
+export const sinCantidad = <P extends PaqueteEnTabla>(paquetes: readonly P[], cantidad: number): P[] =>
   paquetes.map((paquete) => ({ ...paquete, prices: sinLas(paquete.prices, [cantidad]) }));
 
 /** Los precios sin esas cantidades. */
@@ -122,7 +122,7 @@ export function conPaquete(
   return [...resto.slice(0, destino), paquete, ...resto.slice(destino)];
 }
 
-export const sinPaquete = (paquetes: readonly PaqueteEnTabla[], indice: number): PaqueteEnTabla[] =>
+export const sinPaquete = <P extends PaqueteEnTabla>(paquetes: readonly P[], indice: number): P[] =>
   paquetes.filter((_, i) => i !== indice);
 
 const mismo = (a: string, b: string) =>

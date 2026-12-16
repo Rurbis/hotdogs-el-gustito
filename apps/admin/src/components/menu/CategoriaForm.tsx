@@ -4,6 +4,7 @@
  */
 import { useState, type SubmitEvent } from 'react';
 import type { CategoriaEditable, FotoElegible } from '../../lib/menu';
+import { MAXIMO_OPCIONES } from '../../lib/topes';
 import { ErrorDeApi } from '../comun/api';
 import { Campo, Confirmar, MensajeGeneral } from '../comun/Campo';
 import { ElegirFoto, type FotoElegida } from '../comun/ElegirFoto';
@@ -121,27 +122,31 @@ export function CategoriaForm({ categoria, fotos, onGuardar, onBorrar, onCancela
             ))}
           </ul>
         )}
-        <div className="agregar-opcion">
-          <Campo id="nueva" etiqueta="Agregar opción" error={errores['extras']}>
-            <input
-              id="nueva"
-              maxLength={40}
-              autoComplete="off"
-              enterKeyHint="enter"
-              value={nueva}
-              onChange={(e) => setNueva(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  agregarOpcion();
-                }
-              }}
-            />
-          </Campo>
-          <button type="button" className="boton boton--claro" onClick={agregarOpcion}>
-            Agregar
-          </button>
-        </div>
+        {opciones.length >= MAXIMO_OPCIONES ? (
+          <p className="campo__ayuda">Ya tiene {MAXIMO_OPCIONES}, el máximo. Quita una para agregar otra.</p>
+        ) : (
+          <div className="agregar-opcion">
+            <Campo id="nueva" etiqueta="Agregar opción" error={errores['extras']}>
+              <input
+                id="nueva"
+                maxLength={40}
+                autoComplete="off"
+                enterKeyHint="enter"
+                value={nueva}
+                onChange={(e) => setNueva(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    agregarOpcion();
+                  }
+                }}
+              />
+            </Campo>
+            <button type="button" className="boton boton--claro" onClick={agregarOpcion}>
+              Agregar
+            </button>
+          </div>
+        )}
       </fieldset>
 
       {categoria ? (
@@ -172,8 +177,8 @@ export function CategoriaForm({ categoria, fotos, onGuardar, onBorrar, onCancela
           texto="Borrar categoría"
           pregunta={
             categoria.items.length > 0
-              ? `¿Borrar «${categoria.name}» y sus ${categoria.items.length} productos? No se puede deshacer.`
-              : `¿Borrar «${categoria.name}»? No se puede deshacer.`
+              ? `¿Borrar «${categoria.name}» y sus ${categoria.items.length} productos?`
+              : `¿Borrar «${categoria.name}»?`
           }
           confirmar="Sí, borrarla"
           onConfirmar={onBorrar}

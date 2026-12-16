@@ -8,7 +8,7 @@ import { formatTime } from '@gustito/shared/schedule';
 import { useState, type SubmitEvent } from 'react';
 import type { EfectoAviso, SucursalDeAviso } from '../../lib/avisos';
 import { ErrorDeApi } from '../comun/api';
-import { Campo, MensajeGeneral } from '../comun/Campo';
+import { Campo, TextoLargo, MensajeGeneral } from '../comun/Campo';
 import { aMinutos } from '../sucursales/semana';
 import {
   efectoEnElEstado,
@@ -283,10 +283,10 @@ export function AvisoNuevo({ hoy, sucursales, onPoner }: Props) {
         ayuda="Arriba ya sale «Hoy» o la fecha: no hace falta escribirla."
         error={errores['message']}
       >
-        <input
+        <TextoLargo
           maxLength={140}
           autoComplete="off"
-          placeholder={efecto === 'none' ? 'Por ejemplo: Estamos en la plaza, frente al kiosco' : undefined}
+          placeholder={efecto === 'none' ? 'Por ejemplo: Estamos en la plaza, frente al kiosco…' : undefined}
           value={mensaje}
           onChange={(ev) => cambiar(() => setMensajeEscrito(ev.target.value))}
         />

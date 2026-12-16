@@ -5,7 +5,8 @@
  */
 import type { EventListKind } from '@gustito/shared';
 import { useState } from 'react';
-import type { EventosEditables, PreguntaEditable } from '../../lib/eventos';
+import type { EventosEditables, PaqueteEditable, PreguntaEditable } from '../../lib/eventos';
+import { formatCantidad } from '@gustito/shared/money';
 import { MAXIMO_CANTIDADES, MAXIMO_PAQUETES, MAXIMO_PREGUNTAS } from '../../lib/topes';
 import { AvisoFlotante, useAviso } from '../comun/AvisoFlotante';
 import { miniatura } from '../comun/ElegirFoto';
@@ -20,7 +21,7 @@ import { ListaForm } from './ListaForm';
 import { PaqueteForm } from './PaqueteForm';
 import { PreguntaForm } from './PreguntaForm';
 import { TablaPrecios } from './TablaPrecios';
-import { cantidadesDe, cuerpoTabla, LISTAS, type PaqueteEnTabla } from './tabla';
+import { cantidadesDe, cuerpoTabla, LISTAS, sinCantidad, type PaqueteEnTabla } from './tabla';
 
 type Abierta =
   | { tipo: 'cantidad'; cantidad: number | null }
@@ -67,7 +68,7 @@ export default function Eventos({ inicial, sitio }: { inicial: EventosEditables;
   const [eventos, setEventos] = useState(inicial);
   const [abierta, setAbierta] = useState<Abierta>(null);
   const [aviso, setAviso] = useAviso();
-  const guardar = useGuardado<EventosEditables>('/api/eventos', setEventos, setAviso);
+  const { guardar, borrar } = useGuardado<EventosEditables>('/api/eventos', setEventos, setAviso);
   const { paquetes, listas, preguntas, fotos } = eventos;
   const cantidades = cantidadesDe(paquetes);
   const foto = fotos.find((f) => f.key === eventos.foto);
@@ -81,6 +82,23 @@ export default function Eventos({ inicial, sitio }: { inicial: EventosEditables;
 
   async function guardarPreguntas(lista: PreguntaEditable[], listo: string) {
     await guardar('PUT', '/api/eventos/preguntas', lista, listo);
+    cerrar();
+  }
+
+  /** Quitar de la tabla también se puede deshacer: `tabla` es la que se manda al acabarse el plazo. */
+  function borrarDeTabla(
+    tabla: PaqueteEnTabla[],
+    quitar: (paquetes: readonly PaqueteEditable[]) => PaqueteEditable[],
+    listo: string,
+  ) {
+    borrar({
+      antes: eventos,
+      quitar: (e) => ({ ...e, paquetes: quitar(e.paquetes) }),
+      metodo: 'PUT',
+      ruta: '/api/eventos/paquetes',
+      cuerpo: cuerpoTabla(tabla),
+      listo,
+    });
     cerrar();
   }
 
@@ -277,7 +295,7 @@ export default function Eventos({ inicial, sitio }: { inicial: EventosEditables;
 
       {abierta?.tipo === 'cantidad' && (
         <Hoja
-          titulo={abierta.cantidad === null ? 'Nueva cantidad' : `${abierta.cantidad} dogos`}
+          titulo={abierta.cantidad === null ? 'Nueva cantidad' : `${formatCantidad(abierta.cantidad)} dogos`}
           onCerrar={cerrar}
         >
           <CantidadForm
@@ -287,10 +305,16 @@ export default function Eventos({ inicial, sitio }: { inicial: EventosEditables;
             onGuardar={(tabla, n) =>
               guardarTabla(
                 tabla,
-                abierta.cantidad === null ? `${n} dogos agregados` : `Precios de ${n} dogos guardados`,
+                abierta.cantidad === null
+                  ? `${formatCantidad(n)} dogos agregados`
+                  : `Precios de ${formatCantidad(n)} dogos guardados`,
               )
             }
-            onQuitar={(tabla) => guardarTabla(tabla, `${abierta.cantidad} dogos quitados`)}
+            onQuitar={async (tabla) => {
+              const n = abierta.cantidad;
+              if (n !== null)
+                borrarDeTabla(tabla, (p) => sinCantidad(p, n), `${formatCantidad(n)} dogos quitados`);
+            }}
           />
         </Hoja>
       )}
@@ -307,9 +331,16 @@ export default function Eventos({ inicial, sitio }: { inicial: EventosEditables;
             onGuardar={(tabla, nombre) =>
               guardarTabla(tabla, abierta.indice === null ? `«${nombre}» agregado` : `«${nombre}» guardado`)
             }
-            onBorrar={(tabla) =>
-              guardarTabla(tabla, `«${paquetes[abierta.indice ?? -1]?.name ?? 'Paquete'}» borrado`)
-            }
+            onBorrar={async (tabla) => {
+              const paquete = paquetes[abierta.indice ?? -1];
+              if (paquete) {
+                borrarDeTabla(
+                  tabla,
+                  (p) => p.filter((x) => x.id !== paquete.id),
+                  `«${paquete.name}» borrado`,
+                );
+              }
+            }}
           />
         </Hoja>
       )}
@@ -369,7 +400,19 @@ export default function Eventos({ inicial, sitio }: { inicial: EventosEditables;
             onGuardar={(lista) =>
               guardarPreguntas(lista, abierta.indice === null ? 'Pregunta agregada' : 'Pregunta guardada')
             }
-            onBorrar={(lista) => guardarPreguntas(lista, 'Pregunta borrada')}
+            onBorrar={async (lista) => {
+              const indice = abierta.indice;
+              if (indice === null) return;
+              borrar({
+                antes: eventos,
+                quitar: (e) => ({ ...e, preguntas: e.preguntas.filter((_, i) => i !== indice) }),
+                metodo: 'PUT',
+                ruta: '/api/eventos/preguntas',
+                cuerpo: lista,
+                listo: 'Pregunta borrada',
+              });
+              cerrar();
+            }}
           />
         </Hoja>
       )}

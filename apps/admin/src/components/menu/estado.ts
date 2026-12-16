@@ -43,6 +43,24 @@ export function cambiarProducto(menu: MenuEditable, producto: ProductoEditable):
   );
 }
 
+/** El menú sin ese producto, como queda en la pantalla mientras se puede deshacer. */
+export function sinProducto(menu: MenuEditable, id: number): MenuEditable {
+  return conCategorias(
+    menu,
+    menu.categorias.map((c) =>
+      c.items.some((i) => i.id === id) ? { ...c, items: c.items.filter((i) => i.id !== id) } : c,
+    ),
+  );
+}
+
+/** El menú sin esa categoría (y sus productos). */
+export function sinCategoria(menu: MenuEditable, id: number): MenuEditable {
+  return conCategorias(
+    menu,
+    menu.categorias.filter((c) => c.id !== id),
+  );
+}
+
 const enOrden = <T extends { id: number }>(lista: readonly T[], ids: readonly number[]): T[] =>
   ids.map((id) => lista.find((x) => x.id === id)).filter((x): x is T => x !== undefined);
 

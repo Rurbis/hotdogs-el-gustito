@@ -25,7 +25,7 @@ export default function Sucursales({ inicial, sitio }: { inicial: SucursalesEdit
   const [estado, setEstado] = useState(inicial);
   const [abierta, setAbierta] = useState<Abierta>(null);
   const [aviso, setAviso] = useAviso();
-  const guardar = useGuardado<SucursalesEditables>('/api/sucursales', setEstado, setAviso);
+  const { guardar, borrar } = useGuardado<SucursalesEditables>('/api/sucursales', setEstado, setAviso);
   const { sucursales } = estado;
   const cerrar = () => setAbierta(null);
 
@@ -130,12 +130,13 @@ export default function Sucursales({ inicial, sitio }: { inicial: SucursalesEdit
                 ? async () => {
                     const actual = abierta.sucursal;
                     if (!actual) return;
-                    await guardar(
-                      'DELETE',
-                      `/api/sucursales/${actual.id}`,
-                      undefined,
-                      `${actual.name}: quitada`,
-                    );
+                    borrar({
+                      antes: estado,
+                      quitar: (e) => ({ sucursales: e.sucursales.filter((s) => s.id !== actual.id) }),
+                      metodo: 'DELETE',
+                      ruta: `/api/sucursales/${actual.id}`,
+                      listo: `${actual.name}: quitada`,
+                    });
                     cerrar();
                   }
                 : null

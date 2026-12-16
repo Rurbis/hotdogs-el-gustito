@@ -2,6 +2,7 @@
 // Eventos: la isla de React edita; aquí solo se lee todo para pintarlo de una vez.
 import { env } from 'cloudflare:workers';
 import Eventos from '../components/eventos/Eventos';
+import NoPudeLeer from '../components/comun/NoPudeLeer.astro';
 import Panel from '../layouts/Panel.astro';
 import { leerEventos, type EventosEditables } from '../lib/eventos';
 import { leerNegocio, type NegocioEditable } from '../lib/negocio';
@@ -17,11 +18,7 @@ try {
 }
 ---
 
-<Panel
-  title="Eventos · Panel"
-  logo={negocio ? `/media/${negocio.logoKey}` : undefined}
-  nombre={negocio?.datos.name}
->
+<Panel title="Eventos · Panel" logoKey={negocio?.logoKey} nombre={negocio?.datos.name}>
   <a class="volver" href="/">
     ← Inicio del panel
   </a>
@@ -29,8 +26,6 @@ try {
   {eventos ? (
     <Eventos client:load inicial={eventos} sitio={env.SITIO_URL} />
   ) : (
-    <p class="cat__aviso" role="alert">
-      No pude leer los eventos. Recarga la página en un momento.
-    </p>
+    <NoPudeLeer que="los eventos" />
   )}
 </Panel>

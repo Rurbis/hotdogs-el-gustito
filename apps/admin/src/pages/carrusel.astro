@@ -2,6 +2,7 @@
 // Fotos del inicio: la isla de React edita; aquí solo se lee el carrusel para pintarlo de una vez.
 import { env } from 'cloudflare:workers';
 import FotosDelInicio from '../components/carrusel/FotosDelInicio';
+import NoPudeLeer from '../components/comun/NoPudeLeer.astro';
 import Panel from '../layouts/Panel.astro';
 import { leerCarrusel, type CarruselEditable } from '../lib/carrusel';
 import '../styles/fotos.css';
@@ -20,11 +21,7 @@ try {
 }
 ---
 
-<Panel
-  title="Fotos del inicio · Panel"
-  logo={negocio.logoKey ? `/media/${negocio.logoKey}` : undefined}
-  nombre={negocio.name}
->
+<Panel title="Fotos del inicio · Panel" logoKey={negocio.logoKey} nombre={negocio.name}>
   <a class="volver" href="/">
     ← Inicio del panel
   </a>
@@ -32,8 +29,6 @@ try {
   {carrusel ? (
     <FotosDelInicio client:load inicial={carrusel} sitio={env.SITIO_URL} />
   ) : (
-    <p class="cat__aviso" role="alert">
-      No pude leer las fotos del inicio. Recarga la página en un momento.
-    </p>
+    <NoPudeLeer que="las fotos del inicio" />
   )}
 </Panel>

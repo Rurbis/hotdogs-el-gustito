@@ -80,4 +80,13 @@ describe('eventMessage', () => {
       '¡Hola, El Gustito! Quiero cotizar un evento: Paquete 2 (lo de la lista + tocino y chorizo) para 60 dogos, $2,350. ¿Tienen fecha disponible?',
     );
   });
+
+  it('escribe las cantidades grandes con coma, como el precio', () => {
+    const message = eventMessage({
+      eventPackage: { name: 'Paquete 1', includes: 'Lo de la lista', prices: { 1000: 33000 } },
+      quantity: 1000,
+      total: 33000,
+    });
+    expect(message).toContain('para 1,000 dogos, $33,000.');
+  });
 });

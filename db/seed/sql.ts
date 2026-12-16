@@ -34,7 +34,7 @@ function sql(value: SqlValue): string {
   return `'${value.replaceAll("'", "''")}'`;
 }
 
-function insert(table: string, row: Record<string, SqlValue>): string {
+export function insert(table: string, row: Record<string, SqlValue>): string {
   const columns = Object.keys(row);
   return `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map((c) => sql(row[c] ?? null)).join(', ')});`;
 }

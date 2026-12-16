@@ -7,7 +7,7 @@
 
 /* Avisos puestos. Al poner o quitar uno se brinca a este título: que no quede bajo la barra. */
 #avisos-puestos {
-  scroll-margin-top: calc(max(10px, env(safe-area-inset-top)) + 84px);
+  scroll-margin-top: 8px;
 }
 .avisos-vacio {
   margin-top: 8px;

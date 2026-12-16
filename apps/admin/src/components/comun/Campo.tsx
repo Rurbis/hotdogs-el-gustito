@@ -2,7 +2,16 @@
  * Piezas de los formularios del panel: campo con etiqueta, ayuda y error, el mensaje general y el
  * botón de borrar que pide confirmación antes de hacer nada.
  */
-import { Children, cloneElement, isValidElement, useState, type ReactElement, type ReactNode } from 'react';
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useState,
+  type ReactElement,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+} from 'react';
+import { pideRecargar } from './api';
 
 interface CampoProps {
   id: string;
@@ -52,12 +61,46 @@ export function Campo({ id, etiqueta, ayuda, error, prefijo, children }: CampoPr
   );
 }
 
+/**
+ * Un texto de un renglón que puede ser largo (una dirección, un aviso, lo que se ve en una foto).
+ * En un campo normal, en el celular solo se ve el principio; este crece hacia abajo con lo escrito
+ * y se lee completo. Por dentro sigue siendo un renglón: Enter guarda el formulario, como en un
+ * campo normal, y si pegan algo con saltos de línea se vuelven espacios.
+ */
+export function TextoLargo({ onChange, onKeyDown, ...resto }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <textarea
+      rows={2}
+      autoComplete="off"
+      {...resto}
+      data-texto-largo=""
+      onChange={(e) => {
+        if (e.target.value.includes('\n')) e.target.value = e.target.value.replace(/\s*\n+\s*/g, ' ');
+        onChange?.(e);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+          e.preventDefault();
+          e.currentTarget.form?.requestSubmit();
+        }
+        onKeyDown?.(e);
+      }}
+    />
+  );
+}
+
+/** El error de todo el formulario. Si pide recargar, trae el botón (el panel instalado no tiene otro). */
 export function MensajeGeneral({ texto }: { texto: string }) {
   if (!texto) return null;
   return (
-    <p className="formulario__error" role="alert">
-      {texto}
-    </p>
+    <div className="formulario__error" role="alert">
+      <p>{texto}</p>
+      {pideRecargar(texto) && (
+        <button type="button" className="boton boton--chico boton--claro" onClick={() => location.reload()}>
+          Recargar
+        </button>
+      )}
+    </div>
   );
 }
 

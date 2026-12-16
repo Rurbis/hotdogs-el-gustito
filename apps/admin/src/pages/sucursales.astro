@@ -2,6 +2,7 @@
 // Sucursales y horario: la isla de React edita; aquí solo se leen para pintarlas de una vez.
 import { env } from 'cloudflare:workers';
 import Sucursales from '../components/sucursales/Sucursales';
+import NoPudeLeer from '../components/comun/NoPudeLeer.astro';
 import Panel from '../layouts/Panel.astro';
 import { leerNegocio, type NegocioEditable } from '../lib/negocio';
 import { leerSucursales, type SucursalesEditables } from '../lib/sucursales';
@@ -17,11 +18,7 @@ try {
 }
 ---
 
-<Panel
-  title="Sucursales y horario · Panel"
-  logo={negocio ? `/media/${negocio.logoKey}` : undefined}
-  nombre={negocio?.datos.name}
->
+<Panel title="Sucursales y horario · Panel" logoKey={negocio?.logoKey} nombre={negocio?.datos.name}>
   <a class="volver" href="/">
     ← Inicio del panel
   </a>
@@ -29,8 +26,6 @@ try {
   {sucursales ? (
     <Sucursales client:load inicial={sucursales} sitio={env.SITIO_URL} />
   ) : (
-    <p class="cat__aviso" role="alert">
-      No pude leer las sucursales. Recarga la página en un momento.
-    </p>
+    <NoPudeLeer que="las sucursales" />
   )}
 </Panel>

@@ -1,7 +1,7 @@
 /**
  * Lo que el dueño escribe de cada foto, igual al subirla que al editarla.
  */
-import { Campo } from '../comun/Campo';
+import { Campo, TextoLargo } from '../comun/Campo';
 
 export interface ValoresFoto {
   alt: string;
@@ -18,8 +18,9 @@ interface Props {
 }
 
 export function CamposFoto({ valores, errores, onCambio, enfocar = false }: Props) {
-  const cambiar = (campo: keyof ValoresFoto) => (evento: { currentTarget: HTMLInputElement }) =>
-    onCambio({ ...valores, [campo]: evento.currentTarget.value });
+  const cambiar =
+    (campo: keyof ValoresFoto) => (evento: { currentTarget: HTMLInputElement | HTMLTextAreaElement }) =>
+      onCambio({ ...valores, [campo]: evento.currentTarget.value });
   return (
     <>
       <Campo
@@ -28,8 +29,7 @@ export function CamposFoto({ valores, errores, onCambio, enfocar = false }: Prop
         ayuda="Lo leen quienes no pueden verla, y Google. Por ejemplo: «Dogo con tocino y papas»."
         error={errores['alt']}
       >
-        <input
-          type="text"
+        <TextoLargo
           value={valores.alt}
           onChange={cambiar('alt')}
           maxLength={200}

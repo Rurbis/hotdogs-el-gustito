@@ -48,6 +48,10 @@
   background: var(--crema);
   text-align: left;
 }
+/* Un nombre de paquete largo se reparte en 3 o 4 renglones, no en una tira de 6. */
+.tabla-precios thead th:not(:first-child) {
+  min-width: 8.5em;
+}
 .tabla-precios thead th {
   padding-top: 12px;
   color: var(--cafe-suave);

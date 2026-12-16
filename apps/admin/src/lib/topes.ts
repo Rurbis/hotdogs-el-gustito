@@ -3,6 +3,9 @@
  * puede usar sin cargar el código del servidor.
  */
 
+/** Menú: opciones de una pestaña, como las salsas del boneless (el mismo tope que `extrasSchema`). */
+export const MAXIMO_OPCIONES = 30;
+
 /** Eventos: paquetes (columnas de la tabla) y cantidades de dogos distintas (renglones). */
 export const MAXIMO_PAQUETES = 6;
 export const MAXIMO_CANTIDADES = 12;

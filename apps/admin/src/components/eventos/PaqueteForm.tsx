@@ -2,10 +2,11 @@
  * Un paquete: su nombre, lo que incluye, su precio para cada cantidad de dogos y su lugar en la
  * tabla. Lo que se guarda es la tabla completa con este paquete puesto (ver conPaquete).
  */
+import { formatCantidad } from '@gustito/shared/money';
 import { useState, type SubmitEvent } from 'react';
 import type { PaqueteEditable } from '../../lib/eventos';
 import { erroresDeForm } from '../comun/api';
-import { Campo, Confirmar, MensajeGeneral } from '../comun/Campo';
+import { Campo, Confirmar, MensajeGeneral, TextoLargo } from '../comun/Campo';
 import {
   cantidadesDe,
   conPaquete,
@@ -100,7 +101,7 @@ export function PaqueteForm({ paquetes, indice, onGuardar, onBorrar, onCancelar 
         ayuda="Sale junto al nombre. Por ejemplo: Lo de la lista + tocino y chorizo"
         error={errores['includes']}
       >
-        <input
+        <TextoLargo
           maxLength={120}
           autoComplete="off"
           value={incluye}
@@ -119,7 +120,7 @@ export function PaqueteForm({ paquetes, indice, onGuardar, onBorrar, onCancelar 
             <Campo
               key={n}
               id={`precio-${n}`}
-              etiqueta={`${n} dogos`}
+              etiqueta={`${formatCantidad(n)} dogos`}
               prefijo="$"
               ayuda={porDogo(precios[n] ?? '', n) || 'No se ofrece'}
               error={errores[`precio-${n}`]}

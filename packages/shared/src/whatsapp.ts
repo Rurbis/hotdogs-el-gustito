@@ -1,4 +1,4 @@
-import { formatPesos } from './money.ts';
+import { formatCantidad, formatPesos } from './money.ts';
 import type { EventQuote } from './quote.ts';
 
 const GREETING = '¡Hola, El Gustito!';
@@ -34,5 +34,5 @@ export function deliveryMessage(): string {
 }
 
 export function eventMessage({ eventPackage, quantity, total }: EventQuote): string {
-  return `${GREETING} Quiero cotizar un evento: ${eventPackage.name} (${eventPackage.includes.toLowerCase()}) para ${quantity} dogos, ${formatPesos(total)}. ¿Tienen fecha disponible?`;
+  return `${GREETING} Quiero cotizar un evento: ${eventPackage.name} (${eventPackage.includes.toLowerCase()}) para ${formatCantidad(quantity)} dogos, ${formatPesos(total)}. ¿Tienen fecha disponible?`;
 }

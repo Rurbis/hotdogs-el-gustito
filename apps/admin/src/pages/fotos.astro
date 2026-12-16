@@ -3,6 +3,7 @@
 import { env } from 'cloudflare:workers';
 import { getLocalTime } from '@gustito/shared';
 import BibliotecaFotos from '../components/fotos/BibliotecaFotos';
+import NoPudeLeer from '../components/comun/NoPudeLeer.astro';
 import Panel from '../layouts/Panel.astro';
 import { leerBiblioteca, type Biblioteca } from '../lib/fotos';
 import '../styles/fotos.css';
@@ -20,20 +21,10 @@ try {
 }
 ---
 
-<Panel
-  title="Fotos · Panel"
-  logo={negocio.logoKey ? `/media/${negocio.logoKey}` : undefined}
-  nombre={negocio.name}
->
+<Panel title="Fotos · Panel" logoKey={negocio.logoKey} nombre={negocio.name}>
   <a class="volver" href="/">
     ← Inicio del panel
   </a>
   <h1 class="pagina__titulo">Fotos</h1>
-  {biblioteca ? (
-    <BibliotecaFotos client:load inicial={biblioteca} />
-  ) : (
-    <p class="cat__aviso" role="alert">
-      No pude leer las fotos. Recarga la página en un momento.
-    </p>
-  )}
+  {biblioteca ? <BibliotecaFotos client:load inicial={biblioteca} /> : <NoPudeLeer que="las fotos" />}
 </Panel>

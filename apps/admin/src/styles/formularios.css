@@ -21,6 +21,16 @@
   border-radius: 14px;
   background: var(--crema-2);
 }
+.no-pude-leer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.no-pude-leer p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
 
 /* Tarjeta de una sección (una categoría del menú, una parte de las fotos del inicio) */
 .cat {
@@ -29,7 +39,6 @@
   border-radius: var(--radio);
   background: var(--papel);
   box-shadow: var(--sombra-chica);
-  scroll-margin-top: calc(max(10px, env(safe-area-inset-top)) + 140px);
 }
 .cat__cabeza {
   display: flex;
@@ -90,6 +99,8 @@
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  /* Lo enfocado no queda bajo el título pegado de la hoja (hasta de tres renglones). */
+  scroll-padding-top: 112px;
   border: 0;
   border-radius: var(--radio);
   background: var(--papel);
@@ -209,6 +220,13 @@ textarea.campo__control {
   font: 600 1.1rem/1.4 var(--f-texto);
   resize: vertical;
 }
+/* Texto largo de un renglón (TextoLargo): crece con lo escrito. Donde el navegador aún no sabe
+   crecer solo, se queda en dos renglones con su barrita. */
+textarea.campo__control[data-texto-largo] {
+  min-height: 52px;
+  field-sizing: content;
+  resize: none;
+}
 .campo__caja--prefijo .campo__control {
   padding-left: 6px;
   font-size: 1.35rem;
@@ -229,11 +247,19 @@ textarea.campo__control {
   font-weight: 800;
 }
 .formulario__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
   padding: 12px 14px;
   border-radius: 14px;
   background: #fde3dc;
   color: #8a1f0a;
   font-weight: 700;
+}
+.formulario__error p {
+  flex: 1 1 14rem;
+  margin: 0;
 }
 .formulario__acciones {
   display: grid;
@@ -343,8 +369,51 @@ textarea.campo__control {
   box-shadow: var(--sombra-chica);
   pointer-events: auto;
 }
-.aviso-flotante__texto--ok {
+.aviso-flotante__texto--ok,
+.aviso-flotante__texto--guardando {
   padding-right: 18px;
+}
+.aviso-flotante__texto:has(button) {
+  padding-right: 8px;
+}
+/* Si el texto no cabe junto a los botones, los botones bajan a su renglón (a la derecha) en vez de
+   dejar el texto en una columna angosta. */
+.aviso-flotante__texto:has(button) {
+  flex-wrap: wrap;
+}
+.aviso-flotante__mensaje {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.aviso-flotante__icono {
+  display: inline-block;
+  margin-right: 4px;
+}
+.aviso-flotante__botones {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+/* "Deshacer" y "Recargar": a la mano del pulgar, en mostaza como los botones de guardar. */
+.aviso-flotante__accion {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--mostaza);
+  color: var(--cafe);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.aviso-flotante__accion:active {
+  transform: translateY(1px);
+}
+.aviso-flotante__texto--guardando {
+  background: var(--cafe-suave);
 }
 .aviso-flotante__texto--error {
   background: #8a1f0a;
@@ -362,6 +431,14 @@ textarea.campo__control {
 @media (prefers-reduced-motion: no-preference) {
   .aviso-flotante__texto {
     animation: hoja-sube 0.2s ease-out;
+  }
+  .aviso-flotante__texto--guardando .aviso-flotante__icono {
+    animation: guardando 1s ease-in-out infinite alternate;
+  }
+}
+@keyframes guardando {
+  from {
+    opacity: 0.35;
   }
 }
 
@@ -383,12 +460,17 @@ textarea.campo__control {
 .saltos::-webkit-scrollbar {
   display: none;
 }
+/* Un nombre largo se corta con "…" para que se vean las demás pestañas; completo sale en su
+   título, justo abajo. */
 .salto {
-  display: inline-flex;
   flex: none;
-  align-items: center;
+  max-width: 70vw;
   min-height: 44px;
   padding: 0 16px;
+  overflow: hidden;
+  line-height: 44px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   border-radius: 999px;
   background: var(--crema-2);
   font-weight: 800;

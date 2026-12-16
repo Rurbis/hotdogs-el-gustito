@@ -27,7 +27,6 @@ const sucursales = (content?.locations ?? []).map((location) => {
       : describeStatus(estado);
   return { nombre: location.name, estado: estado.kind, texto };
 });
-const logo = content ? `/media/${content.business.logoKey}` : undefined;
 
 // Las secciones del panel, en el orden en que más se usan. Cada una se vuelve enlace cuando
 // queda lista (T12–T18); mientras, se ven pero no se pueden abrir.
@@ -70,7 +69,7 @@ const secciones: { titulo: string; texto: string; href?: string }[] = [
 ];
 ---
 
-<Panel title="Panel · El Gustito" logo={logo} nombre={content?.business.name}>
+<Panel title="Panel · El Gustito" logoKey={content?.business.logoKey} nombre={content?.business.name}>
   <h1 class="saludo">¿Qué cambiamos hoy?</h1>
   <p class="quien">
     Entraste como <strong>{Astro.locals.usuario.email}</strong>
@@ -80,7 +79,12 @@ const secciones: { titulo: string; texto: string; href?: string }[] = [
     <h2 id="ahora-titulo" class="tarjeta__titulo">
       Tu página ahorita
     </h2>
-    {content ? (
+    {content && sucursales.length === 0 ? (
+      <p class="aviso">
+        Ninguna sucursal sale en tu página ahorita. Revísalas en{' '}
+        <a href="/sucursales">Sucursales y horario</a>.
+      </p>
+    ) : content ? (
       <ul class="estados">
         {sucursales.map((sucursal) => (
           <li class="estado">

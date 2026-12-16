@@ -2,6 +2,7 @@
  * Una cantidad de dogos con el precio de cada paquete. Nueva (250) crea su opción en el cotizador y su
  * fila en /eventos; si se cambia el número, sus precios se pasan al nuevo.
  */
+import { formatCantidad } from '@gustito/shared/money';
 import { useState, type SubmitEvent } from 'react';
 import type { PaqueteEditable } from '../../lib/eventos';
 import { erroresDeForm } from '../comun/api';
@@ -135,8 +136,8 @@ export function CantidadForm({ paquetes, cantidad, onGuardar, onQuitar, onCancel
         {cantidad !== null &&
           (sinQuitar.length === 0 ? (
             <Confirmar
-              texto={`Quitar ${cantidad} dogos`}
-              pregunta={`¿Quitar ${cantidad} dogos? Sale de la tabla y del cotizador.`}
+              texto={`Quitar ${formatCantidad(cantidad)} dogos`}
+              pregunta={`¿Quitar ${formatCantidad(cantidad)} dogos? Sale de la tabla y del cotizador.`}
               confirmar="Sí, quitarla"
               onConfirmar={() => onQuitar(sinCantidad(paquetes, cantidad))}
               onError={setGeneral}

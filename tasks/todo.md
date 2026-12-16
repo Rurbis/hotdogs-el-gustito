@@ -567,13 +567,61 @@
 **Qué:** manifest e instalación, botones grandes para el pulgar, estados de "guardando" y "guardado", deshacer al borrar y prueba con datos extremos.
 
 **Aceptación:**
-- [ ] Se instala en Android y iOS.
-- [ ] `break-ui` no encuentra roturas.
-- [ ] Accesibilidad ≥ 95.
+- [x] Se instala en Android y iOS. *(Chrome no encuentra errores de instalación; la prueba en un cel de verdad queda para el punto de control F3.)*
+- [x] `break-ui` no encuentra roturas.
+- [x] Accesibilidad ≥ 95.
 
 **Verificar:** Lighthouse del panel; E2E completo.
 
 **Depende de:** T12–T18 · **Archivos:** `apps/admin/public/manifest.webmanifest`, estilos · **Tamaño:** S · **Skills:** `break-ui`, `web-design-guidelines`
+
+**Resultado (2026-12-16):**
+- **Instalar el panel como app:**
+  - El manifest es la ruta `pages/manifest.webmanifest.ts`, no un archivo fijo. Así lleva el nombre del negocio ("Panel de …") y el logo que el dueño subió (íconos de 180 y 512).
+  - Abre sin la barra del navegador y trae atajos a Avisos, Menú y Eventos.
+  - Va detrás de Access como todo el panel. El layout lo pide con la sesión (`crossorigin="use-credentials"`); sin eso, Access lo mandaría a iniciar sesión.
+  - Para iPhone: `apple-touch-icon` de 180, las etiquetas de app y `theme-color`.
+  - Sin service worker, a propósito: no hay nada útil sin internet, y uno con caché podría enseñar precios viejos o estorbarle a Access.
+  - Chrome (`Page.getInstallabilityErrors`) no encuentra ningún error de instalación.
+- **Guardando y guardado** (`components/comun/useGuardado.ts`):
+  - Los cambios se mandan en fila, uno tras otro. "Guardando…" solo aparece si tarda más de 0.7 s, y luego sale "✓ … guardado".
+  - Si algo falla, el aviso dice qué pasó y ofrece "Recargar". Las llamadas se rinden a los 30 s (a los 120 s si suben una foto).
+  - Si una pantalla no puede leer sus datos, lo dice y ofrece "Recargar" (`NoPudeLeer.astro`).
+- **Deshacer al borrar** (preguntar y además deshacer, como se pidió):
+  - Primero pide confirmar. Luego lo quita de la pantalla y ofrece "Deshacer" durante 8 s; el servidor solo recibe el borrado al terminar ese tiempo.
+  - Si se hace otro cambio antes, primero se manda el borrado pendiente. Si se sale de la página, se manda igual (`keepalive`).
+  - Funciona en avisos, sucursales, productos, categorías, paquetes, cantidades, preguntas y fotos.
+- **Botones para el pulgar:** revisé cada botón, campo y enlace de las 8 pantallas y sus hojas: todos miden 44 px o más. Lo único más chico es un enlace dentro de un párrafo, que está bien para texto.
+- **Datos extremos (`break-ui`):**
+  - `npm run seed -- --peor-caso` carga en la base local datos al límite de cada esquema: nombres largos, un URL pegado como dirección, 30 salsas, precios de $0 y $99,999, 1,000 dogos, 6 avisos, 12 preguntas, 15 fotos y el almacenamiento casi lleno. Con `--remote` se niega: nunca va a Cloudflare.
+  - Probado a 320 y 375 px, y con la letra al 130 %. Arreglé:
+    - "Salir" se salía de la pantalla con un nombre largo.
+    - Una categoría de 40 letras tapaba los demás saltos; ahora se corta con "…".
+    - Un URL pegado como dirección ensanchaba la página.
+    - La vista previa de la pestaña en `/negocio` desbordaba.
+    - Los textos largos (aviso, descripción, qué incluye, pregunta, texto de la foto, dirección, referencia, nota del horario, búsqueda del mapa) eran de un renglón; ahora crecen al escribir y Enter guarda.
+    - Al llegar a 30 opciones, la categoría lo dice en vez de dejar agregar una que el servidor rechaza.
+    - Las cantidades grandes salen como "1,000" en el panel, el sitio y el mensaje de WhatsApp (`formatCantidad`).
+    - Con todas las sucursales ocultas, el inicio del panel lo dice en vez de enseñar una caja vacía.
+  - No hay mensaje para "cero paquetes" ni "cero sucursales": la API no deja llegar ahí.
+- **Revisión con `web-design-guidelines`:**
+  - Enlace "Saltar al contenido".
+  - Lo enfocado ya no queda bajo la barra pegada, ni bajo el título de la hoja.
+  - El botón responde al primer toque (sin la espera del doble toque) y los botones tienen efecto al pasar el mouse.
+  - Al guardar con errores, el foco va al primer campo marcado.
+  - Si se escribió algo en una hoja y se cierra o recarga la página, el navegador pregunta antes.
+- **Lighthouse 13.8.0 (celular), accesibilidad:** 100 en las 8 pantallas.
+- **Pruebas:**
+  - 3 de integración del manifest: sin sesión no se entrega (403); con sesión es instalable aun sin base; el panel lo pide con la sesión.
+  - El peor caso entra a la base y el sitio lo lee.
+  - `formatCantidad`, y el mensaje de WhatsApp con 1,000 dogos.
+  - Panel: 259 pruebas. Todo el repo: 383. Lint y tipos limpios.
+- **E2E (375×812, local, panel → sitio):**
+  - Puse un aviso y salió en la página. Al quitarlo con "Deshacer", siguió en la página 9 s después. Quitado sin deshacer, desapareció.
+  - El Sencillo a $47 salió en el menú del sitio.
+  - San Javier oculta desapareció de la página y volvió al mostrarla.
+  - El Paquete 1 de 60 dogos a $2,210 salió en el cotizador.
+  - Fotos, Fotos del inicio, Logo y datos e Inicio abren sin errores en la consola. Datos locales restaurados con el seed.
 
 ### ✅ Punto de control F3: tu amigo prueba el panel
 - [ ] Todo lo de D11 se edita desde el panel.

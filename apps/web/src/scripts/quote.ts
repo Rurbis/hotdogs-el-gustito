@@ -3,7 +3,7 @@
  * y el botón "¡Aparta tu fecha!" lleva a WhatsApp con el paquete, la cantidad y el total.
  * Los paquetes llegan en data-paquetes, tal como salen de D1.
  */
-import { formatPesos } from '@gustito/shared/money';
+import { formatCantidad, formatPesos } from '@gustito/shared/money';
 import { pricePerDog, quoteEvent, type EventPackage, type EventQuote } from '@gustito/shared/quote';
 import { eventMessage, whatsappLink } from '@gustito/shared/whatsapp';
 
@@ -65,9 +65,10 @@ export function iniciarCotizador(form: HTMLFormElement) {
     const cotizacion: EventQuote | null = paquete ? quoteEvent(paquete, cantidad) : null;
     if (!cotizacion) return;
 
-    if (detalle) detalle.textContent = `${cantidad} dogos · ${formatPesos(pricePerDog(cotizacion))} c/u`;
+    if (detalle)
+      detalle.textContent = `${formatCantidad(cantidad)} dogos · ${formatPesos(pricePerDog(cotizacion))} c/u`;
     if (anuncio)
-      anuncio.textContent = `Tu evento: ${formatPesos(cotizacion.total)} por ${cantidad} dogos con el ${paquete?.name}.`;
+      anuncio.textContent = `Tu evento: ${formatPesos(cotizacion.total)} por ${formatCantidad(cantidad)} dogos con el ${paquete?.name}.`;
     if (aparta) aparta.href = whatsappLink(telefono, eventMessage(cotizacion));
 
     if (!animar) return pintar(cotizacion.total);

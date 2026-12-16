@@ -6,6 +6,7 @@ import {
   allQuantities,
   defaultQuantity,
   eventMessage,
+  formatCantidad,
   formatPesos,
   mediaSrcset,
   pricePerDog,
@@ -110,7 +111,7 @@ const foto = media.find((m) => m.kind === 'photo' && m.r2Key === eventSettings.p
             {cantidades.map((n) => (
               <label class="opcion">
                 <input type="radio" name="cantidad" value={n} checked={n === cantidad} />
-                <span class="num">{n}</span>
+                <span class="num">{formatCantidad(n)}</span>
               </label>
             ))}
           </div>
@@ -147,11 +148,11 @@ const foto = media.find((m) => m.kind === 'photo' && m.r2Key === eventSettings.p
           <small>Tu evento</small>
           <strong data-total>{formatPesos(cotizacion.total)}</strong>
           <span data-detalle>
-            {cotizacion.quantity} dogos · {formatPesos(pricePerDog(cotizacion))} c/u
+            {formatCantidad(cotizacion.quantity)} dogos · {formatPesos(pricePerDog(cotizacion))} c/u
           </span>
         </p>
         <p class="sr" aria-live="polite" data-anuncio>
-          Tu evento: {formatPesos(cotizacion.total)} por {cotizacion.quantity} dogos con el{' '}
+          Tu evento: {formatPesos(cotizacion.total)} por {formatCantidad(cotizacion.quantity)} dogos con el{' '}
           {cotizacion.eventPackage.name}.
         </p>
         <a class="aparta" data-rev="sube" style="--i:2" href={aparta} target="_blank" rel="noopener">

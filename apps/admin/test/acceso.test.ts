@@ -658,6 +658,40 @@ describe('API de eventos', () => {
   });
 });
 
+describe('instalar el panel (manifest)', () => {
+  it('sin JWT no se entrega (403): ni el nombre del negocio sale sin sesión', async () => {
+    const respuesta = await pedir(conAccess, '/manifest.webmanifest');
+    expect(respuesta.status).toBe(403);
+    expect(await respuesta.text()).not.toContain('"display"');
+  });
+
+  it('con JWT es un manifest instalable, aun sin base (sin logo)', async () => {
+    const respuesta = await pedir(conAccess, '/manifest.webmanifest', {
+      headers: { 'cf-access-jwt-assertion': await token() },
+    });
+    expect(respuesta.status).toBe(200);
+    expect(respuesta.headers.get('content-type')).toBe('application/manifest+json');
+    expect(respuesta.headers.get('cache-control')).toBe('no-store');
+    const manifest = (await respuesta.json()) as { shortcuts: { url: string }[] };
+    expect(manifest).toMatchObject({
+      name: 'Panel de El Gustito',
+      start_url: '/',
+      scope: '/',
+      display: 'standalone',
+      lang: 'es-MX',
+      icons: [],
+    });
+    expect(manifest.shortcuts.map((atajo) => atajo.url)).toEqual(['/avisos', '/menu', '/eventos']);
+  });
+
+  it('el panel lo pide con la sesión de Access (crossorigin="use-credentials")', async () => {
+    const html = await (
+      await pedir(conAccess, '/', { headers: { 'cf-access-jwt-assertion': await token() } })
+    ).text();
+    expect(html).toMatch(/<link[^>]*rel="manifest"[^>]*crossorigin="use-credentials"/);
+  });
+});
+
 describe('Worker compilado', () => {
   it('no trae el atajo de desarrollo (ACCESS_BYPASS)', () => {
     const servidor = join(RAIZ, 'dist/server');

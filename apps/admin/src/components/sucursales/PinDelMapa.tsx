@@ -5,7 +5,7 @@
 import { mapaEmbebido, puntoDeLink, type Punto } from '@gustito/shared/maps-link';
 import { useState } from 'react';
 import { ErrorDeApi, pedir } from '../comun/api';
-import { Campo } from '../comun/Campo';
+import { Campo, TextoLargo } from '../comun/Campo';
 
 interface Props {
   pin: Punto | null;
@@ -121,7 +121,7 @@ export function PinDelMapa({ pin, busqueda, busquedaSugerida, onPin, onBusqueda,
           etiqueta="Sin pin, el mapa busca"
           ayuda="Si lo dejas vacío, busca la dirección. Sirve el nombre de un negocio de al lado."
         >
-          <input
+          <TextoLargo
             autoComplete="off"
             maxLength={200}
             placeholder={busquedaSugerida}

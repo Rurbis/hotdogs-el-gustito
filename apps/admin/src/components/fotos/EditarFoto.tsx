@@ -13,12 +13,14 @@ import { urlDeFoto } from './url';
 interface Props {
   foto: FotoGuardada;
   onListo: (biblioteca: Biblioteca, aviso: string) => void;
+  /** Se quita al instante y se puede deshacer (BibliotecaFotos). */
+  onBorrar: () => void;
   onCerrar: () => void;
 }
 
 const lista = new Intl.ListFormat('es-MX', { style: 'long', type: 'conjunction' });
 
-export function EditarFoto({ foto, onListo, onCerrar }: Props) {
+export function EditarFoto({ foto, onListo, onBorrar, onCerrar }: Props) {
   const [valores, setValores] = useState({
     alt: foto.alt,
     caption: foto.caption ?? '',
@@ -76,15 +78,9 @@ export function EditarFoto({ foto, onListo, onCerrar }: Props) {
 
         <Confirmar
           texto="Borrar foto"
-          pregunta={
-            foto.usos.length > 0
-              ? `¿Borrarla? También se quita de: ${usos}. No se puede deshacer.`
-              : '¿Borrar esta foto? No se puede deshacer.'
-          }
+          pregunta={foto.usos.length > 0 ? `¿Borrarla? También se quita de: ${usos}.` : '¿Borrar esta foto?'}
           confirmar="Sí, borrar"
-          onConfirmar={async () =>
-            onListo(await pedir<Biblioteca>('DELETE', `/api/fotos/${foto.id}`), 'Foto borrada')
-          }
+          onConfirmar={async () => onBorrar()}
           onError={setGeneral}
         />
       </form>

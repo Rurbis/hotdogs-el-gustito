@@ -29,6 +29,27 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   color-scheme: light;
+  /* Lo enfocado (o el título al que brinca un enlace) no queda tapado por la barra café pegada. */
+  scroll-padding-top: calc(max(10px, env(safe-area-inset-top)) + 76px);
+  -webkit-tap-highlight-color: rgb(74 16 3 / 0.12);
+}
+/* El menú y eventos tienen además la tira de saltos pegada debajo de la barra. */
+html:has(.saltos) {
+  scroll-padding-top: calc(max(10px, env(safe-area-inset-top)) + 142px);
+}
+/* Sin la espera del doble toque para hacer zoom: el botón responde al primer toque. */
+a,
+button,
+input,
+label,
+select,
+textarea {
+  touch-action: manipulation;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 body {
   margin: 0;
@@ -65,6 +86,22 @@ a {
   outline: 3px solid var(--cafe);
   outline-offset: 3px;
 }
+/* "Saltar al contenido": invisible hasta que llega el foco con el teclado. */
+.ir-al-contenido {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 20;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--mostaza);
+  color: var(--cafe);
+  font-weight: 800;
+  transform: translateY(-200%);
+}
+.ir-al-contenido:focus-visible {
+  transform: none;
+}
 .sr {
   position: absolute;
   width: 1px;
@@ -92,6 +129,12 @@ a {
   transition:
     transform 0.12s ease-out,
     box-shadow 0.12s ease-out;
+}
+@media (hover: hover) {
+  .boton:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--cafe);
+  }
 }
 .boton:active {
   transform: translateY(3px);

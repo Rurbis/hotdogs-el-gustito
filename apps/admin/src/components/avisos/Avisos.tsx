@@ -14,7 +14,7 @@ import { conPunto, fechaConDia, queHace } from './textos';
 export default function Avisos({ inicial, sitio }: { inicial: AvisosEditables; sitio: string }) {
   const [estado, setEstado] = useState(inicial);
   const [aviso, setAviso] = useAviso();
-  const guardar = useGuardado<AvisosEditables>('/api/avisos', setEstado, setAviso);
+  const { guardar, borrar } = useGuardado<AvisosEditables>('/api/avisos', setEstado, setAviso);
   const titulo = useRef<HTMLHeadingElement>(null);
   const { hoy, avisos, sucursales } = estado;
   const varias = sucursales.length > 1;
@@ -51,7 +51,13 @@ export default function Avisos({ inicial, sitio }: { inicial: AvisosEditables; s
                 hoy={hoy}
                 varias={varias}
                 onQuitar={async () => {
-                  await guardar('DELETE', `/api/avisos/${a.id}`, undefined, 'Aviso quitado');
+                  borrar({
+                    antes: estado,
+                    quitar: (e) => ({ ...e, avisos: e.avisos.filter((otro) => otro.id !== a.id) }),
+                    metodo: 'DELETE',
+                    ruta: `/api/avisos/${a.id}`,
+                    listo: 'Aviso quitado',
+                  });
                   irALaLista();
                 }}
                 onError={(texto) => setAviso({ tipo: 'error', texto })}

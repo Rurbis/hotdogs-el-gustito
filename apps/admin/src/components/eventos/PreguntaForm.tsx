@@ -5,7 +5,7 @@
 import { useState, type SubmitEvent } from 'react';
 import type { PreguntaEditable } from '../../lib/eventos';
 import { erroresDeForm } from '../comun/api';
-import { Campo, Confirmar, MensajeGeneral } from '../comun/Campo';
+import { Campo, Confirmar, MensajeGeneral, TextoLargo } from '../comun/Campo';
 
 interface Props {
   preguntas: readonly PreguntaEditable[];
@@ -55,7 +55,7 @@ export function PreguntaForm({ preguntas, indice, onGuardar, onBorrar, onCancela
         ayuda="Como te la hacen por WhatsApp. Por ejemplo: ¿Cuánto es de anticipo?"
         error={errores['question']}
       >
-        <input
+        <TextoLargo
           maxLength={120}
           autoComplete="off"
           value={pregunta}

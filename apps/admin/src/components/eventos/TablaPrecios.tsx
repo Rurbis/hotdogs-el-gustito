@@ -2,7 +2,7 @@
  * La tabla de precios como sale en /eventos: una fila por cantidad de dogos y una columna por
  * paquete. Se toca la fila (o su cantidad, con teclado) para cambiar sus precios.
  */
-import { formatPesos } from '@gustito/shared/money';
+import { formatCantidad, formatPesos } from '@gustito/shared/money';
 import type { PaqueteEditable } from '../../lib/eventos';
 import { cantidadesDe } from './tabla';
 
@@ -35,7 +35,7 @@ export function TablaPrecios({ paquetes, onCantidad }: Props) {
             <tr key={cantidad} onClick={() => onCantidad(cantidad)}>
               <th scope="row">
                 <button type="button" className="tabla-precios__cantidad">
-                  {cantidad}
+                  {formatCantidad(cantidad)}
                   <span className="sr"> dogos: cambiar precios</span>
                 </button>
               </th>

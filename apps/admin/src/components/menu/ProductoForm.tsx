@@ -5,7 +5,7 @@ import { useState, type SubmitEvent } from 'react';
 import type { ProductoEditable } from '../../lib/menu';
 import { ErrorDeApi } from '../comun/api';
 import { leerPrecio } from './estado';
-import { Campo, Confirmar, MensajeGeneral } from '../comun/Campo';
+import { Campo, Confirmar, MensajeGeneral, TextoLargo } from '../comun/Campo';
 
 export interface DatosProducto {
   name: string;
@@ -121,7 +121,7 @@ export function ProductoForm({ producto, conPapas, onGuardar, onBorrar, onCancel
         ayuda="Por ejemplo: Winies, lechuga y tomate."
         error={errores['description']}
       >
-        <input
+        <TextoLargo
           id="descripcion"
           maxLength={120}
           autoComplete="off"
@@ -150,7 +150,7 @@ export function ProductoForm({ producto, conPapas, onGuardar, onBorrar, onCancel
       {onBorrar && producto && (
         <Confirmar
           texto="Borrar producto"
-          pregunta={`¿Borrar «${producto.name}» del menú? No se puede deshacer.`}
+          pregunta={`¿Borrar «${producto.name}» del menú?`}
           confirmar="Sí, borrarlo"
           onConfirmar={onBorrar}
           onError={setGeneral}

@@ -2,6 +2,7 @@
 // Menú y precios: la isla de React edita; aquí solo se lee el menú para pintarlo de una vez.
 import { env } from 'cloudflare:workers';
 import MenuEditor from '../components/menu/MenuEditor';
+import NoPudeLeer from '../components/comun/NoPudeLeer.astro';
 import Panel from '../layouts/Panel.astro';
 import { leerMenuEditable, type MenuEditable } from '../lib/menu';
 import '../styles/menu.css';
@@ -19,20 +20,10 @@ try {
 }
 ---
 
-<Panel
-  title="Menú y precios · Panel"
-  logo={negocio.logoKey ? `/media/${negocio.logoKey}` : undefined}
-  nombre={negocio.name}
->
+<Panel title="Menú y precios · Panel" logoKey={negocio.logoKey} nombre={negocio.name}>
   <a class="volver" href="/">
     ← Inicio del panel
   </a>
   <h1 class="pagina__titulo">Menú y precios</h1>
-  {menu ? (
-    <MenuEditor client:load inicial={menu} sitio={env.SITIO_URL} />
-  ) : (
-    <p class="cat__aviso" role="alert">
-      No pude leer el menú. Recarga la página en un momento.
-    </p>
-  )}
+  {menu ? <MenuEditor client:load inicial={menu} sitio={env.SITIO_URL} /> : <NoPudeLeer que="el menú" />}
 </Panel>

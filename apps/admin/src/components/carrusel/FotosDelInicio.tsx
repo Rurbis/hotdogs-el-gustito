@@ -17,7 +17,7 @@ export default function FotosDelInicio({ inicial, sitio }: { inicial: CarruselEd
   const [carrusel, setCarrusel] = useState(inicial);
   const [agregando, setAgregando] = useState(false);
   const [aviso, setAviso] = useAviso();
-  const guardar = useGuardado<CarruselEditable>('/api/carrusel', setCarrusel, setAviso);
+  const { guardar } = useGuardado<CarruselEditable>('/api/carrusel', setCarrusel, setAviso);
   const { ajuste, enCarrusel, otras, tope } = carrusel;
 
   function cambiarAjuste(nuevo: CarouselSettings, listo: string) {

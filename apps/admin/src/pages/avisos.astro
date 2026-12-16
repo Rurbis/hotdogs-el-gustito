@@ -2,6 +2,7 @@
 // Avisos del día: la isla de React los pone y los quita; aquí solo se leen para pintarlos de una vez.
 import { env } from 'cloudflare:workers';
 import Avisos from '../components/avisos/Avisos';
+import NoPudeLeer from '../components/comun/NoPudeLeer.astro';
 import Panel from '../layouts/Panel.astro';
 import { hoyEnHermosillo, leerAvisos, type AvisosEditables } from '../lib/avisos';
 import { leerNegocio, type NegocioEditable } from '../lib/negocio';
@@ -17,20 +18,10 @@ try {
 }
 ---
 
-<Panel
-  title="Avisos del día · Panel"
-  logo={negocio ? `/media/${negocio.logoKey}` : undefined}
-  nombre={negocio?.datos.name}
->
+<Panel title="Avisos del día · Panel" logoKey={negocio?.logoKey} nombre={negocio?.datos.name}>
   <a class="volver" href="/">
     ← Inicio del panel
   </a>
   <h1 class="pagina__titulo">Avisos del día</h1>
-  {avisos ? (
-    <Avisos client:load inicial={avisos} sitio={env.SITIO_URL} />
-  ) : (
-    <p class="cat__aviso" role="alert">
-      No pude leer los avisos. Recarga la página en un momento.
-    </p>
-  )}
+  {avisos ? <Avisos client:load inicial={avisos} sitio={env.SITIO_URL} /> : <NoPudeLeer que="los avisos" />}
 </Panel>

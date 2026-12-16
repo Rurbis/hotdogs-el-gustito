@@ -5,7 +5,7 @@ import type { Punto } from '@gustito/shared/maps-link';
 import { useState, type SubmitEvent } from 'react';
 import type { SucursalEditable } from '../../lib/sucursales';
 import { ErrorDeApi } from '../comun/api';
-import { Campo, Confirmar, MensajeGeneral } from '../comun/Campo';
+import { Campo, Confirmar, MensajeGeneral, TextoLargo } from '../comun/Campo';
 import { Horario } from './Horario';
 import { problemaDelDia, semanaEditable, turnosParaGuardar } from './semana';
 import { PinDelMapa } from './PinDelMapa';
@@ -108,7 +108,7 @@ export function SucursalForm({ sucursal, onGuardar, onBorrar, onCancelar }: Prop
         />
       </Campo>
       <Campo id="suc-address" etiqueta="Dirección" error={errores['address']}>
-        <input
+        <TextoLargo
           maxLength={160}
           autoComplete="off"
           value={direccion}
@@ -121,7 +121,7 @@ export function SucursalForm({ sucursal, onGuardar, onBorrar, onCancelar }: Prop
         ayuda="Por ejemplo: Afuera de Zapatería Berlín."
         error={errores['reference']}
       >
-        <input
+        <TextoLargo
           maxLength={160}
           autoComplete="off"
           value={referencia}
@@ -146,7 +146,7 @@ export function SucursalForm({ sucursal, onGuardar, onBorrar, onCancelar }: Prop
           ayuda="Por ejemplo: Pregunta el horario por WhatsApp."
           error={errores['hoursNote']}
         >
-          <input maxLength={120} autoComplete="off" value={nota} onChange={(e) => setNota(e.target.value)} />
+          <TextoLargo maxLength={120} value={nota} onChange={(e) => setNota(e.target.value)} />
         </Campo>
       )}
 
@@ -170,7 +170,7 @@ export function SucursalForm({ sucursal, onGuardar, onBorrar, onCancelar }: Prop
       {onBorrar && sucursal && (
         <Confirmar
           texto="Quitar sucursal"
-          pregunta={`¿Quitar «${sucursal.name}» con su horario y sus avisos? No se puede deshacer.`}
+          pregunta={`¿Quitar «${sucursal.name}» con su horario y sus avisos?`}
           confirmar="Sí, quitarla"
           onConfirmar={onBorrar}
           onError={setGeneral}

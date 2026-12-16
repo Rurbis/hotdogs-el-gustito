@@ -2,7 +2,7 @@
  * Ventana para editar algo: pantalla completa en el cel, tarjeta al centro en compu.
  * Usa <dialog> nativo: atrapa el foco, Escape la cierra y el resto de la página queda inerte.
  */
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 interface Props {
   titulo: string;
@@ -25,6 +25,39 @@ export function Hoja({ titulo, onCerrar, children }: Props) {
       if (campo instanceof HTMLInputElement) campo.select();
     }
     return () => dialogo.close();
+  }, []);
+
+  useEffect(() => {
+    const dialogo = ref.current;
+    if (!dialogo) return;
+
+    // Al guardar con errores (de la pantalla o del servidor), el foco va al primer campo marcado:
+    // en el cel queda a la vista el que hay que corregir. Solo cuando aparece un error nuevo y no
+    // se está escribiendo ya en uno marcado, para no brincar a otro campo a medio teclear.
+    const alMarcar = new MutationObserver((cambios) => {
+      const nuevo = cambios.some(
+        (c) => c.target instanceof HTMLElement && c.target.getAttribute('aria-invalid') === 'true',
+      );
+      if (!nuevo || document.activeElement?.getAttribute('aria-invalid') === 'true') return;
+      dialogo.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    });
+    alMarcar.observe(dialogo, { subtree: true, attributeFilter: ['aria-invalid'] });
+
+    // Si ya escribió algo y la página se va a cerrar o recargar, el navegador pregunta antes.
+    let escribio = false;
+    const alEscribir = () => {
+      escribio = true;
+    };
+    const antesDeSalir = (evento: BeforeUnloadEvent) => {
+      if (escribio) evento.preventDefault();
+    };
+    dialogo.addEventListener('input', alEscribir);
+    addEventListener('beforeunload', antesDeSalir);
+    return () => {
+      alMarcar.disconnect();
+      dialogo.removeEventListener('input', alEscribir);
+      removeEventListener('beforeunload', antesDeSalir);
+    };
   }, []);
 
   return (

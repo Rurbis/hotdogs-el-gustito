@@ -10,7 +10,15 @@ import { enfocarFlecha } from '../comun/Flechas';
 import { useGuardado } from '../comun/useGuardado';
 import { AvisoFlotante, useAviso } from '../comun/AvisoFlotante';
 import { CategoriaForm } from './CategoriaForm';
-import { cambiarProducto, cuerpoProducto, mover, ordenarCategoriasEn, ordenarProductosEn } from './estado';
+import {
+  cambiarProducto,
+  cuerpoProducto,
+  mover,
+  ordenarCategoriasEn,
+  ordenarProductosEn,
+  sinCategoria,
+  sinProducto,
+} from './estado';
 import { Hoja } from '../comun/Hoja';
 import { ProductoForm } from './ProductoForm';
 import { SeccionCategoria } from './SeccionCategoria';
@@ -25,7 +33,7 @@ export default function MenuEditor({ inicial, sitio }: { inicial: MenuEditable; 
   const [abierta, setAbierta] = useState<Abierta>(null);
   const [ordenando, setOrdenando] = useState(false);
   const [aviso, setAviso] = useAviso();
-  const guardar = useGuardado<MenuEditable>('/api/menu', setMenu, setAviso);
+  const { guardar, borrar } = useGuardado<MenuEditable>('/api/menu', setMenu, setAviso);
 
   const enCola = (promesa: Promise<unknown>) => promesa.catch(() => undefined);
   const cerrar = () => setAbierta(null);
@@ -157,12 +165,15 @@ export default function MenuEditor({ inicial, sitio }: { inicial: MenuEditable; 
             onBorrar={
               abierta.producto
                 ? async () => {
-                    await guardar(
-                      'DELETE',
-                      `/api/menu/productos/${abierta.producto?.id}`,
-                      undefined,
-                      'Producto borrado',
-                    );
+                    const { producto } = abierta;
+                    if (!producto) return;
+                    borrar({
+                      antes: menu,
+                      quitar: (m) => sinProducto(m, producto.id),
+                      metodo: 'DELETE',
+                      ruta: `/api/menu/productos/${producto.id}`,
+                      listo: `${producto.name}: borrado`,
+                    });
                     cerrar();
                   }
                 : null
@@ -204,12 +215,13 @@ export default function MenuEditor({ inicial, sitio }: { inicial: MenuEditable; 
             onBorrar={
               categoriaAbierta
                 ? async () => {
-                    await guardar(
-                      'DELETE',
-                      `/api/menu/categorias/${categoriaAbierta.id}`,
-                      undefined,
-                      'Categoría borrada',
-                    );
+                    borrar({
+                      antes: menu,
+                      quitar: (m) => sinCategoria(m, categoriaAbierta.id),
+                      metodo: 'DELETE',
+                      ruta: `/api/menu/categorias/${categoriaAbierta.id}`,
+                      listo: `${categoriaAbierta.name}: borrada`,
+                    });
                     cerrar();
                   }
                 : null

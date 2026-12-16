@@ -1,0 +1,18 @@
+---
+/**
+ * Cuando una pantalla no pudo leer la base: el mensaje y un botón para recargar. En el panel
+ * instalado en el iPhone no hay barra del navegador ni se puede jalar la pantalla para recargar.
+ */
+interface Props {
+  /** "los avisos", "el menú"… */
+  que: string;
+}
+const { que } = Astro.props;
+---
+
+<div class="cat__aviso no-pude-leer" role="alert">
+  <p>No pude leer {que}. Recarga la página en un momento.</p>
+  <a class="boton boton--chico" href="">
+    Recargar
+  </a>
+</div>

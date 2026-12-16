@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { getSiteContent, type D1Like, type D1StatementLike } from '../../packages/shared/src/content.ts';
 import { getBranchStatus } from '../../packages/shared/src/schedule.ts';
 import { seedData } from './data.ts';
+import { peorCaso, sqlPeorCaso } from './peor-caso.ts';
 import { buildSeedSql } from './sql.ts';
 
 const MIGRATION = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
@@ -211,5 +212,27 @@ describe('reglas de la base', () => {
     ],
   ])('rechaza %s (%s)', (statement) => {
     expect(() => db.exec(statement)).toThrow();
+  });
+});
+
+describe('peor caso (npm run seed -- --peor-caso)', () => {
+  it('entra a la base con todos sus extremos y el sitio lo lee', async () => {
+    const peor = new DatabaseSync(':memory:');
+    peor.exec('PRAGMA foreign_keys = ON');
+    peor.exec(MIGRATION);
+    peor.exec(buildSeedSql(peorCaso, () => ({ contentType: 'image/webp', bytes: 1000 })));
+    peor.exec(sqlPeorCaso(TODAY));
+
+    const content = await getSiteContent(asD1(peor), TODAY);
+    // La sucursal oculta no sale; el aviso vencido tampoco.
+    expect(content.locations.map((l) => l.slug)).toEqual([
+      'colosio-y-reforma',
+      'pitic',
+      'los-vinedos',
+      'san-javier',
+    ]);
+    expect(content.notices.map((n) => n.message)).not.toContain('Aviso vencido');
+    expect(content.menu.map((c) => c.items.length)).toContain(0);
+    expect(content.eventPackages).toHaveLength(6);
   });
 });

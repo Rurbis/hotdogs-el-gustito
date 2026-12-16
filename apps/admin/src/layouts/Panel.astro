@@ -1,17 +1,21 @@
 ---
 import { Font } from 'astro:assets';
+import { variantKey } from '@gustito/shared/media';
 import '../styles/panel.css';
 import '../styles/formularios.css';
 
 interface Props {
   title: string;
-  /** URL del logo del negocio (de R2). Sin logo, sale el nombre. */
-  logo?: string | undefined;
+  /** Clave en R2 del logo del negocio. Sin logo, sale el nombre. */
+  logoKey?: string | undefined;
   nombre?: string | undefined;
 }
 
-const { title, logo, nombre = 'El Gustito' } = Astro.props;
+const { title, logoKey, nombre = 'El Gustito' } = Astro.props;
 const { email } = Astro.locals.usuario;
+// Los íconos los saca el panel al subir el logo: 32 para la pestaña y 180, con fondo, para el iPhone.
+const logo = logoKey && `/media/${logoKey}`;
+const icono = (lado: number) => logoKey && `/media/${variantKey(logoKey, lado)}`;
 ---
 
 <!doctype html>
@@ -25,15 +29,28 @@ const { email } = Astro.locals.usuario;
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#4a1003" />
     <title>{title}</title>
-    {logo && <link rel="icon" href={logo} />}
+    {/* Instalable en el cel. El manifest va detrás de Access: se pide con la sesión. */}
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Panel" />
+    {/* La barra café llega hasta arriba, detrás de la hora y la batería (ver .barra). */}
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    {logoKey && <link rel="icon" href={icono(32)} sizes="32x32" type="image/png" />}
+    {logoKey && <link rel="apple-touch-icon" href={icono(180)} />}
     <Font cssVariable="--font-anton" preload />
     <Font cssVariable="--font-baloo" preload />
   </head>
   <body>
+    <a class="ir-al-contenido" href="#contenido">
+      Saltar al contenido
+    </a>
     <header class="barra">
       <a class="barra__marca" href="/">
         {logo && <img src={logo} alt="" width="44" height="44" />}
-        <span class="barra__nombre">{nombre}</span>
+        <span class="barra__nombre" translate="no">
+          {nombre}
+        </span>
         <span class="barra__panel">Panel</span>
       </a>
       <div class="barra__cuenta">
@@ -45,7 +62,7 @@ const { email } = Astro.locals.usuario;
         </a>
       </div>
     </header>
-    <main class="contenido">
+    <main class="contenido" id="contenido">
       <slot />
     </main>
   </body>
@@ -100,11 +117,14 @@ const { email } = Astro.locals.usuario;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
+  /* La cuenta no se encoge más que su contenido: si no, con un nombre largo el "Salir" se sale de
+     la pantalla. El correo sí se corta con "…" (y en el celular ni sale). */
   .barra__cuenta {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 6px;
-    min-width: 0;
+    max-width: 50%;
   }
   .barra__correo {
     min-width: 0;
@@ -116,6 +136,7 @@ const { email } = Astro.locals.usuario;
   }
   .barra__salir {
     display: inline-flex;
+    flex: none;
     align-items: center;
     min-height: 48px;
     padding: 0 6px 0 12px;

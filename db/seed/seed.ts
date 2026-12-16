@@ -3,6 +3,8 @@
  *
  *   npm run seed                      → base y fotos locales (wrangler dev / astro dev)
  *   npm run seed -- --remote --force  → la base de Cloudflare. Borra lo que haya: solo para arrancar.
+ *   npm run seed -- --peor-caso       → la base local con datos extremos (peor-caso.ts), para probar
+ *                                       que nada se rompa. `npm run seed` la deja como estaba.
  *
  * Las fotos reales viven fuera del repo, en design/_ref/v2. Si no están (por ejemplo, en un
  * clon del repo público), se suben imágenes de demostración en SVG con el mismo nombre.
@@ -14,7 +16,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import sharp from 'sharp';
 import { ICON_SIZES, mediaWidths, variantKey } from '../../packages/shared/src/media.ts';
+import { getLocalTime } from '../../packages/shared/src/schedule.ts';
 import { seedData } from './data.ts';
+import { peorCaso, sqlPeorCaso } from './peor-caso.ts';
 import { buildSeedSql, seedKey } from './sql.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
@@ -32,6 +36,12 @@ if (remote && !args.includes('--force')) {
   process.exit(1);
 }
 const target = remote ? '--remote' : '--local';
+const extremo = args.includes('--peor-caso');
+if (extremo && remote) {
+  console.error('El peor caso es solo para la base local: nunca va a Cloudflare.');
+  process.exit(1);
+}
+const data = extremo ? peorCaso : seedData;
 
 const wranglerBin = join(
   dirname(createRequire(import.meta.url).resolve('wrangler/package.json')),
@@ -59,8 +69,8 @@ const uploads = new Map<string, { path: string; contentType: string; bytes: numb
 let demos = 0;
 
 const files = [
-  { file: seedData.business.logoFile, label: 'Logo', width: 480, height: 480 },
-  ...seedData.media.map((m) => ({
+  { file: data.business.logoFile, label: 'Logo', width: 480, height: 480 },
+  ...data.media.map((m) => ({
     file: m.file,
     label: m.caption ?? m.alt,
     width: m.width,
@@ -82,7 +92,7 @@ for (const { file, label, width, height } of files) {
 // Los tamaños más chicos de cada foto real (`seed/<foto>@<ancho>`) para el srcset. Las imágenes de
 // demostración no los necesitan: si falta un tamaño, /media sirve el original.
 const variants: { key: string; path: string; contentType: string }[] = [];
-for (const media of seedData.media) {
+for (const media of data.media) {
   const upload = uploads.get(media.file);
   if (upload?.contentType !== 'image/webp') continue;
   for (const width of mediaWidths(media.width).slice(0, -1)) {
@@ -96,7 +106,7 @@ for (const media of seedData.media) {
 
 // Los íconos del logo (pestaña, iPhone y Android), como los saca el panel al subir uno nuevo:
 // PNG cuadrados; el del iPhone con fondo naranja y margen, porque iOS pinta de negro lo transparente.
-const logo = uploads.get(seedData.business.logoFile);
+const logo = uploads.get(data.business.logoFile);
 if (logo) {
   for (const size of ICON_SIZES) {
     const margin = size === 180 ? 14 : 0;
@@ -116,7 +126,7 @@ if (logo) {
     // Con paleta: igual a la vista y pesa la cuarta parte (el de 512 baja de 330 a 84 KB).
     await icon.png({ palette: true, quality: 95, compressionLevel: 9, effort: 10 }).toFile(path);
     variants.push({
-      key: variantKey(seedKey(seedData.business.logoFile), size),
+      key: variantKey(seedKey(data.business.logoFile), size),
       path,
       contentType: 'image/png',
     });
@@ -126,11 +136,11 @@ if (logo) {
 const sqlPath = join(workDir, 'seed.sql');
 writeFileSync(
   sqlPath,
-  buildSeedSql(seedData, (file) => {
+  buildSeedSql(data, (file) => {
     const upload = uploads.get(file);
     if (!upload) throw new Error(`Falta el archivo ${file}`);
     return { contentType: upload.contentType, bytes: upload.bytes };
-  }),
+  }) + (extremo ? sqlPeorCaso(getLocalTime(new Date()).date) : ''),
 );
 
 console.log(
