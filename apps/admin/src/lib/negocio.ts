@@ -1,6 +1,7 @@
 /**
- * Logo y datos del negocio: nombre, lema, la frase de arriba, WhatsApp y redes (settings `business`
- * y `texts.heroText`), y el logo con sus íconos para la pestaña, el iPhone y Android.
+ * Logo y datos del negocio: nombre, lema, WhatsApp y redes (settings `business`), los textos de la
+ * página (`texts`: la frase de arriba, la nota del menú y el servicio a domicilio; el de eventos va
+ * en su pantalla), y el logo con sus íconos para la pestaña, el iPhone y Android.
  *
  * Cada cambio toca solo sus campos con json_set, para que guardar los datos y cambiar el logo al
  * mismo tiempo no se pisen.
@@ -29,6 +30,10 @@ export interface DatosNegocio {
   readonly name: string;
   readonly tagline: string;
   readonly heroText: string;
+  /** La nota al final del menú. */
+  readonly menuNote: string;
+  /** Lo que dice la parte "Servicio a domicilio". */
+  readonly deliveryText: string;
   /** Como se dicta: "662 173 1333". */
   readonly whatsapp: string;
   readonly instagram: string;
@@ -60,6 +65,8 @@ const datosSchema = z.object({
   name: businessSettingsSchema.shape.name,
   tagline: businessSettingsSchema.shape.tagline,
   heroText: textsSettingsSchema.shape.heroText,
+  menuNote: textsSettingsSchema.shape.menuNote,
+  deliveryText: textsSettingsSchema.shape.deliveryText,
   whatsapp: businessSettingsSchema.shape.whatsapp,
   instagram: z.preprocess(
     usuarioDe(/^(?:https?:\/\/)?(?:www\.)?instagram\.com\/@?([^/?#]+)/i),
@@ -90,6 +97,8 @@ export async function leerNegocio(db: BaseD1): Promise<NegocioEditable> {
       name: negocio.name,
       tagline: negocio.tagline,
       heroText: textos.heroText,
+      menuNote: textos.menuNote,
+      deliveryText: textos.deliveryText,
       whatsapp: displayPhone(negocio.whatsapp),
       instagram: negocio.instagram ?? '',
       tiktok: negocio.tiktok ?? '',
@@ -99,7 +108,7 @@ export async function leerNegocio(db: BaseD1): Promise<NegocioEditable> {
   };
 }
 
-/** Guarda nombre, lema, frase de arriba, WhatsApp y redes. El logo no se toca. */
+/** Guarda nombre, lema, textos de la página, WhatsApp y redes. El logo no se toca. */
 export async function guardarDatos(db: BaseD1, entrada: unknown): Promise<NegocioEditable> {
   const datos = datosSchema.parse(entrada);
   await leerAjustes(db); // que existan antes de escribir
@@ -111,8 +120,11 @@ export async function guardarDatos(db: BaseD1, entrada: unknown): Promise<Negoci
       )
       .bind(datos.name, datos.tagline, datos.whatsapp, datos.instagram, datos.tiktok, datos.facebook),
     db
-      .prepare("UPDATE settings SET value = json_set(value, '$.heroText', ?) WHERE key = 'texts'")
-      .bind(datos.heroText),
+      .prepare(
+        `UPDATE settings SET value = json_set(value, '$.heroText', ?, '$.menuNote', ?, '$.deliveryText', ?)
+         WHERE key = 'texts'`,
+      )
+      .bind(datos.heroText, datos.menuNote, datos.deliveryText),
   ]);
   return leerNegocio(db);
 }

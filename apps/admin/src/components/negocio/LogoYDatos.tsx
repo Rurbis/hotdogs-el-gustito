@@ -32,7 +32,7 @@ export default function LogoYDatos({ inicial, sitio }: { inicial: NegocioEditabl
     <>
       <div className="car-arriba">
         <p className="car-arriba__ayuda">
-          Lo que dice tu página de ti: tu logo, tu lema y cómo te contactan.
+          Lo que dice tu página de ti: tu logo, tus textos y cómo te contactan.
         </p>
         <a className="boton boton--chico boton--claro" href={`${sitio}/`} target="_blank" rel="noopener">
           Ver en mi página <span className="sr">(se abre en otra pestaña)</span>

@@ -63,6 +63,8 @@ describe('leerNegocio', () => {
         name: "Hot Dog's El Gustito",
         tagline: '¡Date un Gustito!',
         heroText: 'Hot dogs estilo Sonora, todas las noches en Hermosillo. San Javier y Los Viñedos.',
+        menuNote: 'Precios en pesos. Para llevar o a domicilio en área limitada.',
+        deliveryText: 'Área limitada. Mándanos mensaje por WhatsApp y te decimos si llegamos hasta tu casa.',
         whatsapp: '662 173 1333',
         instagram: 'hotdogselgustito_',
         tiktok: '',
@@ -103,6 +105,27 @@ describe('guardarDatos', () => {
     });
     expect(contenido.texts.heroText).toBe('Dogos estilo Sonora en San Javier.');
     expect(contenido.texts.menuNote).toBe('Precios en pesos. Para llevar o a domicilio en área limitada.');
+  });
+
+  it('la nota del menú y el texto a domicilio llegan al sitio sin tocar el de eventos', async () => {
+    const antes = (await getSiteContent(db, HOY)).texts;
+    await guardarDatos(db, {
+      ...(await base()),
+      menuNote: 'Precios en pesos. Solo para llevar.',
+      deliveryText: 'Repartimos en San Javier y Los Viñedos.',
+    });
+    expect((await getSiteContent(db, HOY)).texts).toEqual({
+      ...antes,
+      menuNote: 'Precios en pesos. Solo para llevar.',
+      deliveryText: 'Repartimos en San Javier y Los Viñedos.',
+    });
+  });
+
+  it('la nota del menú y el texto a domicilio no pueden quedar vacíos ni pasarse de largo', async () => {
+    const campos = await camposDe(
+      guardarDatos(db, { ...(await base()), menuNote: '  ', deliveryText: 'a'.repeat(201) }),
+    );
+    expect(campos.sort()).toEqual(['deliveryText', 'menuNote']);
   });
 
   it('las redes vacías se quitan del sitio', async () => {

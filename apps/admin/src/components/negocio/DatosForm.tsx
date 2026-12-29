@@ -1,12 +1,12 @@
 /**
- * Nombre, lema, la frase de arriba, WhatsApp y redes. Se guardan juntos con un botón: son datos que
+ * Nombre, lema, los textos de la página, WhatsApp y redes. Se guardan juntos con un botón: son datos que
  * se cambian pocas veces y se revisan antes de que salgan en la página.
  */
 import { normalizePhone } from '@gustito/shared/whatsapp';
 import { useState, type SubmitEvent } from 'react';
 import type { DatosNegocio, NegocioEditable } from '../../lib/negocio';
 import { ErrorDeApi, pedir } from '../comun/api';
-import { Campo, MensajeGeneral } from '../comun/Campo';
+import { Campo, MensajeGeneral, TextoLargo } from '../comun/Campo';
 
 interface Props {
   inicial: DatosNegocio;
@@ -21,6 +21,8 @@ function revisar(datos: DatosNegocio): Partial<Record<Clave, string>> {
   if (!datos.name.trim()) errores.name = 'Escribe el nombre';
   if (!datos.tagline.trim()) errores.tagline = 'Escribe el lema';
   if (!datos.heroText.trim()) errores.heroText = 'Escribe la frase';
+  if (!datos.menuNote.trim()) errores.menuNote = 'Escribe la nota';
+  if (!datos.deliveryText.trim()) errores.deliveryText = 'Escribe cómo es tu servicio a domicilio';
   if (!/^52\d{10}$/.test(normalizePhone(datos.whatsapp)))
     errores.whatsapp = 'El WhatsApp debe tener 10 dígitos';
   return errores;
@@ -84,7 +86,23 @@ export function DatosForm({ inicial, onGuardado }: Props) {
         ayuda="Va debajo del lema: qué vendes y dónde."
         error={errores.heroText}
       >
-        <textarea rows={3} maxLength={160} value={datos.heroText} onChange={poner('heroText')} />
+        <TextoLargo maxLength={160} value={datos.heroText} onChange={poner('heroText')} />
+      </Campo>
+      <Campo
+        id="dato-menuNote"
+        etiqueta="Nota del menú"
+        ayuda="Sale al final de tu menú, debajo de los precios."
+        error={errores.menuNote}
+      >
+        <TextoLargo maxLength={160} value={datos.menuNote} onChange={poner('menuNote')} />
+      </Campo>
+      <Campo
+        id="dato-deliveryText"
+        etiqueta="Servicio a domicilio"
+        ayuda="Hasta dónde llevas y cómo te piden. Sale arriba de tu WhatsApp."
+        error={errores.deliveryText}
+      >
+        <TextoLargo maxLength={200} value={datos.deliveryText} onChange={poner('deliveryText')} />
       </Campo>
       <Campo
         id="dato-whatsapp"

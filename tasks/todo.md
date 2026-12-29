@@ -624,8 +624,19 @@
   - Fotos, Fotos del inicio, Logo y datos e Inicio abren sin errores en la consola. Datos locales restaurados con el seed.
 
 ### ✅ Punto de control F3: tu amigo prueba el panel
-- [ ] Todo lo de D11 se edita desde el panel.
+- [ ] Todo lo de D11 se edita desde el panel. *(Falta solo el video, que es la T22.)*
 - [ ] Él entra con su correo y ajusta precios, fotos, horario y logo.
+
+**Avance (2026-12-28):**
+- **Revisión de D11, campo por campo** (cada tabla y ajuste contra lo que escribe el panel, y los textos fijos del sitio):
+  - Ya se editaban el logo, las sucursales (dirección, pin y horario), el menú y los precios, los eventos, las fotos, la forma del carrusel, los avisos, el WhatsApp y las redes.
+  - Faltaban dos textos que sí salen en el sitio: la **nota del menú** y el de **"Servicio a domicilio"**. Ya se cambian en "Logo y datos". El segundo depende de algo que el dueño no ha confirmado: hasta dónde lleva.
+  - Falta el **video** (T22). Las reseñas (T20) no son parte de D11.
+  - Se queda fijo a propósito: los pasos de "Cómo apartas tu fecha", que explican cómo usar el cotizador.
+- **Pruebas:** 2 nuevas (llegan al sitio sin tocar el texto de eventos; no aceptan vacío ni más letras del tope). En el navegador, los dos textos cambiados en el panel salieron en la página.
+- **Lo que tiene hoy la base publicada:** Los Viñedos sin horario, las dos sucursales sin pin exacto, sin Facebook ni TikTok, sin preguntas de eventos y con el logo provisional.
+- **Para la prueba:** guía, mensaje para copiar y cómo regresar los datos en [`docs/prueba-del-panel.md`](../docs/prueba-del-panel.md).
+- **Falta:** agregar su correo en Access y que haga la prueba en su cel, incluida la instalación (pendiente de la T19).
 
 ---
 

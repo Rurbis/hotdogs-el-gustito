@@ -411,6 +411,8 @@ describe('API del negocio', () => {
         name: "Hot Dog's El Gustito",
         tagline: '¡Date un Gustito!',
         heroText: 'Hot dogs estilo Sonora.',
+        menuNote: 'Precios en pesos.',
+        deliveryText: 'Área limitada.',
         whatsapp: '662 173',
         instagram: '',
         tiktok: '',
