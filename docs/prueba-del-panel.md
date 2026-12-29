@@ -28,6 +28,7 @@ La idea es que el dueño use el panel **solo**, desde su celular, con sus datos 
 > - Eventos: los precios de los paquetes. En Preguntas puedes poner el anticipo, hasta dónde van y con cuánto tiempo se aparta.
 > - Fotos y videos: sube una foto y ponla en Fotos del inicio. Luego sube un video corto grabado con tu cel, de 10 a 15 segundos, y míralo en tu página.
 > - Avisos del día: pon uno, míralo en tu página y quítalo.
+> - Pedidos: pídele a alguien que arme uno en tu página con el + del menú y te lo mande. Dime si te llega claro o si le falta algo.
 >
 > Si algo no le entiendes, mándame captura.
 

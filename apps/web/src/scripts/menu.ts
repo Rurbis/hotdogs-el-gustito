@@ -196,6 +196,8 @@ export function iniciarMenu(raiz: HTMLElement) {
         };
       });
       if (activa?.dataset.selloPapas) pintarSello(activa, 'brinca');
+      // El pedido (scripts/pedido.ts) agrega con o sin papas según este switch.
+      raiz.dispatchEvent(new CustomEvent('papas'));
     }),
   );
 }

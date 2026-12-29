@@ -1,7 +1,8 @@
 import { formatCantidad, formatPesos } from './money.ts';
 import type { EventQuote } from './quote.ts';
 
-const GREETING = '¡Hola, El Gustito!';
+/** Así empiezan todos los mensajes que arma el sitio. */
+export const SALUDO = '¡Hola, El Gustito!';
 
 /** Número en el formato de wa.me: 52 + 10 dígitos, sin espacios ni signos. */
 export function normalizePhone(phone: string): string {
@@ -24,15 +25,15 @@ export function whatsappLink(phone: string, text?: string): string {
 
 export function orderMessage(options: { branch?: string } = {}): string {
   return options.branch
-    ? `${GREETING} Quiero hacer un pedido en ${options.branch}.`
-    : `${GREETING} Quiero hacer un pedido.`;
+    ? `${SALUDO} Quiero hacer un pedido en ${options.branch}.`
+    : `${SALUDO} Quiero hacer un pedido.`;
 }
 
 /** Para "Servicio a domicilio": el área es limitada, así que primero se pregunta. */
 export function deliveryMessage(): string {
-  return `${GREETING} ¿Llegan a domicilio hasta mi colonia?`;
+  return `${SALUDO} ¿Llegan a domicilio hasta mi colonia?`;
 }
 
 export function eventMessage({ eventPackage, quantity, total }: EventQuote): string {
-  return `${GREETING} Quiero cotizar un evento: ${eventPackage.name} (${eventPackage.includes.toLowerCase()}) para ${formatCantidad(quantity)} dogos, ${formatPesos(total)}. ¿Tienen fecha disponible?`;
+  return `${SALUDO} Quiero cotizar un evento: ${eventPackage.name} (${eventPackage.includes.toLowerCase()}) para ${formatCantidad(quantity)} dogos, ${formatPesos(total)}. ¿Tienen fecha disponible?`;
 }

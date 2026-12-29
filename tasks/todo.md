@@ -654,12 +654,25 @@
 **Qué:** isla de pedido: elegir productos y cantidades, "para recoger" o "a domicilio" (pide dirección) y sucursal; arma el mensaje de WhatsApp (D10).
 
 **Aceptación:**
-- [ ] El mensaje lleva productos, total, modalidad y dirección.
-- [ ] Funciona con el pulgar en el celular.
+- [x] El mensaje lleva productos, total, modalidad y dirección.
+- [x] Funciona con el pulgar en el celular. *(Probado en Chrome a 320 y 375 px; falta con un cel de verdad.)*
 
 **Verificar:** pruebas del mensaje; E2E.
 
 **Depende de:** T8, T3 · **Tamaño:** M
+
+**Resultado (2026-12-28):**
+- **Se arma en el mismo menú.** Cada producto trae un **+**; con el switch en "Con papas" lo agrega con papas. "Pedir" abre la hoja "Tu pedido", hecha como una comanda de papel, y dice cuántas cosas llevas.
+- **En la hoja:** cantidades, "Con papas +$10", salsas (se pueden escoger varias), nota opcional, "Para recoger" o "A domicilio" y el total.
+  - **Para recoger** pide la sucursal y no la escoge sola, para que nadie llegue a la equivocada. Dice si está abierta. Con una sola sucursal no pregunta.
+  - **A domicilio** pide la dirección y enseña el texto que el dueño escribe en el panel. No pide sucursal: esa la decide el negocio.
+- **El mensaje** va agrupado por categoría, porque hay nombres que solos no dicen qué son ("Orden" es de papas). A domicilio pregunta "¿Llegan hasta ahí? ¿Tiene costo el envío?", porque la zona y el costo no están confirmados.
+- **Nada que mantener aparte:** productos, precios, salsas, sucursales y horarios salen de lo que ya se edita en el panel.
+- **Se guarda solo en la pestaña** (`sessionStorage`, 6 horas), por si se recarga al volver de WhatsApp. La dirección no se manda a ningún servidor del sitio. Al volver ofrece vaciarlo; no lo borra solo, porque en WhatsApp todavía falta mandarlo.
+- **Topes:** 50 de cada producto y 30 productos distintos, para que el mensaje quepa en el link.
+- **Sin JavaScript** los + no salen y "Pedir" abre WhatsApp como antes.
+- **Sin React:** es un script chico, como el cotizador, para no cargarle la librería a la página.
+- **Pruebas:** 22 nuevas (`packages/shared/src/pedido.test.ts`); pasan las 475 de la raíz. En el navegador: pedir para recoger y a domicilio, errores, volver de WhatsApp, vaciar y recuperar, teclado, movimiento reducido y datos extremos a 320 y 375 px. axe no encuentra fallas en el menú ni en la hoja.
 
 ### T22 · Video
 **Qué:** subir MP4 corto (≤ 60 s y ≤ 50 MB), con miniatura generada en el navegador; se muestra en bucle y en silencio. Spike aparte: transcodificar con WebCodecs.

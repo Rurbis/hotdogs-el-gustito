@@ -10,6 +10,7 @@ import Hero from '../components/Hero.astro';
 import Loader from '../components/Loader.astro';
 import Locations from '../components/Locations.astro';
 import Menu from '../components/Menu.astro';
+import Pedido from '../components/Pedido.astro';
 import Base from '../layouts/Base.astro';
 import { avisosVisibles, getLocalTime } from '@gustito/shared';
 import { loadSiteContent, mediaUrl } from '../lib/content';
@@ -40,4 +41,5 @@ const { business, texts } = content;
   </main>
   <Footer content={content} />
   <Bars content={content} centinela=".hero__cuerpo" />
+  <Pedido content={content} />
 </Base>

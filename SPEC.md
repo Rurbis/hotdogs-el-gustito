@@ -232,7 +232,7 @@ export function isOpenAt(schedule: DaySchedule[], now: Date, tz = "America/Hermo
 - [ ] Animaciones a 60 fps en un Android de gama media, y versión tranquila con `prefers-reduced-motion`.
 - [ ] Desde su celular, el dueño **cambia un precio en < 1 min** y **sube una foto en < 2 min**, sin ayuda.
 - [ ] El indicador "abierto ahora" es correcto en horario de Hermosillo (sin horario de verano), incluidos los cierres a medianoche.
-- [ ] El cotizador y el pedido generan un mensaje de WhatsApp correcto y legible.
+- [x] El cotizador y el pedido generan un mensaje de WhatsApp correcto y legible.
 - [ ] **Costo mensual: $0** (el dominio es opcional y aparte).
 - [ ] El sitio está indexado en Google, con sitemap y datos estructurados válidos (Rich Results Test).
 - [ ] El diseño pasa una revisión "anti-genérico" (skills `taste-skill` / `impeccable`): identidad propia basada en el carrito y la marca, no una plantilla.

@@ -319,6 +319,12 @@ A cream pill rotated -2deg: a live dot, the Anton caps state ("Abierto ahora" / 
 - **Package radios:** full-width rows (name, contents, price). When checked they turn brown with cream text and a mustard price.
 - **Total sticker:** a large scalloped sticker (`clamp(230px, 24vw, 290px)`, -7deg) with a 560ms ease-out count-up. It pops when the selection changes.
 
+### Order sheet ("Tu pedido")
+- **Add button:** a 34px mustard disc with a drawn plus, inside a 44px target, at the end of each menu row. A red counter (`sausage-red-text`, 2px brown ring) sits on its corner and pops 360ms when it changes. The same counter rides on "Pedir", which then reads "Ver pedido".
+- **Sheet:** an order pad slip in print paper with a zigzag torn edge, a brown-brush "Tu pedido" banner (-1.5deg) and dashed brown dividers between lines. It rises from the bottom on phones and lands centered (520px) on desktop, over a brown veil.
+- **Lines:** category in small brown, item name in Baloo 800, Anton price and a cream-deep stepper with 44px buttons. Fries and sauces are outlined pills that fill brown with mustard text when chosen.
+- **Footer:** always in view, with the Anton total and one brown "Mandar por WhatsApp" button. If the location is closed, a mustard brush note says when it opens.
+
 ### Location selector and map frame
 - **Location cards:** cream buttons (`card` radius) with a red pin, an Anton name, a bold address and hours. The pressed card turns brown, and its pin turns mustard with a springy bounce.
 - **Map frame:** the Google Maps embed in a print-paper frame (12px border, `map` radius), tilted 1.2deg and taped twice. Changing location wipes an orange cover with the logo across the frame (1s ease-io) while the iframe swaps.

@@ -1,0 +1,710 @@
+---
+// "Tu pedido": la comanda de papel donde se junta lo que se escoge del menú con el +.
+// Se cambia la cantidad, se le ponen papas o salsas, se dice si es para recoger o a domicilio y se
+// abre WhatsApp con todo escrito. Productos, precios y sucursales salen de D1; la lógica vive en
+// src/scripts/pedido.ts. Sin JavaScript no aparece: "Pedir" abre WhatsApp directo.
+import {
+  catalogoDe,
+  describeStatus,
+  getBranchStatus,
+  MAXIMO_TEXTO,
+  orderMessage,
+  whatsappLink,
+  type SiteContent,
+} from '@gustito/shared';
+import { mainLocation } from '../lib/content';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const { business, locations, menu, texts } = content;
+
+const ahora = new Date();
+const directo = whatsappLink(business.whatsapp, orderMessage());
+const principal = mainLocation(content);
+const varias = locations.length > 1;
+const estadoDe = (l: (typeof locations)[number]) => {
+  const { short, detail } = describeStatus(getBranchStatus(l.schedule, ahora));
+  return `${short} · ${detail}`;
+};
+---
+
+<dialog
+  class="pedido"
+  id="pedido"
+  aria-labelledby="pedido-t"
+  data-catalogo={JSON.stringify(catalogoDe(menu))}
+  data-whatsapp={business.whatsapp}
+>
+  <div class="comanda">
+    <header class="comanda__cabeza">
+      <h2 class="banda" id="pedido-t" tabindex="-1" autofocus>
+        Tu pedido
+      </h2>
+      <button type="button" class="comanda__cerrar" data-cerrar aria-label="Cerrar tu pedido">
+        <svg class="icono" aria-hidden="true">
+          <use href="#i-cerrar"></use>
+        </svg>
+      </button>
+    </header>
+
+    <div class="comanda__vacio" data-vacio>
+      <p class="comanda__letra">¿Qué se te antoja?</p>
+      <p>
+        En el menú, toca el
+        <span class="comanda__muestra">
+          <svg class="icono" aria-hidden="true">
+            <use href="#i-mas"></use>
+          </svg>
+          <span class="sr">botón de más</span>
+        </span>
+        de lo que quieras. Aquí se junta tu pedido y nos lo mandas por WhatsApp.
+      </p>
+      <button type="button" class="btn" data-ver-menu>
+        Escoger del menú
+      </button>
+      <a class="comanda__liga" href={directo}>
+        Mejor les escribo por WhatsApp
+      </a>
+      <button type="button" class="comanda__liga" data-deshacer hidden>
+        Recuperar lo que vacié
+      </button>
+    </div>
+
+    <form class="comanda__cuerpo" data-lleno hidden novalidate>
+      <p class="comanda__aviso" data-tope hidden></p>
+      <ul class="renglones" data-renglones></ul>
+      <div class="comanda__ligas">
+        <button type="button" class="comanda__liga" data-ver-menu>
+          Agregar algo más
+        </button>
+        <button type="button" class="comanda__liga" data-vaciar>
+          Vaciar
+        </button>
+      </div>
+
+      <fieldset class="comanda__parte">
+        <legend>¿Cómo lo quieres?</legend>
+        <div class="modos">
+          <label class="opcion">
+            <input type="radio" name="modo" value="recoger" checked />
+            <span>Para recoger</span>
+          </label>
+          <label class="opcion">
+            <input type="radio" name="modo" value="domicilio" />
+            <span>A domicilio</span>
+          </label>
+        </div>
+      </fieldset>
+
+      {varias && (
+        <fieldset class="comanda__parte" data-para="recoger">
+          <legend>¿En cuál sucursal?</legend>
+          <div class="recoger">
+            {locations.map((l) => (
+              <label class="opcion">
+                <input
+                  type="radio"
+                  name="sucursal"
+                  value={l.name}
+                  data-horario={JSON.stringify(l.schedule)}
+                  aria-describedby="pedido-e-sucursal"
+                />
+                <span>
+                  <b>{l.name}</b> <i>{l.address}</i> <i data-estado-de={l.name}>{estadoDe(l)}</i>
+                </span>
+              </label>
+            ))}
+          </div>
+          <p class="comanda__error" id="pedido-e-sucursal" data-error="sucursal" hidden>
+            Escoge en cuál sucursal lo recoges.
+          </p>
+        </fieldset>
+      )}
+
+      <div class="comanda__parte" data-para="domicilio" hidden>
+        <label class="comanda__titulo" for="pedido-direccion">
+          ¿A dónde te lo llevamos?
+        </label>
+        <textarea
+          id="pedido-direccion"
+          name="direccion"
+          rows="2"
+          maxlength={MAXIMO_TEXTO}
+          autocomplete="street-address"
+          aria-describedby="pedido-e-direccion pedido-a-direccion"
+        ></textarea>
+        <p class="comanda__error" id="pedido-e-direccion" data-error="direccion" hidden>
+          Escribe tu dirección para saber si llegamos.
+        </p>
+        <p class="comanda__ayuda" id="pedido-a-direccion">
+          Calle, número, colonia y alguna referencia. {texts.deliveryText}
+        </p>
+      </div>
+
+      <div class="comanda__parte">
+        <label class="comanda__titulo" for="pedido-nota">
+          ¿Algo más que debamos saber? <small>Opcional</small>
+        </label>
+        <textarea
+          id="pedido-nota"
+          name="nota"
+          rows="1"
+          maxlength={MAXIMO_TEXTO}
+          autocomplete="off"
+          aria-describedby="pedido-a-nota"
+        ></textarea>
+        <p class="comanda__ayuda" id="pedido-a-nota">
+          Por ejemplo: uno sin cebolla.
+        </p>
+      </div>
+    </form>
+
+    <footer class="comanda__pie" data-lleno hidden>
+      <p
+        class="comanda__cerrado"
+        data-cerrado
+        data-principal={principal?.name}
+        data-horario={JSON.stringify(principal?.schedule ?? { weekly: {} })}
+        hidden
+      ></p>
+      <p class="comanda__total">
+        <span>Total</span>
+        <b class="num" data-total></b>
+      </p>
+      <a class="btn btn--grande comanda__mandar" data-mandar href={directo}>
+        <svg class="icono" aria-hidden="true">
+          <use href="#i-wa"></use>
+        </svg>
+        Mandar por WhatsApp
+      </a>
+      <p class="comanda__ayuda" data-antes>
+        Se abre WhatsApp y tú lo mandas desde ahí.
+      </p>
+      <p class="comanda__ayuda" data-despues hidden>
+        ¿Ya lo mandaste en WhatsApp?{' '}
+        <button type="button" class="comanda__liga" data-vaciar>
+          Vaciar pedido
+        </button>
+      </p>
+    </footer>
+    <p class="sr" aria-live="polite" data-anuncio></p>
+  </div>
+
+  <template data-plantilla>
+    <li class="renglon">
+      <div class="renglon__que">
+        <small data-categoria></small>
+        <b data-nombre></b>
+      </div>
+      <b class="renglon__importe num" data-importe></b>
+      <div class="cantidad" role="group">
+        <button type="button" data-accion="menos">
+          <svg class="icono" aria-hidden="true">
+            <use href="#i-menos"></use>
+          </svg>
+        </button>
+        <span class="num" data-cantidad></span>
+        <button type="button" data-accion="mas">
+          <svg class="icono" aria-hidden="true">
+            <use href="#i-mas"></use>
+          </svg>
+        </button>
+      </div>
+      <button type="button" class="ficha renglon__papas" data-accion="papas" hidden></button>
+      <div class="renglon__extras" role="group" data-extras hidden>
+        <small data-extras-titulo></small>
+      </div>
+    </li>
+  </template>
+</dialog>
+
+<script>
+  import { iniciarPedido } from '../scripts/pedido';
+
+  const hoja = document.querySelector<HTMLDialogElement>('#pedido');
+  if (hoja) iniciarPedido(hoja);
+</script>
+
+<style is:global>
+  html:has(.pedido[open]) {
+    overflow: hidden;
+  }
+  /* una comanda de papel: sube desde abajo en el celular y sale al centro en escritorio */
+  .pedido {
+    width: min(100%, 520px);
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cafe);
+    overflow: visible;
+    opacity: 0;
+    transform: translateY(40px) rotate(1.5deg);
+    transition:
+      opacity 0.25s var(--ease-out),
+      transform 0.4s var(--ease-out),
+      overlay 0.4s allow-discrete,
+      display 0.4s allow-discrete;
+  }
+  .pedido[open] {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .pedido[open] {
+      opacity: 0;
+      transform: translateY(40px) rotate(1.5deg);
+    }
+  }
+  .pedido::backdrop {
+    background: rgb(74 16 3 / 0.6);
+    opacity: 0;
+    transition:
+      opacity 0.3s,
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+  .pedido[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .pedido[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  .comanda {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 48px);
+    background: var(--papel);
+    box-shadow: var(--sombra);
+  }
+  /* la orilla cortada del block de comandas */
+  .comanda::before,
+  .comanda::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 9px;
+    background: conic-gradient(from 135deg at 50% 0, var(--papel) 90deg, transparent 0) 50% 0 / 18px 9px
+      repeat-x;
+    pointer-events: none;
+  }
+  .comanda::before {
+    bottom: calc(100% - 1px);
+  }
+  .comanda::after {
+    top: calc(100% - 1px);
+    transform: scaleY(-1);
+  }
+  .comanda [hidden] {
+    display: none !important;
+  }
+
+  .comanda__cabeza {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px clamp(16px, 5vw, 28px) 10px;
+  }
+  .comanda__cabeza .banda {
+    padding: 0.34em 0.9em 0.36em;
+    font-size: 1.85rem;
+    rotate: -1.5deg;
+  }
+  .comanda__cabeza .banda:focus {
+    outline: none;
+  }
+  .comanda__cerrar {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-right: -8px;
+    border-radius: 50%;
+    transition: background 0.2s;
+  }
+  .comanda__cerrar:hover {
+    background: rgb(74 16 3 / 0.1);
+  }
+  .comanda__cerrar .icono {
+    width: 26px;
+    height: 26px;
+  }
+
+  .comanda__vacio {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    padding: 18px clamp(20px, 7vw, 44px) 34px;
+    text-align: center;
+    font-weight: 600;
+  }
+  .comanda__letra {
+    font-family: var(--f-letra);
+    font-size: 2.2rem;
+    line-height: 1.1;
+  }
+  .comanda__muestra {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin: 0 2px;
+    border-radius: 50%;
+    background: var(--mostaza);
+    vertical-align: -7px;
+  }
+  .comanda__muestra .icono {
+    width: 16px;
+    height: 16px;
+    stroke-width: 3;
+  }
+  .comanda__liga {
+    min-height: 44px;
+    padding: 8px 4px;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+  .comanda__liga:hover {
+    text-decoration-thickness: 3px;
+  }
+
+  .comanda__cuerpo {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 4px clamp(16px, 5vw, 28px) 22px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(74 16 3 / 0.45) transparent;
+  }
+  .comanda__aviso {
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--crema-2);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .renglon {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 10px 0;
+    border-bottom: 2px dashed rgb(74 16 3 / 0.28);
+  }
+  .renglon__que {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  .renglon__que small,
+  .renglon__extras small {
+    display: block;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: #7a3a22;
+  }
+  .renglon__que b {
+    font-weight: 800;
+    font-size: 1.125rem;
+  }
+  .renglon__importe,
+  .comanda__total b {
+    font-family: var(--f-titulo);
+    font-weight: 400;
+    font-size: 1.4rem;
+    letter-spacing: 0.02em;
+  }
+  .cantidad {
+    display: flex;
+    align-items: center;
+    border-radius: 999px;
+    background: var(--crema-2);
+  }
+  .cantidad button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    transition:
+      background 0.2s,
+      transform 0.12s var(--ease-out);
+  }
+  .cantidad button:hover {
+    background: var(--mostaza);
+  }
+  .cantidad button:active {
+    transform: scale(0.9);
+  }
+  .cantidad button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .cantidad .icono {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.6;
+  }
+  .cantidad span {
+    min-width: 1.6em;
+    text-align: center;
+    font-weight: 800;
+    font-size: 1.125rem;
+  }
+  .ficha {
+    min-height: 44px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    border: 2px solid rgb(74 16 3 / 0.45);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-align: left;
+    overflow-wrap: anywhere;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .ficha:hover {
+    border-color: var(--cafe);
+  }
+  .ficha[aria-pressed='true'] {
+    background: var(--cafe);
+    border-color: var(--cafe);
+    color: var(--mostaza);
+  }
+  .renglon__papas {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .renglon__extras {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .renglon__extras small {
+    flex: 1 0 100%;
+  }
+  .comanda__ligas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 16px;
+    padding-top: 6px;
+  }
+
+  .comanda__parte {
+    min-width: 0;
+    margin: 18px 0 0;
+    padding: 0;
+    border: 0;
+  }
+  .comanda__parte legend,
+  .comanda__titulo {
+    display: block;
+    margin-bottom: 10px;
+    padding: 0;
+    font-family: var(--f-titulo);
+    font-size: 1.35rem;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .comanda__titulo small {
+    font-family: var(--f-texto);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #7a3a22;
+  }
+  .modos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .modos .opcion span {
+    display: grid;
+    place-items: center;
+    min-height: 54px;
+    padding: 8px;
+    border-radius: 16px;
+    border: 2.5px solid var(--cafe);
+    font-weight: 800;
+    font-size: 1.0625rem;
+    line-height: 1.15;
+    text-align: center;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      transform 0.25s var(--ease-out);
+  }
+  .recoger {
+    display: grid;
+    gap: 10px;
+  }
+  .recoger .opcion span {
+    display: grid;
+    padding: 10px 16px;
+    border-radius: 16px;
+    border: 2.5px solid var(--cafe);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      transform 0.25s var(--ease-out);
+  }
+  .recoger b {
+    font-family: var(--f-titulo);
+    font-weight: 400;
+    font-size: 1.25rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .recoger i {
+    font-style: normal;
+    font-weight: 600;
+  }
+  .recoger i + i {
+    font-weight: 800;
+  }
+  .modos .opcion input:checked + span,
+  .recoger .opcion input:checked + span {
+    transform: none;
+    background: var(--cafe);
+    color: var(--crema);
+  }
+  .comanda textarea {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    max-height: 9em;
+    padding: 12px 14px;
+    border: 2.5px solid var(--cafe);
+    border-radius: 16px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.35;
+    resize: none;
+    field-sizing: content;
+  }
+  .comanda textarea[aria-invalid='true'] {
+    border-color: #c3300f;
+  }
+  .comanda__ayuda {
+    margin-top: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #7a3a22;
+  }
+  .comanda__error {
+    margin-top: 8px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #c3300f;
+  }
+
+  .comanda__pie {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px clamp(16px, 5vw, 28px) max(14px, env(safe-area-inset-bottom));
+    border-top: 2.5px solid var(--cafe);
+    background: var(--papel);
+  }
+  .comanda__cerrado {
+    padding: 6px 18px 8px;
+    justify-self: center;
+    font-weight: 800;
+    line-height: 1.3;
+    text-align: center;
+    background: var(--brocha-mostaza) center / 100% 100% no-repeat;
+  }
+  .comanda__total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-family: var(--f-titulo);
+    font-size: 1.35rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .comanda__total b {
+    font-size: 2.1rem;
+    line-height: 1;
+  }
+  .comanda__mandar {
+    min-height: 58px;
+    padding: 12px;
+    font-size: clamp(1.0625rem, 5vw, 1.25rem);
+  }
+  .comanda__pie .comanda__ayuda {
+    margin: 0;
+    text-align: center;
+  }
+  .comanda__pie .comanda__liga {
+    padding-block: 0;
+  }
+
+  /* cuántas cosas llevas: sobre el + del menú y en los botones de pedir */
+  .cuenta {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #c3300f;
+    color: var(--papel);
+    font-weight: 800;
+    font-size: 0.8rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .cuenta[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .pedido {
+      width: 100%;
+      margin: auto 0 0;
+      transform: translateY(100%);
+    }
+    @starting-style {
+      .pedido[open] {
+        opacity: 1;
+        transform: translateY(100%);
+      }
+    }
+    .comanda {
+      max-height: calc(100dvh - 28px);
+    }
+    .comanda::after {
+      display: none;
+    }
+  }
+</style>

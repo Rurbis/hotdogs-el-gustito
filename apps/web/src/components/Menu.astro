@@ -145,6 +145,19 @@ const sizes = '(max-width: 1020px) min(70vw, 300px), 360px';
                         >
                           {formatPesos(item.price)}
                         </span>
+                        <button
+                          type="button"
+                          class="mas"
+                          data-id={item.id}
+                          data-nombre={item.name}
+                          data-papas={item.priceWithFries === null ? undefined : ''}
+                          aria-label={`Agregar ${item.name}`}
+                        >
+                          <svg class="icono" aria-hidden="true">
+                            <use href="#i-mas" />
+                          </svg>
+                          <span class="cuenta" aria-hidden="true" hidden />
+                        </button>
                       </li>
                     );
                   })}
@@ -162,7 +175,11 @@ const sizes = '(max-width: 1020px) min(70vw, 300px), 360px';
               </div>
             );
           })}
-          <p class="menu__nota">{texts.menuNote}</p>
+          <p class="menu__nota">
+            <b class="menu__pista">Toca el + para armar tu pedido y mandarlo por WhatsApp.</b>{' '}
+            {texts.menuNote}
+          </p>
+          <p class="sr" aria-live="polite" data-anuncio />
         </div>
 
         {foto && (
@@ -355,6 +372,64 @@ const sizes = '(max-width: 1020px) min(70vw, 300px), 360px';
     color: var(--mostaza);
     font-variant-numeric: tabular-nums;
     backface-visibility: hidden;
+  }
+  /* el + agrega al pedido (scripts/pedido.ts): se toca en 44 px aunque se vea más chico */
+  .mas {
+    position: relative;
+    flex: none;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -6px;
+    border-radius: 50%;
+    color: var(--cafe);
+  }
+  .mas::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    background: var(--mostaza);
+    transition: transform 0.2s var(--ease-pop);
+  }
+  .mas:hover::before {
+    transform: scale(1.12);
+  }
+  .mas:active::before {
+    transform: scale(0.88);
+    transition-duration: 0.08s;
+  }
+  .mas:focus-visible {
+    outline-offset: 0;
+    border-radius: 50%;
+  }
+  .mas .icono {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.8;
+  }
+  .mas .cuenta {
+    position: absolute;
+    top: -3px;
+    right: -5px;
+    border: 2px solid var(--cafe);
+    height: 24px;
+    min-width: 24px;
+    padding: 0 5px;
+  }
+  html:not(.js) :is(.mas, .menu__pista) {
+    display: none;
+  }
+  html.js .lista li {
+    padding: 1px 0;
+  }
+  .menu__pista {
+    display: block;
+    color: var(--crema);
+    font-size: 1.0625rem;
   }
   .menu__panel h3 {
     margin: 22px 0 6px;

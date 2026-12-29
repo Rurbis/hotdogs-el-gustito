@@ -11,12 +11,13 @@ interface Props {
   inicio?: string;
   /** Selector del bloque que, al salir por arriba, hace aparecer la barra. */
   centinela: string;
-  /** El botón mostaza; sin él, "Pedir" abre WhatsApp con el mensaje de pedido. */
+  /** El botón mostaza; sin él, "Pedir" abre la hoja del pedido (sin JavaScript, WhatsApp). */
   accion?: { texto: string; href: string; icono: string };
 }
 
 const { content, inicio = '', centinela } = Astro.props;
 const { business } = content;
+const pedir = Astro.props.accion ? undefined : '';
 const accion = Astro.props.accion ?? {
   texto: 'Pedir',
   href: whatsappLink(business.whatsapp, orderMessage()),
@@ -39,11 +40,11 @@ const enlaces = [
       {e.texto}
     </a>
   ))}
-  <a class="btn btn--mostaza" href={accion.href}>
+  <a class="btn btn--mostaza" href={accion.href} data-pedir={pedir}>
     <svg class="icono" aria-hidden="true">
       <use href={`#${accion.icono}`} />
     </svg>
-    {accion.texto}
+    <span data-letrero>{accion.texto}</span> <span class="cuenta" aria-hidden="true" hidden></span>
   </a>
 </nav>
 
@@ -56,11 +57,11 @@ const enlaces = [
       {e.corto}
     </a>
   ))}
-  <a class="dock__pedir" href={accion.href}>
+  <a class="dock__pedir" href={accion.href} data-pedir={pedir}>
     <svg class="icono" aria-hidden="true">
       <use href={`#${accion.icono}`} />
     </svg>
-    {accion.texto}
+    <span data-letrero>{accion.texto}</span> <span class="cuenta" aria-hidden="true" hidden></span>
   </a>
 </nav>
 
@@ -185,8 +186,14 @@ const enlaces = [
       height: 24px;
     }
     .dock a.dock__pedir {
+      position: relative;
       background: var(--mostaza);
       color: var(--cafe);
+    }
+    .dock .cuenta {
+      position: absolute;
+      top: 2px;
+      right: calc(50% - 30px);
     }
   }
 </style>

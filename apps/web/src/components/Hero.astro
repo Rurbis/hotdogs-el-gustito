@@ -62,7 +62,7 @@ const sucursal = content.locations.length > 1 ? location?.name : undefined;
       <a class="enlace" href="#ubicaciones">
         Ubicaciones
       </a>
-      <a class="btn" href={pedir}>
+      <a class="btn" href={pedir} data-pedir>
         <svg class="icono" aria-hidden="true">
           <use href="#i-wa"></use>
         </svg>
@@ -103,7 +103,7 @@ const sucursal = content.locations.length > 1 ? location?.name : undefined;
           <span data-estado="detail">{text.detail}</span>
         </span>
       </p>
-      <a class="btn" href={pedir}>
+      <a class="btn" href={pedir} data-pedir>
         <svg class="icono" aria-hidden="true">
           <use href="#i-wa"></use>
         </svg>
