@@ -4,6 +4,7 @@
  */
 import { z, ZodError } from 'zod';
 import { Conflicto, DatosInvalidos, NoEncontrado, Rechazo, type Fallo } from './errores.ts';
+import type { SubidaDeVideo } from './videos.ts';
 
 export { Rechazo };
 
@@ -101,6 +102,73 @@ export async function leerFormulario(request: Request): Promise<FormData> {
       mensaje: 'La foto llegó incompleta. Intenta otra vez.',
     });
   }
+}
+
+/** Lo más que pesa lo que va antes del video: lo que escribió el dueño y la miniatura en 4 tamaños. */
+const TOPE_CABEZA = 3_000_000;
+
+const videoIncompleto = () =>
+  new Rechazo(400, { error: 'video-incompleto', mensaje: 'El video llegó incompleto. Intenta otra vez.' });
+
+/**
+ * La subida de un video, sin juntarlo en memoria. El cuerpo trae primero un formulario chico (`datos`
+ * y la miniatura) y pegado a él, el video. `X-Formulario` dice cuántos bytes mide el formulario y
+ * `X-Formulario-Tipo` su tipo, con el separador. Se lee el formulario y el resto se deja en la
+ * petición, para pasarlo directo a R2. Como el JSON, otro sitio no puede mandar esto sin permiso.
+ */
+export async function leerSubidaDeVideo(request: Request): Promise<SubidaDeVideo> {
+  const tipo = request.headers.get('x-formulario-tipo') ?? '';
+  const cuerpo = request.body as ReadableStream<Uint8Array> | null;
+  if (request.headers.get('content-type') !== 'application/octet-stream' || !cuerpo) {
+    throw new Rechazo(415, {
+      error: 'tipo-no-soportado',
+      mensaje: 'La pantalla mandó los datos en otro formato.',
+    });
+  }
+  const largo = Number(request.headers.get('x-formulario'));
+  // R2 pide saber de antemano cuánto va a guardar; el navegador siempre manda Content-Length.
+  const bytes = Number(request.headers.get('content-length')) - largo;
+  if (!Number.isSafeInteger(largo) || largo <= 0 || !Number.isSafeInteger(bytes) || bytes <= 0) {
+    throw videoIncompleto();
+  }
+  if (largo > TOPE_CABEZA) throw muyPesada();
+
+  const cabeza = new Uint8Array(largo);
+  let leidos = 0;
+  let sobra = new Uint8Array(0);
+  const lector = cuerpo.getReader();
+  while (leidos < largo) {
+    const { done, value } = await lector.read();
+    if (done) throw videoIncompleto();
+    const usa = Math.min(value.length, largo - leidos);
+    cabeza.set(value.subarray(0, usa), leidos);
+    leidos += usa;
+    sobra = value.slice(usa); // el principio del video, si venía en el mismo trozo
+  }
+  lector.releaseLock();
+
+  let formulario: FormData;
+  try {
+    formulario = await new Response(cabeza, { headers: { 'content-type': tipo } }).formData();
+  } catch {
+    throw videoIncompleto();
+  }
+
+  return {
+    formulario,
+    bytes,
+    async pasar(destino) {
+      // pipeTo entre flujos del propio Worker casi no gasta CPU (el plan gratis da 10 ms por petición).
+      const { readable, writable } = new FixedLengthStream(bytes);
+      const mandar = async () => {
+        const escritor = writable.getWriter();
+        if (sobra.length > 0) await escritor.write(sobra);
+        escritor.releaseLock();
+        await cuerpo.pipeTo(writable);
+      };
+      await Promise.all([destino(readable), mandar()]);
+    },
+  };
 }
 
 /** El id numérico de la ruta (`/api/menu/productos/12`). Si no es un id, es como si no existiera. */

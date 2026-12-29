@@ -1,5 +1,6 @@
 /**
- * La biblioteca de fotos del panel: lo que hay guardado, cuánto ocupa y cada cambio del dueño.
+ * La biblioteca del panel, con fotos y videos: lo que hay guardado, cuánto ocupa y cada cambio del
+ * dueño. Subir un video es distinto y va en videos.ts; editarlo y borrarlo es igual que una foto.
  * Las fotos llegan ya achicadas desde el navegador (comprimir.ts). Aquí se revisa que cada archivo
  * sea la foto que dice ser y que quepa en los topes, y se guarda: archivos en R2 y datos en D1.
  */
@@ -13,8 +14,9 @@ import {
 import { z } from 'zod';
 import type { BaseD1, SentenciaD1 } from './d1.ts';
 import { NoEncontrado, Rechazo } from './errores.ts';
-import { medirImagen } from './imagen.ts';
+import { medirImagen, type TipoImagen } from './imagen.ts';
 import { pesoLegible } from './peso.ts';
+import { LADO_MAXIMO } from './topes.ts';
 
 /** La quinta parte de los 10 GB gratis de R2: así el espacio nunca se paga. Cuenta fotos y videos. */
 export const TOPE_ESPACIO = 2_000_000_000;
@@ -22,8 +24,6 @@ export const TOPE_ESPACIO = 2_000_000_000;
 export const TOPE_DIARIO = 200;
 /** Lo más que puede pesar un archivo ya achicado (el navegador los deja en unos 250 KB). */
 export const TOPE_ARCHIVO = 3_000_000;
-/** El lado más largo que se acepta. El navegador manda 1080 × 1350 como mucho. */
-export const LADO_MAXIMO = 2560;
 
 /** Lo que se usa de R2. El binding real cumple con esta forma, y el de las pruebas también. */
 export interface CubetaR2 {
@@ -33,7 +33,10 @@ export interface CubetaR2 {
 
 export interface FotoGuardada {
   readonly id: number;
+  readonly kind: 'photo' | 'video';
   readonly key: string;
+  /** La miniatura, si es un video. */
+  readonly posterKey: string | null;
   readonly width: number;
   readonly height: number;
   /** Lo que ocupa en R2, con todos sus tamaños. */
@@ -66,7 +69,9 @@ const subidasSchema = z.object({ day: z.string(), count: z.number().int().min(0)
 
 interface FotoFila {
   id: number;
+  kind: 'photo' | 'video';
   r2_key: string;
+  poster_key: string | null;
   width: number;
   height: number;
   bytes: number;
@@ -101,8 +106,8 @@ export async function leerBiblioteca(db: BaseD1, hoy: string): Promise<Bibliotec
   const [fotos, categorias, ajustes, bytes] = await Promise.all([
     db
       .prepare(
-        `SELECT id, r2_key, width, height, bytes, alt, caption, credit, in_carousel FROM media
-         WHERE kind = 'photo' ORDER BY created_at DESC, id DESC`,
+        `SELECT id, kind, r2_key, poster_key, width, height, bytes, alt, caption, credit, in_carousel
+         FROM media ORDER BY created_at DESC, id DESC`,
       )
       .all<FotoFila>(),
     db
@@ -125,7 +130,9 @@ export async function leerBiblioteca(db: BaseD1, hoy: string): Promise<Bibliotec
   return {
     fotos: fotos.results.map((fila) => ({
       id: fila.id,
+      kind: fila.kind,
       key: fila.r2_key,
+      posterKey: fila.poster_key,
       width: fila.width,
       height: fila.height,
       bytes: fila.bytes,
@@ -159,7 +166,8 @@ export async function leerArchivo(formulario: FormData, nombre: string): Promise
   return new Uint8Array(await valor.arrayBuffer());
 }
 
-function leerDatos(formulario: FormData): unknown {
+/** El JSON que va junto a los archivos: lo que el dueño escribió. */
+export function leerDatos(formulario: FormData): unknown {
   const texto = formulario.get('datos');
   try {
     if (typeof texto !== 'string') throw new Error('sin datos');
@@ -170,7 +178,7 @@ function leerDatos(formulario: FormData): unknown {
 }
 
 /** Nombre nuevo en R2: el día y algo al azar, para que nunca choque con otra foto ni con la caché. */
-export function claveNueva(hoy: string, carpeta: 'fotos' | 'logos' = 'fotos'): string {
+export function claveNueva(hoy: string, carpeta: 'fotos' | 'videos' | 'logos' = 'fotos'): string {
   const azar = crypto.getRandomValues(new Uint8Array(6));
   return `${carpeta}/${hoy}-${Array.from(azar, (b) => b.toString(16).padStart(2, '0')).join('')}`;
 }
@@ -193,23 +201,37 @@ export async function revisarTopeDiario(db: BaseD1, hoy: string): Promise<void> 
   if (subidas?.day === hoy && subidas.count >= TOPE_DIARIO) {
     throw new Rechazo(429, {
       error: 'tope-diario',
-      mensaje: `Ya subiste ${TOPE_DIARIO} fotos hoy. Mañana puedes subir más.`,
+      mensaje: `Ya subiste ${TOPE_DIARIO} archivos hoy. Mañana puedes subir más.`,
     });
   }
 }
 
-/**
- * Guarda una foto que llega del panel como formulario: `datos` (JSON con alt, caption y credit),
- * `original` y un archivo por cada ancho de MEDIA_WIDTHS menor al original, con el ancho por nombre.
- */
-export async function subirFoto(
-  db: BaseD1,
-  cubeta: CubetaR2,
-  formulario: FormData,
-  hoy: string,
-): Promise<Biblioteca> {
-  const datos = datosSchema.parse(leerDatos(formulario));
+/** Si lo nuevo ya no cabe en los 2 GB, lo dice en español. */
+export async function revisarEspacio(db: BaseD1, bytes: number): Promise<void> {
+  const usado = await espacioUsado(db);
+  if (usado + bytes > TOPE_ESPACIO) {
+    throw new Rechazo(413, {
+      error: 'sin-espacio',
+      mensaje: `Ya no cabe: usas ${pesoLegible(usado)} de ${pesoLegible(TOPE_ESPACIO)}. Borra fotos o videos que ya no uses.`,
+    });
+  }
+}
 
+/** Una foto en todos sus tamaños, ya revisada. */
+export interface FotoRevisada {
+  readonly tipo: TipoImagen;
+  readonly ancho: number;
+  readonly alto: number;
+  readonly archivos: readonly { readonly ancho: number; readonly bytes: Uint8Array }[];
+  /** Lo que pesan todos juntos. */
+  readonly total: number;
+}
+
+/**
+ * La foto de un formulario: `original` y un archivo por cada ancho de MEDIA_WIDTHS menor al
+ * original, con el ancho por nombre. La miniatura de un video llega igual.
+ */
+export async function leerFoto(formulario: FormData): Promise<FotoRevisada> {
   const original = await leerArchivo(formulario, 'original');
   const medidas = original && medirImagen(original);
   if (!original || !medidas) {
@@ -241,37 +263,53 @@ export async function subirFoto(
     }
     archivos.push({ ancho: anchoChico, bytes });
   }
-  const total = archivos.reduce((suma, a) => suma + a.bytes.length, 0);
+  return { tipo, ancho, alto, archivos, total: archivos.reduce((suma, a) => suma + a.bytes.length, 0) };
+}
 
-  const usado = await espacioUsado(db);
-  if (usado + total > TOPE_ESPACIO) {
-    throw new Rechazo(413, {
-      error: 'sin-espacio',
-      mensaje: `Ya no cabe: usas ${pesoLegible(usado)} de ${pesoLegible(TOPE_ESPACIO)}. Borra fotos que ya no uses.`,
-    });
-  }
+/** Las claves de R2 de una foto, en el orden de sus archivos. */
+export const clavesDe = (key: string, foto: FotoRevisada) =>
+  foto.archivos.map((a) => (a.ancho === foto.ancho ? key : variantKey(key, a.ancho)));
+
+export async function guardarArchivos(cubeta: CubetaR2, key: string, foto: FotoRevisada): Promise<void> {
+  const claves = clavesDe(key, foto);
+  await Promise.all(
+    foto.archivos.map((a, i) =>
+      cubeta.put(claves[i] ?? key, a.bytes, { httpMetadata: { contentType: foto.tipo } }),
+    ),
+  );
+}
+
+/** Si algo falló a medias: que no queden archivos en R2 ocupando espacio sin que el panel los vea. */
+export async function limpiar(cubeta: CubetaR2, claves: string[]): Promise<void> {
+  await cubeta.delete(claves).catch((e: unknown) => console.error('No se pudieron limpiar los archivos', e));
+}
+
+/** Guarda una foto que llega del panel: `datos` (JSON con alt, caption y credit) y sus archivos. */
+export async function subirFoto(
+  db: BaseD1,
+  cubeta: CubetaR2,
+  formulario: FormData,
+  hoy: string,
+): Promise<Biblioteca> {
+  const datos = datosSchema.parse(leerDatos(formulario));
+  const foto = await leerFoto(formulario);
+  await revisarEspacio(db, foto.total);
   await revisarTopeDiario(db, hoy);
 
   const key = claveNueva(hoy);
-  const claves = archivos.map((a) => (a.ancho === ancho ? key : variantKey(key, a.ancho)));
   try {
-    await Promise.all(
-      archivos.map((a, i) => cubeta.put(claves[i] ?? key, a.bytes, { httpMetadata: { contentType: tipo } })),
-    );
+    await guardarArchivos(cubeta, key, foto);
     await db.batch([
       db
         .prepare(
           `INSERT INTO media (kind, r2_key, content_type, width, height, bytes, alt, caption, credit, sort_order)
            VALUES ('photo', ?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM media))`,
         )
-        .bind(key, tipo, ancho, alto, total, datos.alt, datos.caption, datos.credit),
+        .bind(key, foto.tipo, foto.ancho, foto.alto, foto.total, datos.alt, datos.caption, datos.credit),
       contarSubida(db, hoy),
     ]);
   } catch (error) {
-    // Que no queden archivos sueltos en R2 ocupando espacio sin que el panel los vea.
-    await cubeta
-      .delete(claves)
-      .catch((e: unknown) => console.error('No se pudieron limpiar los archivos', e));
+    await limpiar(cubeta, clavesDe(key, foto));
     throw error;
   }
   return leerBiblioteca(db, hoy);
@@ -279,10 +317,10 @@ export async function subirFoto(
 
 async function filaDeFoto(db: BaseD1, id: number) {
   const fila = await db
-    .prepare("SELECT r2_key, poster_key FROM media WHERE id = ? AND kind = 'photo'")
+    .prepare('SELECT r2_key, poster_key FROM media WHERE id = ?')
     .bind(id)
     .first<{ r2_key: string; poster_key: string | null }>();
-  if (!fila) throw new NoEncontrado('Esa foto');
+  if (!fila) throw new NoEncontrado('Esa foto o video');
   return fila;
 }
 
@@ -296,7 +334,7 @@ export async function editarFoto(db: BaseD1, id: number, entrada: unknown, hoy: 
   return leerBiblioteca(db, hoy);
 }
 
-/** Borra la foto, la quita de donde salía en la página y luego borra sus archivos de R2. */
+/** Borra la foto o el video, lo quita de donde salía en la página y luego borra sus archivos de R2. */
 export async function borrarFoto(db: BaseD1, cubeta: CubetaR2, id: number, hoy: string): Promise<Biblioteca> {
   const { r2_key: key, poster_key: poster } = await filaDeFoto(db, id);
   const { menu, eventos } = await leerAjustes(db);
@@ -320,7 +358,10 @@ export async function borrarFoto(db: BaseD1, cubeta: CubetaR2, id: number, hoy: 
   await db.batch(sentencias);
 
   // Primero D1 y luego R2: si R2 fallara, la página ya no pide esos archivos.
-  const claves = [key, ...MEDIA_WIDTHS.map((w) => variantKey(key, w)), ...(poster ? [poster] : [])];
+  const claves = [key, ...(poster ? [poster] : [])].flatMap((clave) => [
+    clave,
+    ...MEDIA_WIDTHS.map((w) => variantKey(clave, w)),
+  ]);
   await cubeta.delete(claves).catch((e: unknown) => console.error('No se pudieron borrar los archivos', e));
   return leerBiblioteca(db, hoy);
 }

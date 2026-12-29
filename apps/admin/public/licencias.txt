@@ -1,0 +1,4 @@
+El panel usa Mediabunny 1.66.8, sin cambios, para preparar los videos antes de subirlos.
+
+Licencia: Mozilla Public License 2.0 (https://www.mozilla.org/MPL/2.0/)
+Código:   https://github.com/Vanilagy/mediabunny

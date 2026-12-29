@@ -1,5 +1,6 @@
 /**
- * Una foto ya guardada: cambiar lo que dice o borrarla. Antes de borrar dice dónde sale en la página.
+ * Una foto o un video ya guardado: cambiar lo que dice o borrarlo. Antes de borrar dice dónde sale
+ * en la página.
  */
 import { useState, type SubmitEvent } from 'react';
 import type { Biblioteca, FotoGuardada } from '../../lib/fotos';
@@ -8,7 +9,7 @@ import { ErrorDeApi, pedir } from '../comun/api';
 import { Confirmar, MensajeGeneral } from '../comun/Campo';
 import { Hoja } from '../comun/Hoja';
 import { CamposFoto } from './CamposFoto';
-import { urlDeFoto } from './url';
+import { urlDeFoto, urlDeVideo } from './url';
 
 interface Props {
   foto: FotoGuardada;
@@ -29,6 +30,7 @@ export function EditarFoto({ foto, onListo, onBorrar, onCerrar }: Props) {
   const [errores, setErrores] = useState<Readonly<Record<string, string>>>({});
   const [general, setGeneral] = useState('');
   const [guardando, setGuardando] = useState(false);
+  const esVideo = foto.kind === 'video';
 
   async function guardar(evento: SubmitEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -37,7 +39,10 @@ export function EditarFoto({ foto, onListo, onBorrar, onCerrar }: Props) {
     setErrores({});
     setGeneral('');
     try {
-      onListo(await pedir<Biblioteca>('PUT', `/api/fotos/${foto.id}`, valores), 'Foto guardada');
+      onListo(
+        await pedir<Biblioteca>('PUT', `/api/fotos/${foto.id}`, valores),
+        esVideo ? 'Video guardado' : 'Foto guardada',
+      );
     } catch (error) {
       setGuardando(false);
       setGeneral(error instanceof Error ? error.message : 'No se pudo guardar.');
@@ -47,12 +52,28 @@ export function EditarFoto({ foto, onListo, onBorrar, onCerrar }: Props) {
 
   const usos = lista.format(foto.usos);
   return (
-    <Hoja titulo="Foto" onCerrar={onCerrar}>
+    <Hoja titulo={esVideo ? 'Video' : 'Foto'} onCerrar={onCerrar}>
       <form className="formulario" onSubmit={(e) => void guardar(e)} noValidate>
         <figure className="vista">
-          <img src={urlDeFoto(foto, 720)} alt={foto.alt} width={foto.width} height={foto.height} />
+          {esVideo ? (
+            <video
+              src={urlDeVideo(foto)}
+              poster={urlDeFoto(foto, 720)}
+              width={foto.width}
+              height={foto.height}
+              aria-label={foto.alt}
+              controls
+              loop
+              muted
+              playsInline
+              preload="none"
+            />
+          ) : (
+            <img src={urlDeFoto(foto, 720)} alt={foto.alt} width={foto.width} height={foto.height} />
+          )}
           <figcaption className="vista__pie">
-            {foto.width} × {foto.height} px · ocupa {pesoLegible(foto.bytes)} con sus tamaños chicos
+            {foto.width} × {foto.height} px · ocupa {pesoLegible(foto.bytes)}{' '}
+            {esVideo ? 'con su miniatura' : 'con sus tamaños chicos'}
           </figcaption>
         </figure>
         <p className="donde">
@@ -65,7 +86,7 @@ export function EditarFoto({ foto, onListo, onBorrar, onCerrar }: Props) {
           )}
         </p>
 
-        <CamposFoto valores={valores} errores={errores} onCambio={setValores} />
+        <CamposFoto valores={valores} errores={errores} onCambio={setValores} tipo={foto.kind} />
         <MensajeGeneral texto={general} />
         <div className="formulario__acciones">
           <button type="submit" className="boton" disabled={guardando}>
@@ -77,8 +98,12 @@ export function EditarFoto({ foto, onListo, onBorrar, onCerrar }: Props) {
         </div>
 
         <Confirmar
-          texto="Borrar foto"
-          pregunta={foto.usos.length > 0 ? `¿Borrarla? También se quita de: ${usos}.` : '¿Borrar esta foto?'}
+          texto={esVideo ? 'Borrar video' : 'Borrar foto'}
+          pregunta={
+            foto.usos.length > 0
+              ? `¿${esVideo ? 'Borrarlo' : 'Borrarla'}? También se quita de: ${usos}.`
+              : `¿Borrar ${esVideo ? 'este video' : 'esta foto'}?`
+          }
           confirmar="Sí, borrar"
           onConfirmar={async () => onBorrar()}
           onError={setGeneral}

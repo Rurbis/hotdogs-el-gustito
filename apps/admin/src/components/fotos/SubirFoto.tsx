@@ -3,7 +3,7 @@
  * Si escogió varias, la ventana va de una en una ("Foto 2 de 3").
  */
 import { useEffect, useState, type SubmitEvent } from 'react';
-import { ErrorDeFoto, comprimirFoto, type FotoComprimida } from '../../lib/comprimir';
+import { ErrorDeFoto, agregarTamanos, comprimirFoto, type FotoComprimida } from '../../lib/comprimir';
 import type { Biblioteca } from '../../lib/fotos';
 import { pesoLegible } from '../../lib/peso';
 import { ErrorDeApi, pedir } from '../comun/api';
@@ -21,8 +21,6 @@ interface Props {
   onSaltar: () => void;
   onCerrar: () => void;
 }
-
-const EXTENSION = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' } as const;
 
 export function SubirFoto({ archivo, numero, total, credito, onSubida, onSaltar, onCerrar }: Props) {
   const [foto, setFoto] = useState<FotoComprimida | null>(null);
@@ -66,10 +64,7 @@ export function SubirFoto({ archivo, numero, total, credito, onSubida, onSaltar,
     setGeneral('');
     const formulario = new FormData();
     formulario.set('datos', JSON.stringify(valores));
-    for (const { ancho, blob } of foto.archivos) {
-      const nombre = ancho === foto.ancho ? 'original' : String(ancho);
-      formulario.set(nombre, blob, `${nombre}.${EXTENSION[foto.tipo]}`);
-    }
+    agregarTamanos(formulario, foto);
     try {
       onSubida(await pedir<Biblioteca>('POST', '/api/fotos', formulario), valores.credit.trim());
     } catch (error) {

@@ -624,14 +624,14 @@
   - Fotos, Fotos del inicio, Logo y datos e Inicio abren sin errores en la consola. Datos locales restaurados con el seed.
 
 ### ✅ Punto de control F3: tu amigo prueba el panel
-- [ ] Todo lo de D11 se edita desde el panel. *(Falta solo el video, que es la T22.)*
+- [x] Todo lo de D11 se edita desde el panel. *(El video, lo último que faltaba, quedó en la T22.)*
 - [ ] Él entra con su correo y ajusta precios, fotos, horario y logo.
 
 **Avance (2026-12-28):**
 - **Revisión de D11, campo por campo** (cada tabla y ajuste contra lo que escribe el panel, y los textos fijos del sitio):
   - Ya se editaban el logo, las sucursales (dirección, pin y horario), el menú y los precios, los eventos, las fotos, la forma del carrusel, los avisos, el WhatsApp y las redes.
   - Faltaban dos textos que sí salen en el sitio: la **nota del menú** y el de **"Servicio a domicilio"**. Ya se cambian en "Logo y datos". El segundo depende de algo que el dueño no ha confirmado: hasta dónde lleva.
-  - Falta el **video** (T22). Las reseñas (T20) no son parte de D11.
+  - El **video** faltaba y ya quedó en la T22. Las reseñas (T20) no son parte de D11.
   - Se queda fijo a propósito: los pasos de "Cómo apartas tu fecha", que explican cómo usar el cotizador.
 - **Pruebas:** 2 nuevas (llegan al sitio sin tocar el texto de eventos; no aceptan vacío ni más letras del tope). En el navegador, los dos textos cambiados en el panel salieron en la página.
 - **Lo que tiene hoy la base publicada:** Los Viñedos sin horario, las dos sucursales sin pin exacto, sin Facebook ni TikTok, sin preguntas de eventos y con el logo provisional.
@@ -665,10 +665,28 @@
 **Qué:** subir MP4 corto (≤ 60 s y ≤ 50 MB), con miniatura generada en el navegador; se muestra en bucle y en silencio. Spike aparte: transcodificar con WebCodecs.
 
 **Aceptación:**
-- [ ] Un video del celular dentro del límite se publica.
-- [ ] Uno fuera del límite da un mensaje claro.
+- [x] Un video del celular dentro del límite se publica. *(Probado en Chrome con videos hechos como los de iPhone, Android y WhatsApp; falta con un cel de verdad.)*
+- [x] Uno fuera del límite da un mensaje claro.
 
 **Depende de:** T13 · **Tamaño:** M
+
+**Resultado (2026-12-28):** decisiones y porqués en [ADR 0003](../docs/decisions/0003-video.md).
+- **El spike salió bien, así que la conversión entró en la tarea.** Con la librería gratuita Mediabunny, aprobada por el usuario, el video se convierte en el cel antes de subirlo:
+  - Queda en MP4 H.264, 720p y 30 cuadros como mucho, sin sonido, sin ubicación del GPS y ya derecho.
+  - Un video como los de iPhone (HEVC, 6.1 MB) quedó en 1.7 MB; uno en 4K a 60 cuadros, de 31.1 a 1.4 MB. También convirtió uno HDR.
+  - El que ya viene ligero, como los de WhatsApp, no se vuelve a comprimir.
+  - Si el navegador no puede convertir, solo acepta uno que ya venga en H.264; si no, explica qué hacer.
+- **Límites:** 60 s (con medio segundo de gracia), 500 MB el original y 50 MB lo que se sube. Los revisan la pantalla y el servidor.
+- **En el panel:**
+  - "Fotos" ahora es "Fotos y videos", con su botón "Subir un video", barra de avance al preparar y al subir, y vista previa. Se puede cancelar.
+  - Antes de mandar el video, pregunta al servidor si se puede (`/api/videos/revisar`): si ya no cabe, no gasta datos.
+  - Se puede poner en el carrusel desde ahí. En Fotos del inicio se ordena y se quita igual que una foto, con una marca ▶.
+- **En el servidor:** el video va directo de la petición a R2, sin juntarse en la memoria del Worker. Ya guardado se lee su principio (`lib/mp4.ts`): si no es MP4 H.264 o se pasa del límite, se borra.
+- **En la página:** es una foto más del carrusel hasta que se asoma en pantalla; entonces corre en bucle y sin sonido. Obedece la pausa y no corre con movimiento reducido ni con ahorro de datos.
+- **`/media/*` ahora manda archivos por pedazos** (Range → 206), que Safari de iPhone pide para reproducir video.
+- **Error encontrado y corregido:** la tarjeta del video salía más alta que las de foto (362 px contra 269).
+- **Pruebas:** pasan las 453 de la raíz y las 317 del panel, que incluyen al Worker compilado. En el navegador: subir, editar, ordenar, borrar, cancelar a la mitad, 49 MB aceptados y 52 MB rechazados.
+- **Falta:** probarlo con un iPhone y un Android de verdad, en el punto de control F3.
 
 ---
 

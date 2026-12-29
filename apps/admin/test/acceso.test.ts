@@ -321,6 +321,61 @@ describe('API de fotos', () => {
   });
 });
 
+describe('API de videos', () => {
+  // D1 y R2 vacías: se revisa lo que pasa antes de guardar, con el Worker compilado de verdad.
+  const LIMITE = 'gustito-prueba';
+  const formulario = (datos: string) =>
+    `--${LIMITE}\r\nContent-Disposition: form-data; name="datos"\r\n\r\n${datos}\r\n--${LIMITE}--\r\n`;
+  const subir = async (datos: string, cabeceras: Record<string, string> = {}) => {
+    const cabeza = formulario(datos);
+    return pedir(conAccess, '/api/videos', {
+      method: 'POST',
+      headers: {
+        'cf-access-jwt-assertion': await token(),
+        origin: PANEL,
+        'content-type': 'application/octet-stream',
+        'x-formulario': String(cabeza.length),
+        'x-formulario-tipo': `multipart/form-data; boundary=${LIMITE}`,
+        ...cabeceras,
+      },
+      body: `${cabeza}aquí iría el video`,
+    });
+  };
+
+  it('sin JWT (401) o desde otro sitio (403) no recibe nada', async () => {
+    const sinPermiso = await pedir(conAccess, '/api/videos', {
+      method: 'POST',
+      headers: { origin: PANEL, 'content-type': 'application/octet-stream' },
+      body: 'x',
+    });
+    expect(sinPermiso.status).toBe(401);
+    expect((await subir('{}', { origin: 'https://malo.ejemplo.com' })).status).toBe(403);
+  });
+
+  it('separa el formulario del video y revisa lo que escribió el dueño', async () => {
+    const respuesta = await subir('{"alt":""}');
+    expect(respuesta.status).toBe(400);
+    expect(((await respuesta.json()) as { campos: unknown }).campos).toEqual({
+      alt: 'No puede quedar vacío',
+    });
+  });
+
+  it('pide la miniatura', async () => {
+    const respuesta = await subir('{"alt":"Preparando un dogo"}');
+    expect(respuesta.status).toBe(415);
+  });
+
+  it('solo acepta su formato y completo', async () => {
+    expect((await subir('{}', { 'content-type': 'text/plain' })).status).toBe(415);
+    const cortado = await subir('{}', { 'x-formulario': '99999' });
+    expect(cortado.status).toBe(400);
+    expect(await cortado.json()).toEqual({
+      error: 'video-incompleto',
+      mensaje: 'El video llegó incompleto. Intenta otra vez.',
+    });
+  });
+});
+
 describe('API del carrusel', () => {
   const poner = async (ruta: string, cuerpo: unknown, cabeceras: Record<string, string> = {}) =>
     pedir(conAccess, ruta, {

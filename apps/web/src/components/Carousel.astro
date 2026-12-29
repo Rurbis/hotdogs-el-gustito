@@ -1,6 +1,7 @@
 ---
-// Carrusel del inicio con las fotos de `media` marcadas para el carrusel (en el orden del panel).
-// Va dentro del hero, en su tercera fila. La lógica vive en src/scripts/carousel.ts.
+// Carrusel del inicio con las fotos y videos de `media` marcados para el carrusel (en el orden del
+// panel). Va dentro del hero, en su tercera fila. La lógica vive en src/scripts/carousel.ts; un
+// video es su miniatura con el video encima, que enciende src/scripts/carousel-videos.ts.
 import { mediaSrcset, type CarouselSettings, type Media } from '@gustito/shared';
 import { mediaUrl } from '../lib/content';
 
@@ -10,7 +11,16 @@ interface Props {
 }
 
 const { media, settings } = Astro.props;
-const fotos = media.filter((m) => m.inCarousel && m.kind === 'photo');
+const fotos = media
+  .filter((m) => m.inCarousel)
+  .map((m) => ({
+    ...m,
+    imagen: m.posterKey ?? m.r2Key,
+    video: m.kind === 'video' ? mediaUrl(m.r2Key) : null,
+  }))
+  // Un video siempre trae miniatura; sin ella no habría qué mostrar mientras carga.
+  .filter((m) => m.kind === 'photo' || m.posterKey);
+const que = fotos.some((m) => m.video) ? 'fotos y videos' : 'fotos';
 const inicial = settings.display === 'ambos' ? settings.firstView : settings.display;
 // Ancho de la foto (la tarjeta menos 18 px de papel) en el modo que la muestra más grande:
 // la tira mide clamp(186px, 19vw, 270px) y el abanico 52vw en celular o 17vw hasta 320 px
@@ -32,7 +42,7 @@ const sizes = [
     data-modo={inicial}
     data-opciones={settings.display}
     data-inicio={settings.firstView}
-    aria-label="Fotos de El Gustito"
+    aria-label={`${que === 'fotos' ? 'Fotos' : 'Fotos y videos'} de El Gustito`}
     data-entra
     style="--d:420"
   >
@@ -40,10 +50,10 @@ const sizes = [
       <ul class="carrusel" data-modo={inicial}>
         {fotos.map((m, i) => (
           <li class="foto">
-            <figure class="print">
+            <figure class:list={['print', m.video && 'print--video']}>
               <img
-                src={mediaUrl(m.r2Key)}
-                srcset={mediaSrcset(mediaUrl, m.r2Key, m.width)}
+                src={mediaUrl(m.imagen)}
+                srcset={mediaSrcset(mediaUrl, m.imagen, m.width)}
                 sizes={sizes}
                 alt={m.alt}
                 width={m.width}
@@ -52,6 +62,9 @@ const sizes = [
                 decoding="async"
                 style={m.focus ? `object-position:${m.focus}` : undefined}
               />
+              {m.video && (
+                <video src={m.video} loop muted playsinline preload="none" tabindex="-1" aria-hidden="true" />
+              )}
               {m.caption && <figcaption>{m.caption}</figcaption>}
             </figure>
           </li>
@@ -59,7 +72,12 @@ const sizes = [
       </ul>
     </div>
     <div class="controles">
-      <div class="vista" role="group" aria-label="Cómo ver las fotos" hidden={settings.display !== 'ambos'}>
+      <div
+        class="vista"
+        role="group"
+        aria-label={`Cómo ver las ${que}`}
+        hidden={settings.display !== 'ambos'}
+      >
         <button type="button" data-modo="tira" aria-pressed={inicial === 'tira' ? 'true' : 'false'}>
           <svg class="icono" aria-hidden="true">
             <use href="#i-tira" />
@@ -77,8 +95,8 @@ const sizes = [
         class="pausa"
         type="button"
         aria-pressed="false"
-        aria-label="Pausar las fotos"
-        title="Pausar las fotos"
+        aria-label={`Pausar las ${que}`}
+        title={`Pausar las ${que}`}
       >
         <svg class="icono pausa__pausa" aria-hidden="true">
           <use href="#i-pausa" />
@@ -119,6 +137,26 @@ const sizes = [
   }
   .foto {
     width: var(--w);
+  }
+  /* un video: va encima de su miniatura, con la misma caja (tokens.css: 9 px de papel y 4:5) para que
+     la tarjeta mida lo mismo que las de foto; se ve hasta que empieza a correr */
+  .print--video {
+    position: relative;
+  }
+  .print--video > video {
+    position: absolute;
+    top: 9px;
+    left: 9px;
+    width: calc(100% - 18px);
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 2px;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out);
+    pointer-events: none;
+  }
+  .print--video > video[data-corre] {
+    opacity: 1;
   }
 
   /* tira: una banda inclinada que corre sola */

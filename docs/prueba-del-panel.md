@@ -26,7 +26,7 @@ La idea es que el dueño use el panel **solo**, desde su celular, con sus datos 
 > - Menú y precios: que todo siga igual. Quita lo que ya no vendas y agrega lo que falte.
 > - Logo y datos: sube tu logo en buena calidad, di hasta dónde llevas a domicilio y pon tu Facebook y TikTok.
 > - Eventos: los precios de los paquetes. En Preguntas puedes poner el anticipo, hasta dónde van y con cuánto tiempo se aparta.
-> - Fotos: sube una y ponla en Fotos del inicio.
+> - Fotos y videos: sube una foto y ponla en Fotos del inicio. Luego sube un video corto grabado con tu cel, de 10 a 15 segundos, y míralo en tu página.
 > - Avisos del día: pon uno, míralo en tu página y quítalo.
 >
 > Si algo no le entiendes, mándame captura.

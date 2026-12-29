@@ -97,7 +97,7 @@ Reseñas destacables: "Deliciosos hotdogs y muy buena atención", "el doguero es
 
 - **Dos Workers separados.** El público solo puede leer. El panel es el único que escribe, y Cloudflare Access lo protege completo (protección de Worker entero: [docs](https://developers.cloudflare.com/workers/configuration/cloudflare-access/)). Además, la API valida el JWT `Cf-Access-Jwt-Assertion`.
 - **Imágenes:** se **comprimen en el navegador del panel** antes de subirlas (WebP/AVIF en 2–3 tamaños). Así evitamos pagar transformaciones y las fotos de 10 MB del cel quedan en ~150 KB.
-- **Video:** se sirve MP4 desde R2. Se transcodifica en el navegador a H.264 720p (WebCodecs) con límite de duración y tamaño, y se genera la miniatura automáticamente. ⚠️ Es el punto técnico más riesgoso y se valida con un prototipo antes de comprometerlo. El plan B es un límite de tamaño y avisarle que suba videos cortos.
+- **Video:** se sirve MP4 desde R2. Se transcodifica en el navegador a H.264 720p (WebCodecs) con límite de duración y tamaño, y se genera la miniatura automáticamente. Era el punto técnico más riesgoso: se validó con un prototipo y quedó en la T22 ([ADR 0003](docs/decisions/0003-video.md)). Si el navegador no puede convertir, solo acepta uno que ya venga en H.264, o avisa.
 - **Contenido en D1 y R2, no en git.** Las fotos reales no viven en el repo público. El repo trae datos y fotos de demostración (seed).
 - **Costo mensual esperado: $0.** Hay que verificar los límites gratuitos actuales de Workers, D1 y R2 al implementar (son muy holgados para este tráfico).
 

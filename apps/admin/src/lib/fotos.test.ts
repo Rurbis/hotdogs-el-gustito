@@ -167,7 +167,7 @@ describe('subirFoto', () => {
     contador(HOY, TOPE_DIARIO);
     const error = await rechazo(subirFoto(db, r2.cubeta, await formulario(400, 400), HOY));
     expect(error.status).toBe(429);
-    expect(error.cuerpo.mensaje).toBe('Ya subiste 200 fotos hoy. Mañana puedes subir más.');
+    expect(error.cuerpo.mensaje).toBe('Ya subiste 200 archivos hoy. Mañana puedes subir más.');
 
     contador('2026-12-10', TOPE_DIARIO);
     expect((await leerBiblioteca(db, HOY)).uso.subidasHoy).toBe(0);

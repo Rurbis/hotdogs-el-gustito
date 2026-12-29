@@ -36,7 +36,8 @@ export function FotoForm({ fotos, foto, onGuardar, onCancelar }: Props) {
     <form className="formulario" onSubmit={enviar} noValidate>
       {fotos.length === 0 && (
         <p className="cat__aviso">
-          Todavía no hay fotos guardadas. Súbelas en <a href="/fotos">Fotos</a> y luego escoge una aquí.
+          Todavía no hay fotos guardadas. Súbelas en <a href="/fotos">Fotos y videos</a> y luego escoge una
+          aquí.
         </p>
       )}
       <ElegirFoto

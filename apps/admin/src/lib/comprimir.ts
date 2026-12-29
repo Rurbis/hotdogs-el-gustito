@@ -4,6 +4,8 @@
  * Va en WebP si el navegador sabe hacerlo; Safari no, y ahí va JPEG (o PNG si tiene transparencia).
  * Al redibujarla también se le quitan los metadatos, ubicación del GPS incluida.
  *
+ * La miniatura de un video se achica igual (`aTodosLosTamanos`).
+ *
  * Las funciones de arriba son puras (se prueban en Node); `comprimirFoto` usa el lienzo del navegador.
  */
 import { MEDIA_WIDTHS } from '@gustito/shared/media';
@@ -169,6 +171,49 @@ export async function abrir(
   return imagen;
 }
 
+/** Achica una imagen ya abierta (una foto, un cuadro de un video) a todos sus tamaños. */
+export async function aTodosLosTamanos(
+  fuente: CanvasImageSource,
+  desde: Medida,
+  { pesoAntes = 0, revisarTransparencia = false } = {},
+): Promise<FotoComprimida> {
+  const grande = medidaGrande(desde.ancho, desde.alto);
+  const lienzoGrande = reducir(fuente, desde, grande);
+
+  const transparente = revisarTransparencia && tieneTransparencia(lienzoGrande);
+  const tipo: TipoFoto = (await codificaWebp()) ? 'image/webp' : transparente ? 'image/png' : 'image/jpeg';
+  const { blob, calidad } =
+    tipo === 'image/png'
+      ? { blob: await aBlob(lienzoGrande, tipo), calidad: 1 }
+      : await ajustarCalidad((c) => aBlob(lienzoGrande, tipo, c));
+
+  const archivos = [{ ancho: grande.ancho, blob }];
+  for (const chico of tamanosChicos(grande)) {
+    const c = reducir(lienzoGrande, grande, chico);
+    archivos.push({ ancho: chico.ancho, blob: await aBlob(c, tipo, calidad) });
+    soltar(c);
+  }
+  soltar(lienzoGrande);
+
+  return {
+    tipo,
+    ...grande,
+    archivos,
+    pesoAntes,
+    pesoDespues: archivos.reduce((suma, a) => suma + a.blob.size, 0),
+  };
+}
+
+const EXTENSION = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' } as const;
+
+/** Pone la foto en el formulario como la espera el servidor (`leerFoto`): `original` y cada ancho. */
+export function agregarTamanos(formulario: FormData, foto: FotoComprimida): void {
+  for (const { ancho, blob } of foto.archivos) {
+    const nombre = ancho === foto.ancho ? 'original' : String(ancho);
+    formulario.set(nombre, blob, `${nombre}.${EXTENSION[foto.tipo]}`);
+  }
+}
+
 /** Achica la foto a todos sus tamaños. Lanza ErrorDeFoto con un mensaje para el dueño. */
 export async function comprimirFoto(archivo: File): Promise<FotoComprimida> {
   const problema = revisarArchivo(archivo);
@@ -179,31 +224,10 @@ export async function comprimirFoto(archivo: File): Promise<FotoComprimida> {
     // naturalWidth ya viene girada según la foto (EXIF), como se ve en la galería del cel.
     const imagen = await abrir(url, archivo.name);
     const desde = { ancho: imagen.naturalWidth, alto: imagen.naturalHeight };
-    const grande = medidaGrande(desde.ancho, desde.alto);
-    const lienzoGrande = reducir(imagen, desde, grande);
-
-    const transparente = archivo.type !== 'image/jpeg' && tieneTransparencia(lienzoGrande);
-    const tipo: TipoFoto = (await codificaWebp()) ? 'image/webp' : transparente ? 'image/png' : 'image/jpeg';
-    const { blob, calidad } =
-      tipo === 'image/png'
-        ? { blob: await aBlob(lienzoGrande, tipo), calidad: 1 }
-        : await ajustarCalidad((c) => aBlob(lienzoGrande, tipo, c));
-
-    const archivos = [{ ancho: grande.ancho, blob }];
-    for (const chico of tamanosChicos(grande)) {
-      const c = reducir(lienzoGrande, grande, chico);
-      archivos.push({ ancho: chico.ancho, blob: await aBlob(c, tipo, calidad) });
-      soltar(c);
-    }
-    soltar(lienzoGrande);
-
-    return {
-      tipo,
-      ...grande,
-      archivos,
+    return await aTodosLosTamanos(imagen, desde, {
       pesoAntes: archivo.size,
-      pesoDespues: archivos.reduce((suma, a) => suma + a.blob.size, 0),
-    };
+      revisarTransparencia: archivo.type !== 'image/jpeg',
+    });
   } catch (error) {
     throw error instanceof ErrorDeFoto ? error : new ErrorDeFoto(NO_SE_PUDO);
   } finally {

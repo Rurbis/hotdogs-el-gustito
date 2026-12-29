@@ -1,15 +1,19 @@
 /**
- * Fotos: subir desde el cel, ver todas y editar o borrar cada una. Cada cambio devuelve la biblioteca
+ * Fotos y videos: subir desde el cel, ver todos y editar o borrar cada uno. Cada cambio devuelve la biblioteca
  * completa ya guardada (lib/fotos.ts), así la pantalla siempre queda igual que la base.
  */
 import { useState, type CSSProperties } from 'react';
 import { revisarArchivo } from '../../lib/comprimir';
 import type { Biblioteca, UsoDeEspacio } from '../../lib/fotos';
 import { pesoLegible } from '../../lib/peso';
+import { MAXIMO_SEGUNDOS } from '../../lib/topes';
+import { revisarVideo } from '../../lib/video';
 import { AvisoFlotante, useAviso } from '../comun/AvisoFlotante';
 import { useGuardado } from '../comun/useGuardado';
 import { EditarFoto } from './EditarFoto';
+import { EsVideo } from './EsVideo';
 import { SubirFoto } from './SubirFoto';
+import { SubirVideo } from './SubirVideo';
 import { urlDeFoto } from './url';
 
 /** La biblioteca sin esa foto, con su espacio ya libre: así se ve mientras se puede deshacer. */
@@ -32,6 +36,7 @@ interface Lote {
 export default function BibliotecaFotos({ inicial }: { inicial: Biblioteca }) {
   const [biblioteca, setBiblioteca] = useState(inicial);
   const [lote, setLote] = useState<Lote | null>(null);
+  const [video, setVideo] = useState<File | null>(null);
   const [abierta, setAbierta] = useState<number | null>(null);
   const [aviso, setAviso] = useAviso();
   // Subir y editar llaman a la API desde su hoja; aquí solo se borra (con "Deshacer") y se aplica
@@ -60,6 +65,16 @@ export default function BibliotecaFotos({ inicial }: { inicial: Biblioteca }) {
     if (caben.length > 0) setLote({ archivos: caben, indice: 0, credito: '', subidas: 0 });
   }
 
+  function escogerVideo(entrada: HTMLInputElement) {
+    mandarPendiente();
+    const archivo = entrada.files?.[0];
+    entrada.value = '';
+    if (!archivo) return;
+    const problema = revisarVideo(archivo);
+    if (problema) setAviso({ tipo: 'error', texto: problema });
+    else setVideo(archivo);
+  }
+
   /** Pasa a la siguiente foto del lote, o cierra y dice cuántas se subieron. */
   function seguir(anterior: Lote, subida: boolean, credito = anterior.credito) {
     const subidas = anterior.subidas + (subida ? 1 : 0);
@@ -76,29 +91,49 @@ export default function BibliotecaFotos({ inicial }: { inicial: Biblioteca }) {
   return (
     <>
       <div className="fotos-arriba">
-        <label className={`boton subir${quedanHoy === 0 ? ' subir--agotado' : ''}`}>
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            className="sr"
-            disabled={quedanHoy === 0 || lote !== null}
-            onChange={(evento) => escoger(evento.currentTarget)}
-          />
-          <svg className="subir__mas" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-          Subir fotos
-        </label>
+        <div className="fotos-arriba__botones">
+          <label className={`boton subir${quedanHoy === 0 ? ' subir--agotado' : ''}`}>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              className="sr"
+              disabled={quedanHoy === 0 || lote !== null}
+              onChange={(evento) => escoger(evento.currentTarget)}
+            />
+            <svg className="subir__mas" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v16M4 12h16" />
+            </svg>
+            Subir fotos
+          </label>
+          <label className={`boton boton--claro subir${quedanHoy === 0 ? ' subir--agotado' : ''}`}>
+            <input
+              type="file"
+              accept="video/*"
+              className="sr"
+              disabled={quedanHoy === 0 || video !== null}
+              aria-describedby="video-ayuda"
+              onChange={(evento) => escogerVideo(evento.currentTarget)}
+            />
+            <svg className="subir__video" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            Subir un video
+          </label>
+          <p id="video-ayuda" className="fotos-arriba__ayuda">
+            El video, de {MAXIMO_SEGUNDOS} segundos como máximo. Lo ideal son de 10 a 15.
+          </p>
+        </div>
         <Espacio uso={uso} quedanHoy={quedanHoy} />
       </div>
 
       <h2 className="fotos__titulo">
-        Guardadas <span className="fotos__cuenta">{fotos.length}</span>
+        Guardados <span className="fotos__cuenta">{fotos.length}</span>
       </h2>
       <p className="fotos__nota">
-        Toca una para cambiar lo que dice o borrarla. Las nuevas salen en la página cuando las escoges: para
-        una pestaña, en <a href="/menu">Menú y precios</a>.
+        Toca uno para cambiar lo que dice o borrarlo. Las fotos nuevas salen en la página cuando las escoges:
+        para el inicio, en <a href="/carrusel">Fotos del inicio</a>; para una pestaña, en{' '}
+        <a href="/menu">Menú y precios</a>.
       </p>
       {fotos.length === 0 ? (
         <p className="cat__aviso">Todavía no hay fotos. Sube la primera con el botón de arriba.</p>
@@ -122,7 +157,10 @@ export default function BibliotecaFotos({ inicial }: { inicial: Biblioteca }) {
                   loading="lazy"
                   decoding="async"
                 />
-                <span className="sr">Editar: {foto.alt}</span>
+                {foto.kind === 'video' && <EsVideo />}
+                <span className="sr">
+                  Editar{foto.kind === 'video' ? ' el video' : ''}: {foto.alt}
+                </span>
                 {foto.usos.length > 0 && <span className="galeria__uso">En la página</span>}
               </button>
             </li>
@@ -146,6 +184,26 @@ export default function BibliotecaFotos({ inicial }: { inicial: Biblioteca }) {
         />
       )}
 
+      {video && (
+        <SubirVideo
+          archivo={video}
+          onSubido={(nueva, enCarrusel) => {
+            alServidor(nueva);
+            setVideo(null);
+            const salio = (nueva.fotos[0]?.usos.length ?? 0) > 0;
+            setAviso({
+              tipo: 'ok',
+              texto: salio
+                ? 'Video subido. Ya sale en tu página'
+                : enCarrusel
+                  ? 'Video subido, pero el carrusel está lleno. Quita algo en Fotos del inicio para ponerlo'
+                  : 'Video subido',
+            });
+          }}
+          onCerrar={() => setVideo(null)}
+        />
+      )}
+
       {editando && (
         <EditarFoto
           key={editando.id}
@@ -162,7 +220,7 @@ export default function BibliotecaFotos({ inicial }: { inicial: Biblioteca }) {
               quitar: (b) => sinFoto(b, id),
               metodo: 'DELETE',
               ruta: `/api/fotos/${id}`,
-              listo: 'Foto borrada',
+              listo: editando.kind === 'video' ? 'Video borrado' : 'Foto borrada',
             });
             setAbierta(null);
           }}
@@ -187,9 +245,9 @@ function Espacio({ uso, quedanHoy }: { uso: UsoDeEspacio; quedanHoy: number }) {
       </div>
       <p className="espacio__nota">
         {quedanHoy === 0
-          ? `Ya subiste ${uso.topeDiario} fotos hoy. Mañana puedes subir más.`
+          ? `Ya subiste ${uso.topeDiario} archivos hoy. Mañana puedes subir más.`
           : quedanHoy < 50
-            ? `Hoy puedes subir ${quedanHoy} fotos más.`
+            ? `Hoy puedes subir ${quedanHoy} más.`
             : 'El tope es para que el espacio siga siendo gratis.'}
       </p>
     </div>

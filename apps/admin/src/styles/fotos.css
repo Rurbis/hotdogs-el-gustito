@@ -1,4 +1,4 @@
-/* Fotos. Lo primero es el botón de subir, al alcance del pulgar; abajo, todas las fotos en
+/* Fotos y videos. Lo primero son los botones de subir, al alcance del pulgar; abajo, todo en
    cuadritos. Lo que sale en la página lo dice con letras ("En la página"), no solo con color. */
 
 .fotos-arriba {
@@ -11,6 +11,14 @@
     grid-template-columns: minmax(220px, auto) minmax(0, 1fr);
     align-items: center;
   }
+}
+.fotos-arriba__botones {
+  display: grid;
+  gap: 10px;
+}
+.fotos-arriba__ayuda {
+  font-size: 0.95rem;
+  color: var(--cafe-suave);
 }
 
 .subir {
@@ -26,6 +34,11 @@
 .subir--agotado {
   opacity: 0.55;
   cursor: not-allowed;
+}
+.subir__video {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
 }
 .subir__mas {
   width: 22px;
@@ -135,13 +148,34 @@
   font: 800 0.75rem/1.4 var(--f-texto);
 }
 
-/* La foto dentro de la ventana */
+/* ▶ sobre la miniatura de un video; arriba, porque abajo va "En la página" */
+.es-video {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--mostaza);
+  box-shadow: 0 0 0 2px var(--cafe);
+  color: var(--cafe);
+}
+.es-video svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* La foto o el video dentro de la ventana */
 .vista {
   display: grid;
   gap: 6px;
   margin: 0;
 }
 .vista img,
+.vista video,
 .vista__espera {
   width: 100%;
   height: auto;
@@ -149,7 +183,8 @@
   border-radius: 14px;
   background: var(--crema-2);
 }
-.vista img {
+.vista img,
+.vista video {
   object-fit: contain;
 }
 .vista__espera {
@@ -170,6 +205,26 @@
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--cafe-suave);
+}
+
+/* Cuánto lleva de preparar o de subir un video */
+.avance {
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--crema-2);
+  appearance: none;
+}
+.avance::-webkit-progress-bar {
+  background: var(--crema-2);
+}
+.avance::-webkit-progress-value {
+  background: var(--naranja);
+}
+.avance::-moz-progress-bar {
+  background: var(--naranja);
 }
 
 .donde {

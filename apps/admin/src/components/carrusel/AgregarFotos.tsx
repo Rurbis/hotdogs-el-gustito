@@ -1,10 +1,11 @@
 /**
- * Escoger fotos para el carrusel: cada toque agrega una al final y la hoja se queda abierta para
+ * Escoger fotos y videos para el carrusel: cada toque agrega uno al final y la hoja se queda abierta para
  * agregar más. Dentro de la hoja se avisa qué pasó (el aviso flotante queda detrás de la ventana).
  */
 import type { FotoDeCarrusel } from '../../lib/carrusel';
 import type { Aviso } from '../comun/AvisoFlotante';
 import { Hoja } from '../comun/Hoja';
+import { EsVideo } from '../fotos/EsVideo';
 import { urlDeFoto } from '../fotos/url';
 
 interface Props {
@@ -32,14 +33,15 @@ export function AgregarFotos({ otras, enCarrusel, tope, aviso, onAgregar, onCerr
     <Hoja titulo="Agregar al carrusel" onCerrar={onCerrar}>
       {otras.length === 0 ? (
         <p className="agregar-hoja__nota">
-          Todas tus fotos ya están en el carrusel. Para tener más, súbelas en <a href="/fotos">Fotos</a>.
+          Todo lo que has subido ya está en el carrusel. Para tener más, sube en{' '}
+          <a href="/fotos">Fotos y videos</a>.
         </p>
       ) : lleno ? (
         <p className="agregar-hoja__nota">
-          Ya hay {tope} fotos en el carrusel, el máximo. Quita una para poder agregar otra.
+          Ya hay {tope} en el carrusel, el máximo. Quita una foto o video para poder agregar otro.
         </p>
       ) : (
-        <p className="agregar-hoja__nota">Toca una foto para ponerla al final del carrusel.</p>
+        <p className="agregar-hoja__nota">Toca una foto o un video para ponerlo al final del carrusel.</p>
       )}
 
       {otras.length > 0 && (
@@ -54,7 +56,10 @@ export function AgregarFotos({ otras, enCarrusel, tope, aviso, onAgregar, onCerr
                 onClick={() => agregar(foto, indice)}
               >
                 <img src={urlDeFoto(foto, 360)} alt="" loading="lazy" decoding="async" />
-                <span className="sr">Agregar: {foto.alt}</span>
+                {foto.kind === 'video' && <EsVideo />}
+                <span className="sr">
+                  Agregar{foto.kind === 'video' ? ' el video' : ''}: {foto.alt}
+                </span>
               </button>
             </li>
           ))}
@@ -65,7 +70,7 @@ export function AgregarFotos({ otras, enCarrusel, tope, aviso, onAgregar, onCerr
         <p className="agregar-hoja__estado" role="status" aria-live="polite">
           {aviso?.tipo === 'error'
             ? aviso.texto
-            : `${aviso ? 'Agregada. ' : ''}Van ${enCarrusel} en el carrusel.`}
+            : `${aviso ? 'Listo. ' : ''}Van ${enCarrusel} en el carrusel.`}
         </p>
         <button type="button" id="agregar-listo" className="boton" onClick={onCerrar}>
           Listo

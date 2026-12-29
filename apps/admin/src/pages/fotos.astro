@@ -21,10 +21,10 @@ try {
 }
 ---
 
-<Panel title="Fotos · Panel" logoKey={negocio.logoKey} nombre={negocio.name}>
+<Panel title="Fotos y videos · Panel" logoKey={negocio.logoKey} nombre={negocio.name}>
   <a class="volver" href="/">
     ← Inicio del panel
   </a>
-  <h1 class="pagina__titulo">Fotos</h1>
+  <h1 class="pagina__titulo">Fotos y videos</h1>
   {biblioteca ? <BibliotecaFotos client:load inicial={biblioteca} /> : <NoPudeLeer que="las fotos" />}
 </Panel>

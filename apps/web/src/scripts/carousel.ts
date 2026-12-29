@@ -5,6 +5,8 @@
  *
  * Para probar sin tocar la base: ?carrusel=tira|abanico|ambos&inicio=tira|abanico
  */
+import { controlarVideos } from './carousel-videos';
+
 type Modo = 'tira' | 'abanico';
 type Opciones = Modo | 'ambos';
 
@@ -61,6 +63,7 @@ export function iniciarCarrusel(esc: HTMLElement) {
 
   let pausado = guardado('gustito-pausa') === '1';
   let actual: Control = { limpiar() {}, pausar() {} };
+  const videos = controlarVideos(esc, reduce);
 
   const MODOS: Record<Modo, () => Control> = {
     tira() {
@@ -242,6 +245,7 @@ export function iniciarCarrusel(esc: HTMLElement) {
     esc.dataset.modo = modo;
     actual = MODOS[modo]();
     actual.pausar(pausado);
+    videos.actualizar();
     botonesVista.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)));
     if (animar && !reduce) {
       marco.animate(
@@ -263,6 +267,7 @@ export function iniciarCarrusel(esc: HTMLElement) {
     esc.toggleAttribute('data-pausa', p);
     pausa?.setAttribute('aria-pressed', String(p));
     actual.pausar(p);
+    videos.pausar(p);
   };
 
   pausa?.addEventListener('click', () => ponerPausa(!pausado));

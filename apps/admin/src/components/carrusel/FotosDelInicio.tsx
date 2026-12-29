@@ -1,5 +1,5 @@
 /**
- * Fotos del inicio: cómo se muestran y qué fotos pasan, en qué orden. Cada cambio se guarda al
+ * Fotos del inicio: cómo se muestran y qué fotos y videos pasan, en qué orden. Cada cambio se guarda al
  * momento y la pantalla se adelanta; si algo falla, se relee lo guardado y se avisa.
  */
 import type { CarouselSettings } from '@gustito/shared';
@@ -8,10 +8,15 @@ import type { CarruselEditable, FotoDeCarrusel } from '../../lib/carrusel';
 import { AvisoFlotante, useAviso } from '../comun/AvisoFlotante';
 import { Flechas, enfocarFlecha } from '../comun/Flechas';
 import { useGuardado } from '../comun/useGuardado';
+import { EsVideo } from '../fotos/EsVideo';
 import { urlDeFoto } from '../fotos/url';
 import { mover } from '../menu/estado';
 import { AgregarFotos } from './AgregarFotos';
 import { ComoSeMuestran } from './ComoSeMuestran';
+
+/** "la foto 3", "el video 4": para los botones que solo se oyen. */
+const cual = (foto: FotoDeCarrusel, indice: number) =>
+  `${foto.kind === 'video' ? 'el video' : 'la foto'} ${indice + 1}`;
 
 export default function FotosDelInicio({ inicial, sitio }: { inicial: CarruselEditable; sitio: string }) {
   const [carrusel, setCarrusel] = useState(inicial);
@@ -41,7 +46,7 @@ export default function FotosDelInicio({ inicial, sitio }: { inicial: CarruselEd
     const foto = enCarrusel[indice];
     if (!foto) return;
     const lista = enCarrusel.filter((_, i) => i !== indice);
-    ponerFotos(lista, [foto, ...otras], 'Quitada del carrusel');
+    ponerFotos(lista, [foto, ...otras], `${foto.kind === 'video' ? 'Quitado' : 'Quitada'} del carrusel`);
     const siguiente = lista[indice] ?? lista[indice - 1];
     setTimeout(() =>
       document.getElementById(siguiente ? `car-${siguiente.id}-quitar` : 'car-agregar')?.focus(),
@@ -52,7 +57,7 @@ export default function FotosDelInicio({ inicial, sitio }: { inicial: CarruselEd
     ponerFotos(
       [...enCarrusel, foto],
       otras.filter((f) => f.id !== foto.id),
-      'Agregada al carrusel',
+      `${foto.kind === 'video' ? 'Agregado' : 'Agregada'} al carrusel`,
     );
   }
 
@@ -60,7 +65,7 @@ export default function FotosDelInicio({ inicial, sitio }: { inicial: CarruselEd
     <>
       <div className="car-arriba">
         <p className="car-arriba__ayuda">
-          Las fotos que pasan en la parte de arriba de tu página. Cada cambio se guarda solo.
+          Las fotos y videos que pasan en la parte de arriba de tu página. Cada cambio se guarda solo.
         </p>
         <a className="boton boton--chico boton--claro" href={`${sitio}/`} target="_blank" rel="noopener">
           Ver en mi página <span className="sr">(se abre en otra pestaña)</span>
@@ -90,6 +95,7 @@ export default function FotosDelInicio({ inicial, sitio }: { inicial: CarruselEd
                 <li key={foto.id} className="car-foto">
                   <span className="car-foto__img">
                     <img src={urlDeFoto(foto, 360)} alt="" loading="lazy" decoding="async" />
+                    {foto.kind === 'video' && <EsVideo />}
                     <span className="car-foto__num" aria-hidden="true">
                       {indice + 1}
                     </span>
@@ -101,10 +107,10 @@ export default function FotosDelInicio({ inicial, sitio }: { inicial: CarruselEd
                     className="car-foto__quitar"
                     onClick={() => quitar(indice)}
                   >
-                    Quitar<span className="sr"> la foto {indice + 1}</span>
+                    Quitar<span className="sr"> {cual(foto, indice)}</span>
                   </button>
                   <Flechas
-                    nombre={`la foto ${indice + 1}`}
+                    nombre={cual(foto, indice)}
                     id={`car-${foto.id}`}
                     arriba={indice > 0}
                     abajo={indice < enCarrusel.length - 1}
@@ -122,7 +128,7 @@ export default function FotosDelInicio({ inicial, sitio }: { inicial: CarruselEd
           aria-haspopup="dialog"
           onClick={() => setAgregando(true)}
         >
-          + Agregar fotos
+          + Agregar fotos o videos
         </button>
       </section>
 

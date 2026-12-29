@@ -18,6 +18,8 @@ const horarios = locations
   .filter((h) => h.semana.length > 0 || h.nota);
 
 const lista = new Intl.ListFormat('es', { type: 'conjunction' });
+const conCredito = media.filter((m) => m.credit?.trim());
+const queSeAcredita = conCredito.some((m) => m.kind === 'video') ? 'Fotos y video' : 'Fotos';
 const creditos = [...new Set(media.map((m) => m.credit?.trim()).filter((c): c is string => Boolean(c)))];
 
 const redes = [
@@ -109,7 +111,11 @@ const redes = [
   </div>
   <div class="pie__abajo">
     <p>{business.name} · Hermosillo, Sonora</p>
-    {creditos.length > 0 && <p>Fotos: {lista.format(creditos)}</p>}
+    {creditos.length > 0 && (
+      <p>
+        {queSeAcredita}: {lista.format(creditos)}
+      </p>
+    )}
   </div>
 </footer>
 
