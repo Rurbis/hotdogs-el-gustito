@@ -646,9 +646,18 @@
 **Qué:** reseñas elegidas en el panel (texto, nombre y fuente) con link a la ficha de Google Maps. No se inventa ninguna reseña.
 
 **Aceptación:**
-- [ ] Sin reseñas, la sección no aparece.
+- [x] Sin reseñas, la sección no aparece.
 
 **Depende de:** T11 · **Tamaño:** S
+
+**Resultado (2026-12-28):**
+- **En el panel, "Reseñas":** poner, cambiar, ordenar y borrar (con Deshacer), hasta 9. Cada una lleva de dónde es (Google Maps, Facebook, Instagram, o en persona o WhatsApp), lo que dice, quién la escribió y, si quiere, su link.
+- **Las estrellas solo se piden en las de Google.** En las demás nadie puso estrellas, así que ni se preguntan ni salen. La columna `rating` no acepta vacío: ahí se guarda un valor que no se lee nunca.
+- **La ficha de Google Maps:** el dueño pega lo que da "Compartir" y sale el botón "Ver más reseñas en Google Maps". Se guarda en `settings.business.googleMaps`, sin cambios al esquema de D1. Solo acepta links de Google Maps.
+- **En el inicio, "Ya se dieron un Gustito":** cada reseña va en una servilleta con su chorrito de mostaza, entre las ubicaciones y el servicio a domicilio. En el cel, con tres o más, se deslizan de lado.
+- **No se publicó ninguna.** Las tres frases anotadas en el SPEC están recortadas y sin nombre: hay que copiarlas completas de Google.
+- **De paso, en el panel:** un link largo ya no ensancha la pantalla (pasaba en cualquier campo de texto largo) y el rojo de las letras ya cumple el contraste.
+- **Pruebas:** 19 nuevas en la raíz (494 en total) y 3 de acceso contra el Worker. En el navegador: el recorrido del dueño completo, con 0, 1, 2, 3 y 9 reseñas, y datos extremos a 320, 375, 820 y 1280 px. axe no encuentra fallas en el sitio ni en el panel.
 
 ### T21 · Pedido por WhatsApp
 **Qué:** isla de pedido: elegir productos y cantidades, "para recoger" o "a domicilio" (pide dirección) y sucursal; arma el mensaje de WhatsApp (D10).

@@ -14,6 +14,9 @@ export const MAXIMO_EN_LISTA = 30;
 /** Preguntas de /eventos (el mismo tope que el ajuste `events.faq`). */
 export const MAXIMO_PREGUNTAS = 12;
 
+/** Reseñas en el inicio: tres renglones de tres en compu. */
+export const MAXIMO_RESENAS = 9;
+
 /** Fotos y videos: el lado más largo que se acepta. El navegador manda 1080 × 1350 como mucho. */
 export const LADO_MAXIMO = 2560;
 

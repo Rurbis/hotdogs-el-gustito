@@ -16,6 +16,7 @@ import {
   type MenuSettings,
   type EventsSettings,
   type EventListKind,
+  type FuenteDeResena,
   type TextsSettings,
 } from './schema.ts';
 
@@ -94,9 +95,10 @@ export interface Media {
 export interface Review {
   readonly id: number;
   readonly author: string;
-  readonly rating: number;
+  /** De 1 a 5. null si no es de Google: ahí nadie le puso estrellas. */
+  readonly rating: number | null;
   readonly body: string;
-  readonly source: string;
+  readonly source: FuenteDeResena;
   readonly sourceUrl: string | null;
   readonly reviewedOn: string | null;
 }
@@ -196,7 +198,7 @@ interface ReviewRow {
   author: string;
   rating: number;
   body: string;
-  source: string;
+  source: FuenteDeResena;
   source_url: string | null;
   reviewed_on: string | null;
 }
@@ -365,7 +367,7 @@ export async function getSiteContent(db: D1Like, today: string): Promise<SiteCon
     reviews: rowsOf<ReviewRow>('reviews').map((row) => ({
       id: row.id,
       author: row.author,
-      rating: row.rating,
+      rating: row.source === 'google' ? row.rating : null,
       body: row.body,
       source: row.source,
       sourceUrl: row.source_url,

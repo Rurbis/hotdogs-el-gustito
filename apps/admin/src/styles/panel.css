@@ -9,6 +9,8 @@
   --papel: #fffaf0;
   --mostaza: #ffc928;
   --rojo: #d8401f;
+  /* El rojo de siempre no alcanza el contraste en letras: para texto, este. */
+  --rojo-texto: #c3300f;
   --verde: #1f7a3a;
 
   --f-titulo: var(--font-anton), 'Oswald', sans-serif;

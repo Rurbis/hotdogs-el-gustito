@@ -9,8 +9,8 @@
  *
  * Solo para la base local. `npm run seed` deja todo como estaba.
  */
-import type { MenuItemInput, NoticeInput } from '../../packages/shared/src/schema.ts';
-import { noticeSchema } from '../../packages/shared/src/schema.ts';
+import type { MenuItemInput, NoticeInput, ReviewInput } from '../../packages/shared/src/schema.ts';
+import { noticeSchema, reviewSchema } from '../../packages/shared/src/schema.ts';
 import { seedData, type SeedData } from './data.ts';
 import { insert, seedKey } from './sql.ts';
 
@@ -103,6 +103,8 @@ export const peorCaso: SeedData = {
     instagram: 'hotdogs.elgustito.hermosillo_2',
     facebook: 'https://www.facebook.com/hotdogs.elgustito.hermosillo.sonora.oficial',
     tiktok: 'elgustito.hermosillo.dogos_mx',
+    googleMaps:
+      'https://www.google.com/maps/place/Hot+Dogs+El+Gustito/@29.0891,-110.9612,17z/data=!3m1!4b1!4m6!3m5!1s0x86ce8',
   },
   texts: {
     heroText:
@@ -387,6 +389,50 @@ export function sqlPeorCaso(hoy: string): string {
       opens: aviso.effect === 'hours' ? aviso.hours.opens : null,
       closes: aviso.effect === 'hours' ? aviso.hours.closes : null,
     });
+  });
+  // Reseñas de mentira, solo para la base local: el tope de 9 con textos de 1 palabra a 600 letras.
+  const larga =
+    'Fuimos en familia un viernes en la noche y estaba lleno, pero nos atendieron rapidísimo. Pedimos dos jumbos con papas, un winie rosarito y boneless con mango habanero. ';
+  const resenas: ReviewInput[] = [
+    { author: 'Jo', rating: 5, body: 'Ricos', source: 'google' },
+    {
+      author: 'María Guadalupe de los Ángeles Valenzuela-Bojórquez Encinas',
+      rating: 1,
+      body: larga.repeat(4).slice(0, 599) + '.',
+      source: 'google',
+      sourceUrl: 'https://maps.app.goo.gl/Q6ZugPBVWvuiVb8e8',
+    },
+    { author: 'dogos.y.mas_dogos.hermosillo.oficial_662', rating: 5, body: larga, source: 'instagram' },
+    {
+      author: '🌭 El Compa Beto 🌭',
+      rating: 5,
+      body: 'Muy buenos.\nEl pan, bien suavecito.\n\nVolvemos el sábado 🙌🔥',
+      source: 'facebook',
+      sourceUrl: 'https://www.facebook.com/hotdogs/posts/1234567890',
+    },
+    { author: 'Una vecina', rating: 5, body: 'Me los trajeron calientitos.', source: 'manual' },
+    {
+      author: 'Aleksandra Wiśniewska',
+      rating: 3,
+      body: 'Lo vi en https://www.instagram.com/hotdogselgustito_/reel/CxYz1234567890AbCdEfGhIjKlMnOp/ y sí es cierto',
+      source: 'google',
+    },
+    { author: 'R.', rating: 4, body: 'x'.repeat(70).replace(/x{7}/g, 'mmmmm! '), source: 'google' },
+    { author: 'Don Chuy', rating: 5, body: larga.slice(0, 71), source: 'manual' },
+    { author: 'Ñoño Ibáñez', rating: 2, body: '¡¡¡BUENÍSIMOS!!!', source: 'google' },
+  ];
+  resenas.forEach((entrada, orden) => {
+    const r = reviewSchema.parse(entrada);
+    lineas.push(
+      insert('reviews', {
+        author: r.author,
+        rating: r.rating,
+        body: r.body,
+        source: r.source,
+        source_url: r.sourceUrl,
+        sort_order: orden,
+      }),
+    );
   });
   // El espacio de fotos casi lleno (tope de 2 GB): la barra de uso y el aviso de "ya casi".
   lineas.push(

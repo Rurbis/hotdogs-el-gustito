@@ -130,6 +130,26 @@ export function linkCorto(texto: string): string | null {
   return null;
 }
 
+/**
+ * El link de la ficha del negocio en Google Maps, listo para un <a href>. "Compartir" en el cel
+ * copia el nombre y abajo el link: de lo pegado se toma el link. null si no es de Google Maps.
+ */
+export function linkDeFicha(texto: string): string | null {
+  const url = comoUrl(/https?:\/\/\S+/i.exec(texto)?.[0] ?? texto);
+  if (!url || !/^https?:$/.test(url.protocol) || url.username || url.password) return null;
+  const corto = linkCorto(url.href);
+  if (corto) return corto;
+  const host = url.hostname.toLowerCase();
+  const conRuta = url.pathname.length > 1;
+  const esFicha =
+    (esDeMapas(url) && (url.search !== '' || /^\/maps\/./.test(url.pathname))) ||
+    ((host === 'g.page' || host === 'share.google') && conRuta) ||
+    (host === 'g.co' && url.pathname.startsWith('/kgs/'));
+  if (!esFicha) return null;
+  url.protocol = 'https:';
+  return url.href;
+}
+
 /** El mapa que se mete en la página: con pin si lo hay, si no, lo que se busca. */
 export function mapaEmbebido(consulta: string, zoom = 16): string {
   return `https://maps.google.com/maps?q=${encodeURIComponent(consulta)}&z=${zoom}&output=embed`;

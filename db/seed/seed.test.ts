@@ -234,5 +234,6 @@ describe('peor caso (npm run seed -- --peor-caso)', () => {
     expect(content.notices.map((n) => n.message)).not.toContain('Aviso vencido');
     expect(content.menu.map((c) => c.items.length)).toContain(0);
     expect(content.eventPackages).toHaveLength(6);
+    expect(content.reviews).toHaveLength(9);
   });
 });

@@ -571,6 +571,56 @@ describe('API de sucursales', () => {
   });
 });
 
+describe('API de reseñas', () => {
+  const rutas = [
+    ['/api/resenas', 'POST'],
+    ['/api/resenas/1', 'PUT'],
+    ['/api/resenas/1', 'DELETE'],
+    ['/api/resenas/orden', 'PUT'],
+    ['/api/resenas/ficha', 'PUT'],
+  ] as const;
+  const mandar = (ruta: string, metodo: string, headers: Record<string, string>, cuerpo: unknown = {}) =>
+    pedir(conAccess, ruta, {
+      method: metodo,
+      headers: { 'content-type': 'application/json', ...headers },
+      body: metodo === 'DELETE' ? undefined : JSON.stringify(cuerpo),
+    });
+
+  it('sin JWT (401) o desde otro sitio (403) no deja tocar nada', async () => {
+    expect((await pedir(conAccess, '/api/resenas')).status).toBe(401);
+    const jwt = { 'cf-access-jwt-assertion': await token() };
+    for (const [ruta, metodo] of rutas) {
+      expect((await mandar(ruta, metodo, { origin: PANEL })).status, `${metodo} ${ruta}`).toBe(401);
+      const deOtro = await mandar(ruta, metodo, { ...jwt, origin: 'https://malo.ejemplo.com' });
+      expect(deOtro.status, `${metodo} ${ruta}`).toBe(403);
+    }
+  });
+
+  it('una reseña mal llenada se explica en español, campo por campo', async () => {
+    const headers = { 'cf-access-jwt-assertion': await token(), origin: PANEL };
+    const respuesta = await mandar('/api/resenas', 'POST', headers, {
+      author: '',
+      body: 'Texto de prueba',
+      source: 'google',
+      sourceUrl: '',
+    });
+    expect(respuesta.status).toBe(400);
+    expect(await respuesta.json()).toMatchObject({
+      error: 'datos-invalidos',
+      campos: { author: 'No puede quedar vacío' },
+    });
+  });
+
+  it('la página de reseñas pide acceso y, sin base, lo dice en español', async () => {
+    expect((await pedir(conAccess, '/resenas')).status).toBe(403);
+    const respuesta = await pedir(conAccess, '/resenas', {
+      headers: { 'cf-access-jwt-assertion': await token() },
+    });
+    expect(respuesta.status).toBe(200);
+    expect(await respuesta.text()).toContain('No pude leer las reseñas');
+  });
+});
+
 describe('API de avisos', () => {
   const conJwt = async () => ({
     'cf-access-jwt-assertion': await token(),

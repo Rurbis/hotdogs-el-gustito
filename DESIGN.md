@@ -325,6 +325,12 @@ A cream pill rotated -2deg: a live dot, the Anton caps state ("Abierto ahora" / 
 - **Lines:** category in small brown, item name in Baloo 800, Anton price and a cream-deep stepper with 44px buttons. Fries and sauces are outlined pills that fill brown with mustard text when chosen.
 - **Footer:** always in view, with the Anton total and one brown "Mandar por WhatsApp" button. If the location is closed, a mustard brush note says when it opens.
 
+### Review napkins ("Ya se dieron un Gustito")
+- **Napkin:** print paper (5px radius) with an embossed dotted edge along the top and bottom. Only the paper tilts (between -1.4 and 1.1deg); the text stays level. Each one keeps its own height.
+- **Text:** the customer's words in Baloo 600, or 1.5rem Baloo 800 when they fit in 70 characters. A squiggle of mustard separates them from the name in Lobster.
+- **Stars:** drawn outlines in chile brown, filled with mustard. They appear only on Google reviews.
+- **Layout:** centered rows of up to three on desktop. On phones, three or more slide sideways with the next one peeking in.
+
 ### Location selector and map frame
 - **Location cards:** cream buttons (`card` radius) with a red pin, an Anton name, a bold address and hours. The pressed card turns brown, and its pin turns mustard with a springy bounce.
 - **Map frame:** the Google Maps embed in a print-paper frame (12px border, `map` radius), tilted 1.2deg and taped twice. Changing location wipes an orange cover with the logo across the frame (1s ease-io) while the iframe swaps.

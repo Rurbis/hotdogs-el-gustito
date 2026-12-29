@@ -197,11 +197,15 @@ export const mediaSchema = z.object({
   inCarousel: z.boolean().default(false),
 });
 
+/** De dónde se copió una reseña. 'manual': se la dijeron al dueño en persona o por WhatsApp. */
+export const FUENTES_DE_RESENA = ['google', 'facebook', 'instagram', 'manual'] as const;
+
 export const reviewSchema = z.object({
   author: text(60),
+  /** Las estrellas de Google. La columna no acepta vacío: en las demás fuentes no se lee nunca. */
   rating: z.number().int().min(1).max(5),
   body: text(600),
-  source: z.enum(['manual', 'google', 'facebook', 'instagram']).default('manual'),
+  source: z.enum(FUENTES_DE_RESENA).default('manual'),
   sourceUrl: httpsUrl().nullable().default(null),
   reviewedOn: dateSchema.nullable().default(null),
   isVisible: z.boolean().default(true),
@@ -228,6 +232,8 @@ export const businessSettingsSchema = z.object({
     .regex(/^[A-Za-z0-9._]{1,30}$/, 'Solo el usuario, sin @')
     .nullable()
     .default(null),
+  /** La ficha del negocio en Google Maps: a donde lleva "Ver más reseñas". */
+  googleMaps: httpsUrl().nullable().default(null),
   logoKey: r2KeySchema,
 });
 
@@ -292,3 +298,4 @@ export type EventPackageInput = z.input<typeof eventPackageSchema>;
 export type EventListKind = (typeof EVENT_LIST_KINDS)[number];
 export type MediaInput = z.input<typeof mediaSchema>;
 export type ReviewInput = z.input<typeof reviewSchema>;
+export type FuenteDeResena = (typeof FUENTES_DE_RESENA)[number];

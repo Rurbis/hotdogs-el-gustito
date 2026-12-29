@@ -54,6 +54,8 @@ export const seedData: SeedData = {
     instagram: 'hotdogselgustito_',
     facebook: null,
     tiktok: null,
+    /** Lo pega el dueño en el panel (Reseñas): el link de "Compartir" de su ficha. */
+    googleMaps: null,
     logoFile: 'logo',
   },
   texts: {

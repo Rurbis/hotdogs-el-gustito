@@ -1,5 +1,5 @@
 ---
-// El inicio: hero con fotos, menú, eventos, ubicaciones, a domicilio y pie, todo con los datos de D1.
+// El inicio: hero con fotos, menú, eventos, ubicaciones, reseñas, a domicilio y pie, todo con los datos de D1.
 import Bars from '../components/Bars.astro';
 import Carousel from '../components/Carousel.astro';
 import Delivery from '../components/Delivery.astro';
@@ -11,6 +11,7 @@ import Loader from '../components/Loader.astro';
 import Locations from '../components/Locations.astro';
 import Menu from '../components/Menu.astro';
 import Pedido from '../components/Pedido.astro';
+import Reviews from '../components/Reviews.astro';
 import Base from '../layouts/Base.astro';
 import { avisosVisibles, getLocalTime } from '@gustito/shared';
 import { loadSiteContent, mediaUrl } from '../lib/content';
@@ -37,6 +38,7 @@ const { business, texts } = content;
     <Menu content={content} />
     <Events content={content} />
     <Locations content={content} avisos={avisos} />
+    <Reviews content={content} />
     <Delivery content={content} />
   </main>
   <Footer content={content} />

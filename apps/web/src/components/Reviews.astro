@@ -1,0 +1,246 @@
+---
+// "Ya se dieron un Gustito": las reseñas que el dueño escogió en el panel, cada una en su servilleta.
+// Sin reseñas, la sección no sale. El texto va tal cual lo escribió el cliente.
+// En el cel, con tres o más, se deslizan de lado; en compu van en renglones de hasta tres.
+import type { Review, SiteContent } from '@gustito/shared';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { reviews, business } = Astro.props.content;
+const varias = reviews.length > 2;
+
+const FUENTE: Record<Review['source'], string> = {
+  google: 'Reseña en Google',
+  facebook: 'Comentario en Facebook',
+  instagram: 'Comentario en Instagram',
+  manual: 'Nos lo dijo directo',
+};
+---
+
+{reviews.length > 0 && (
+  <section class="seccion dichos" id="resenas" aria-labelledby="dichos-t">
+    <div class="dichos__cabeza">
+      <h2 class="banda" id="dichos-t" data-rev="banda">
+        Ya se dieron un Gustito
+      </h2>
+    </div>
+    <div
+      class:list={['dichos__riel', { 'dichos__riel--varias': varias }]}
+      role={varias ? 'region' : undefined}
+      aria-label={varias ? 'Reseñas de clientes' : undefined}
+      tabindex={varias ? '0' : undefined}
+    >
+      <ul class="servilletas">
+        {reviews.map((r, i) => (
+          <li class="servilleta" data-rev="cae" style={`--i:${i % 3}`}>
+            <blockquote
+              class:list={['servilleta__texto', { 'servilleta__texto--corto': r.body.length <= 70 }]}
+            >
+              {r.body}
+            </blockquote>
+            <svg class="servilleta__mostaza" viewBox="0 0 120 14" aria-hidden="true">
+              <path d="M4 7c5-6 9-6 14 0s9 6 14 0 9-6 14 0 9 6 14 0 9-6 14 0 9 6 14 0 9-6 14 0 9 6 14 0" />
+            </svg>
+            <p class="servilleta__firma">
+              <cite
+                class:list={['servilleta__nombre', { 'servilleta__nombre--largo': r.author.length > 24 }]}
+              >
+                {r.author}
+              </cite>{' '}
+              {r.rating !== null && (
+                <span class="servilleta__estrellas">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <svg class:list={['icono', { 'es-llena': n <= (r.rating ?? 0) }]} aria-hidden="true">
+                      <use href="#i-estrella" />
+                    </svg>
+                  ))}
+                  <span class="sr">{r.rating} de 5 estrellas </span>
+                </span>
+              )}
+              {r.sourceUrl ? (
+                <a class="servilleta__fuente" href={r.sourceUrl} target="_blank" rel="noopener nofollow">
+                  {FUENTE[r.source]}
+                  <span class="sr"> de {r.author} (se abre en otra pestaña)</span>
+                </a>
+              ) : (
+                <span class="servilleta__fuente">{FUENTE[r.source]}</span>
+              )}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    {business.googleMaps && (
+      <a class="btn btn--crema dichos__mas" href={business.googleMaps} target="_blank" rel="noopener">
+        <svg class="icono" aria-hidden="true">
+          <use href="#i-pin" />
+        </svg>
+        <span>
+          Ver más reseñas en Google Maps<span class="sr"> (se abre en otra pestaña)</span>
+        </span>
+      </a>
+    )}
+  </section>
+)}
+
+<style is:global>
+  .dichos {
+    scroll-margin-top: 24px;
+  }
+  .dichos__cabeza {
+    text-align: center;
+  }
+  .dichos .banda {
+    padding: 0.32em 0.85em 0.34em;
+    text-wrap: balance;
+  }
+  .servilletas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(26px, 3vw, 40px);
+    max-width: 1180px;
+    margin: clamp(36px, 5vw, 56px) auto 0;
+  }
+  .servilleta {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 340px;
+    min-width: 0;
+    padding: 34px 30px 28px;
+  }
+  .servilletas:has(> :only-child) .servilleta {
+    flex-basis: 560px;
+  }
+  /* El papel va chueco; lo que se lee, derecho. */
+  .servilleta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 5px;
+    background:
+      radial-gradient(circle, rgb(74 16 3 / 0.13) 1.4px, transparent 1.8px) 8px 6px / 10px 10px repeat-x,
+      radial-gradient(circle, rgb(74 16 3 / 0.13) 1.4px, transparent 1.8px) 8px calc(100% - 6px) / 10px 10px
+        repeat-x,
+      var(--papel);
+    box-shadow: var(--sombra);
+    rotate: -1.4deg;
+  }
+  .servilleta:nth-child(3n + 2)::before {
+    rotate: 1.1deg;
+  }
+  .servilleta:nth-child(3n)::before {
+    rotate: -0.6deg;
+  }
+  .servilleta__texto {
+    margin: 0 0 16px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  .servilleta__texto--corto {
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  /* El chorrito de mostaza que separa lo que dijo de quién lo dijo */
+  .servilleta__mostaza {
+    flex: none;
+    width: 118px;
+    height: 14px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--mostaza);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .servilleta__firma {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 12px;
+    padding-top: 14px;
+  }
+  .servilleta__nombre {
+    flex: 1 0 100%;
+    font-family: var(--f-letra);
+    font-style: normal;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .servilleta__nombre--largo {
+    font-size: 1.25rem;
+  }
+  .servilleta__estrellas {
+    display: inline-flex;
+    gap: 1px;
+  }
+  .servilleta__estrellas .es-llena {
+    fill: var(--mostaza);
+  }
+  .servilleta__fuente {
+    color: #7a3a22;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  a.servilleta__fuente {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .dichos .dichos__mas {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    margin: clamp(30px, 4vw, 44px) auto 0;
+    white-space: normal;
+  }
+
+  /* En el cel, con tres o más se deslizan de lado y asoma la que sigue. */
+  @media (max-width: 760px) {
+    .dichos__riel--varias {
+      margin: 12px calc(var(--m) * -1) 0;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 24px;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+    .dichos__riel--varias::-webkit-scrollbar {
+      display: none;
+    }
+    .dichos__riel--varias:focus-visible {
+      outline-offset: -4px;
+    }
+    .dichos__riel--varias .servilletas {
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 22px;
+      width: max-content;
+      margin: 0;
+      padding: 26px 24px 44px;
+    }
+    .dichos__riel--varias .servilleta {
+      flex: none;
+      width: min(80vw, 330px);
+      padding: 30px 24px 24px;
+      scroll-snap-align: start;
+    }
+    .dichos .dichos__riel--varias + .dichos__mas {
+      margin-top: 4px;
+    }
+  }
+</style>

@@ -177,6 +177,8 @@
 }
 .campo {
   display: grid;
+  /* Un link largo no trae dónde partirse: sin esto ensancha toda la pantalla. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 .campo__etiqueta {
@@ -242,7 +244,7 @@ textarea.campo__control[data-texto-largo] {
   font-size: 0.95rem;
 }
 .campo__error {
-  color: var(--rojo);
+  color: var(--rojo-texto);
   font-size: 0.95rem;
   font-weight: 800;
 }
@@ -309,7 +311,7 @@ textarea.campo__control[data-texto-largo] {
   padding: 0 12px;
   border: 0;
   background: none;
-  color: var(--rojo);
+  color: var(--rojo-texto);
   font: 800 1rem/1 var(--f-texto);
   text-decoration: underline;
   text-underline-offset: 4px;

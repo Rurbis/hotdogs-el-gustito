@@ -106,7 +106,7 @@ button.producto__dato {
   border-style: dashed;
   border-color: var(--rojo);
   background: var(--papel);
-  color: var(--rojo);
+  color: var(--rojo-texto);
 }
 .hay[aria-checked='false'] .hay__punto {
   background: none;

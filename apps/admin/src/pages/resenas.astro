@@ -1,0 +1,32 @@
+---
+// Reseñas: la isla de React edita; aquí solo se leen para pintarlas de una vez.
+import { env } from 'cloudflare:workers';
+import NoPudeLeer from '../components/comun/NoPudeLeer.astro';
+import Resenas from '../components/resenas/Resenas';
+import Panel from '../layouts/Panel.astro';
+import { leerNegocio, type NegocioEditable } from '../lib/negocio';
+import { leerResenas, type ResenasEditables } from '../lib/resenas';
+import '../styles/carrusel.css';
+import '../styles/eventos.css';
+import '../styles/resenas.css';
+
+let resenas: ResenasEditables | null = null;
+let negocio: NegocioEditable | null = null;
+try {
+  [resenas, negocio] = await Promise.all([leerResenas(env.DB), leerNegocio(env.DB)]);
+} catch (error) {
+  console.error('No se pudieron leer las reseñas para el panel', error);
+}
+---
+
+<Panel title="Reseñas · Panel" logoKey={negocio?.logoKey} nombre={negocio?.datos.name}>
+  <a class="volver" href="/">
+    ← Inicio del panel
+  </a>
+  <h1 class="pagina__titulo">Reseñas</h1>
+  {resenas ? (
+    <Resenas client:load inicial={resenas} sitio={env.SITIO_URL} />
+  ) : (
+    <NoPudeLeer que="las reseñas" />
+  )}
+</Panel>

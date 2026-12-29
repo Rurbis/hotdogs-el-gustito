@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linkCorto, mapaEmbebido, puntoDeLink } from './maps-link.ts';
+import { linkCorto, linkDeFicha, mapaEmbebido, puntoDeLink } from './maps-link.ts';
 
 describe('puntoDeLink', () => {
   it('lee el pin del link al que lleva un link corto (data !3d…!4d…)', () => {
@@ -92,6 +92,48 @@ describe('linkCorto', () => {
       'Q6ZugPBVWvuiVb8e8',
     ]) {
       expect(linkCorto(otro), otro).toBeNull();
+    }
+  });
+});
+
+describe('linkDeFicha', () => {
+  it('acepta lo que da "Compartir" en Google Maps, con todo y el nombre que pega el cel', () => {
+    const corto = 'https://maps.app.goo.gl/Q6ZugPBVWvuiVb8e8';
+    expect(linkDeFicha(`Hot Dogs El Gustito\n${corto}?g_st=ic`)).toBe(corto);
+    expect(linkDeFicha('maps.app.goo.gl/Q6ZugPBVWvuiVb8e8')).toBe(corto);
+    for (const ficha of [
+      'https://www.google.com/maps/place/Hot+Dogs/@29.08,-110.96,17z/data=!3m1',
+      'https://www.google.com.mx/maps?cid=1234567890',
+      'https://maps.google.com/?cid=1234567890',
+      'https://share.google/AbCd1234',
+      'https://g.page/hotdogs-el-gustito',
+      'https://g.co/kgs/AbCd12',
+    ]) {
+      expect(linkDeFicha(ficha), ficha).toBe(ficha);
+    }
+  });
+
+  it('siempre sale con https', () => {
+    expect(linkDeFicha('http://maps.google.com/?cid=1')).toBe('https://maps.google.com/?cid=1');
+  });
+
+  it('lo que no es una ficha de Google Maps, no', () => {
+    for (const otro of [
+      '',
+      'Hot Dogs El Gustito',
+      'https://www.google.com/',
+      'https://www.google.com/maps',
+      'https://www.google.com/search?q=hot+dogs',
+      'https://maps.app.goo.gl.malo.com/Q6Zu',
+      'https://maps.google.com@malo.com/?cid=1',
+      'https://yo:clave@maps.google.com/?cid=1',
+      'https://www.facebook.com/hotdogselgustito',
+      'https://share.google/',
+      'javascript:alert(1)',
+      'javascript://maps.google.com/?cid=1%0aalert(1)',
+      'ftp://maps.google.com/?cid=1',
+    ]) {
+      expect(linkDeFicha(otro), otro).toBeNull();
     }
   });
 });

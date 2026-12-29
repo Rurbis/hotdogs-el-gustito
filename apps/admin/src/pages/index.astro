@@ -62,6 +62,11 @@ const secciones: { titulo: string; texto: string; href?: string }[] = [
     href: '/eventos',
   },
   {
+    titulo: 'Reseñas',
+    texto: 'Lo que dicen tus clientes y el link a tu ficha de Google Maps.',
+    href: '/resenas',
+  },
+  {
     titulo: 'Logo y datos',
     texto: 'Logo, textos, servicio a domicilio, WhatsApp y redes.',
     href: '/negocio',
@@ -109,7 +114,9 @@ const secciones: { titulo: string; texto: string; href?: string }[] = [
     <h2 id="secciones-titulo" class="seccion__titulo">
       Lo que puedes cambiar
     </h2>
-    <p class="seccion__nota">Las que dicen “Pronto” se activan aquí en cuanto quedan listas.</p>
+    {secciones.some((seccion) => !seccion.href) && (
+      <p class="seccion__nota">Las que dicen “Pronto” se activan aquí en cuanto quedan listas.</p>
+    )}
     <ol class="secciones">
       {secciones.map((seccion) => (
         <li>
