@@ -36,6 +36,25 @@ Esto se configura **una sola vez** desde el panel de Cloudflare. No hace falta c
 - La respuesta trae `X-Robots-Tag: noindex`, así que Google no la indexa todavía.
 - Al hacer push a `main`, en **Deployments** aparece un build nuevo y la página se actualiza.
 
+## Abrir el sitio a los buscadores (T25)
+
+Dos variables de `apps/web/wrangler.jsonc` lo controlan todo:
+
+| Variable | Hoy | Al lanzar |
+|---|---|---|
+| `INDEXAR` | `"no"`: todas las páginas llevan `noindex` | `"si"` |
+| `SITIO_URL` | `https://gustito-web.rurbis.workers.dev` | El dominio propio, si lo hay. También se cambia en `apps/admin/wrangler.jsonc` |
+
+- Con `INDEXAR` en `"si"`, **solo la dirección de `SITIO_URL` se indexa**. Las vistas previas por rama, y el `workers.dev` cuando haya dominio propio, siguen con `noindex`.
+- `robots.txt` nunca bloquea nada: si lo hiciera, Google no podría entrar a leer el `noindex`. La línea del sitemap aparece sola al abrir el sitio.
+- Lighthouse marca menos en SEO mientras el sitio esté cerrado: es por el `noindex`. Para medirlo como quedará, después de compilar:
+
+  ```bash
+  cd apps/web
+  npx wrangler dev -c dist/server/wrangler.json --port 4330 --persist-to .wrangler/state --var INDEXAR:si --var SITIO_URL:http://localhost:4330
+  npx lighthouse http://localhost:4330 --only-categories=seo
+  ```
+
 ## Límites del plan gratis (2026-12-07)
 
 | Qué | Gratis |

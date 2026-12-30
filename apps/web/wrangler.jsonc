@@ -9,6 +9,14 @@
   // Vista previa pública en *.workers.dev y una URL por rama (Workers Builds).
   "workers_dev": true,
   "preview_urls": true,
+  "vars": {
+    // La dirección oficial, sin diagonal al final: va en la canónica, el sitemap, los datos para
+    // Google y la imagen al compartir. Con dominio propio solo se cambia aquí (y en el panel).
+    "SITIO_URL": "https://gustito-web.rurbis.workers.dev",
+    // "si" abre el sitio a los buscadores. Se queda en "no" hasta el lanzamiento (T25). Aun abierto,
+    // cualquier otra dirección (vistas previas por rama) sigue sin indexarse: ver src/lib/buscadores.ts.
+    "INDEXAR": "no",
+  },
   // Fotos y logo del negocio. Viven en R2 y no en el repo, que es público.
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "gustito-media" }],
   // Menú, precios, sucursales, avisos y ajustes. Esquema en db/migrations.

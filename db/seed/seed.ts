@@ -15,7 +15,8 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import sharp from 'sharp';
-import { ICON_SIZES, mediaWidths, variantKey } from '../../packages/shared/src/media.ts';
+import { TARJETA, fondoDeTarjeta } from '../../packages/shared/src/compartir.ts';
+import { ANCHO_COMPARTIR, ICON_SIZES, mediaWidths, variantKey } from '../../packages/shared/src/media.ts';
 import { getLocalTime } from '../../packages/shared/src/schedule.ts';
 import { seedData } from './data.ts';
 import { peorCaso, sqlPeorCaso } from './peor-caso.ts';
@@ -131,6 +132,24 @@ if (logo) {
       contentType: 'image/png',
     });
   }
+
+  // La imagen para compartir el link, igual que la que arma el panel (lib/logo.ts).
+  const { x, y, lado } = TARJETA.logo;
+  const encima = await sharp(logo.path)
+    .resize(lado, lado, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toBuffer();
+  const path = join(workDir, 'logo-compartir.jpg');
+  await sharp(Buffer.from(fondoDeTarjeta()))
+    .composite([{ input: encima, left: x, top: y }])
+    .flatten({ background: '#f88f21' })
+    .jpeg({ quality: 86, mozjpeg: true })
+    .toFile(path);
+  variants.push({
+    key: variantKey(seedKey(data.business.logoFile), ANCHO_COMPARTIR),
+    path,
+    contentType: 'image/jpeg',
+  });
 }
 
 const sqlPath = join(workDir, 'seed.sql');

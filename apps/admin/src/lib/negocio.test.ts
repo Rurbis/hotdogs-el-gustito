@@ -30,13 +30,16 @@ const imagen = async (lado: number, formato: 'png' | 'webp' | 'jpeg', alto = lad
   return new Blob([new Uint8Array(await lienzo[formato]().toBuffer())]);
 };
 
-/** Lo que manda el panel: el logo cuadrado y sus tres íconos en PNG. */
-async function formulario(cambios: Partial<Record<'logo' | '32' | '180' | '512', Blob | null>> = {}) {
+/** Lo que manda el panel: el logo cuadrado, sus tres íconos en PNG y la imagen para compartir en JPG. */
+async function formulario(
+  cambios: Partial<Record<'logo' | '32' | '180' | '512' | '1200', Blob | null>> = {},
+) {
   const partes: Record<string, Blob | null> = {
     logo: await imagen(960, 'webp'),
     32: await imagen(32, 'png'),
     180: await imagen(180, 'png'),
     512: await imagen(512, 'png'),
+    1200: await imagen(1200, 'jpeg', 630),
     ...cambios,
   };
   const f = new FormData();
@@ -164,9 +167,12 @@ describe('subirLogo', () => {
     const despues = await subirLogo(db, r2.cubeta, await formulario(), HOY);
     const key = despues.logoKey;
     expect(key).toMatch(/^logos\/2026-12-11-[0-9a-f]{12}$/);
-    expect([...r2.objetos.keys()].sort()).toEqual([key, `${key}@180`, `${key}@32`, `${key}@512`].sort());
+    expect([...r2.objetos.keys()].sort()).toEqual(
+      [key, `${key}@180`, `${key}@32`, `${key}@512`, `${key}@1200`].sort(),
+    );
     expect(r2.objetos.get(key)?.tipo).toBe('image/webp');
     expect(r2.objetos.get(`${key}@32`)?.tipo).toBe('image/png');
+    expect(r2.objetos.get(`${key}@1200`)?.tipo).toBe('image/jpeg');
     expect((await sitio()).logoKey).toBe(key);
   });
 
@@ -177,7 +183,7 @@ describe('subirLogo', () => {
     ).logoKey;
     expect([...r2.objetos.keys()].some((k) => k.startsWith(primero))).toBe(false);
     expect(r2.objetos.get(segundo)?.tipo).toBe('image/png');
-    expect(r2.objetos.size).toBe(4);
+    expect(r2.objetos.size).toBe(5);
   });
 
   it('cuenta en las subidas del día y respeta el tope', async () => {
@@ -214,6 +220,9 @@ describe('subirLogo', () => {
       { 180: null },
       { 32: await imagen(48, 'png') },
       { 512: await imagen(512, 'webp') },
+      { 1200: null },
+      { 1200: await imagen(1200, 'png', 630) },
+      { 1200: await imagen(1200, 'jpeg') },
     ];
     for (const cambio of malos) {
       expect((await rechazo(subirLogo(db, r2.cubeta, await formulario(cambio), HOY))).status).toBe(400);

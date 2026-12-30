@@ -46,6 +46,15 @@
   color: var(--cafe-suave);
   font-size: 0.85rem;
 }
+.tarjeta-link {
+  width: 172px;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  border-radius: 10px;
+  /* Un logo que se subió antes de que existiera esta imagen sale completo sobre el naranja. */
+  object-fit: contain;
+  background: #f88f21;
+}
 .pestana {
   display: inline-flex;
   align-items: center;

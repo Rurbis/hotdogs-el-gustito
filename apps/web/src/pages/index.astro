@@ -13,7 +13,14 @@ import Menu from '../components/Menu.astro';
 import Pedido from '../components/Pedido.astro';
 import Reviews from '../components/Reviews.astro';
 import Base from '../layouts/Base.astro';
-import { avisosVisibles, getLocalTime } from '@gustito/shared';
+import {
+  avisosVisibles,
+  datosEstructurados,
+  descripcionInicio,
+  getLocalTime,
+  tituloInicio,
+} from '@gustito/shared';
+import { SITIO } from '../lib/buscadores';
 import { loadSiteContent, mediaUrl } from '../lib/content';
 
 const ahora = new Date();
@@ -24,8 +31,10 @@ const { business, texts } = content;
 ---
 
 <Base
-  title={`${business.name} · ${business.tagline} · Hermosillo`}
-  description={texts.heroText}
+  title={tituloInicio(business.name)}
+  description={descripcionInicio(texts.heroText)}
+  negocio={business.name}
+  datos={datosEstructurados(content, SITIO)}
   logoKey={business.logoKey}
   loader
 >

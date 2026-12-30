@@ -1,7 +1,8 @@
 /**
- * Ventana para cambiar el logo: lo prepara en el cel (cuadrado, a 960 px y sus íconos), enseña cómo
- * se verá y lo sube solo cuando el dueño dice "Guardar logo".
+ * Ventana para cambiar el logo: lo prepara en el cel (cuadrado, a 960 px, sus íconos y la imagen para
+ * compartir el link), enseña cómo se verá y lo sube solo cuando el dueño dice "Guardar logo".
  */
+import { ANCHO_COMPARTIR } from '@gustito/shared/media';
 import { useEffect, useState } from 'react';
 import { ErrorDeFoto } from '../../lib/comprimir';
 import { prepararLogo, type LogoPreparado } from '../../lib/logo';
@@ -20,7 +21,7 @@ interface Props {
 
 interface Listo {
   preparado: LogoPreparado;
-  urls: { logo: string; icono32: string; icono180: string };
+  urls: { logo: string; icono32: string; icono180: string; tarjeta: string };
 }
 
 export function LogoNuevo({ archivo, nombre, onGuardado, onCerrar }: Props) {
@@ -45,6 +46,7 @@ export function LogoNuevo({ archivo, nombre, onGuardado, onCerrar }: Props) {
             logo: url(preparado.logo),
             icono32: url(preparado.iconos.get(32)),
             icono180: url(preparado.iconos.get(180)),
+            tarjeta: url(preparado.tarjeta),
           },
         });
       },
@@ -66,6 +68,7 @@ export function LogoNuevo({ archivo, nombre, onGuardado, onCerrar }: Props) {
     const formulario = new FormData();
     formulario.set('logo', listo.preparado.logo, 'logo');
     for (const [lado, blob] of listo.preparado.iconos) formulario.set(String(lado), blob, String(lado));
+    formulario.set(String(ANCHO_COMPARTIR), listo.preparado.tarjeta, String(ANCHO_COMPARTIR));
     try {
       onGuardado(await pedir<NegocioEditable>('POST', '/api/negocio/logo', formulario));
     } catch (error) {
@@ -82,7 +85,7 @@ export function LogoNuevo({ archivo, nombre, onGuardado, onCerrar }: Props) {
           <span className="logo-placa logo-placa--grande">
             <img src={listo.urls.logo} alt={`El logo nuevo de ${nombre}`} />
           </span>
-          <Muestras nombre={nombre} icono32={listo.urls.icono32} icono180={listo.urls.icono180} />
+          <Muestras nombre={nombre} {...listo.urls} />
           <p className="campo__ayuda">
             También sale arriba en tu página, en la barra, en el pie y en las sucursales.
           </p>

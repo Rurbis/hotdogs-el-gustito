@@ -1,14 +1,15 @@
 /**
- * Cómo se ve el logo donde sale chiquito: la pestaña del navegador (ícono de 32) y la pantalla de
- * inicio del iPhone (ícono de 180). Sirve igual para el logo actual y para uno que se va a subir.
+ * Cómo se ve el logo fuera de la página: la pestaña del navegador (ícono de 32), la pantalla de
+ * inicio del iPhone (ícono de 180) y la imagen que sale al compartir el link. Sirve igual para el logo actual y para uno que se va a subir.
  */
 interface Props {
   nombre: string;
   icono32: string;
   icono180: string;
+  tarjeta: string;
 }
 
-export function Muestras({ nombre, icono32, icono180 }: Props) {
+export function Muestras({ nombre, icono32, icono180, tarjeta }: Props) {
   return (
     <div className="muestras" aria-hidden="true">
       <figure className="muestra-icono">
@@ -24,6 +25,10 @@ export function Muestras({ nombre, icono32, icono180 }: Props) {
           <span className="iphone__nombre">{nombre}</span>
         </span>
         <figcaption>En el cel</figcaption>
+      </figure>
+      <figure className="muestra-icono">
+        <img className="tarjeta-link" src={tarjeta} alt="" width="1200" height="630" />
+        <figcaption>Al compartir tu link</figcaption>
       </figure>
     </div>
   );

@@ -2,9 +2,11 @@
  * Prepara el logo en el navegador antes de subirlo:
  * - lo deja cuadrado (centrado, con lo demás transparente) y a lo más de 960 px;
  * - saca los íconos de 32 (pestaña), 180 (iPhone, con fondo naranja: iOS pinta de negro lo
- *   transparente) y 512 (Android), en PNG.
+ *   transparente) y 512 (Android), en PNG;
+ * - arma la imagen que sale al compartir el link, en JPG (WhatsApp no siempre abre WebP).
  * Un SVG se convierte aquí a imagen: al sitio nunca llega un SVG, que podría traer código.
  */
+import { TARJETA, fondoDeTarjeta } from '@gustito/shared/compartir';
 import { ICON_SIZES } from '@gustito/shared/media';
 import { ErrorDeFoto, aBlob, abrir, codificaWebp, lienzo, reducir, soltar } from './comprimir';
 
@@ -42,6 +44,8 @@ export interface LogoPreparado {
   readonly lado: number;
   /** Por lado: 32, 180 y 512. */
   readonly iconos: ReadonlyMap<number, Blob>;
+  /** La imagen para compartir el link, de 1200 × 630. */
+  readonly tarjeta: Blob;
 }
 
 function contexto(c: HTMLCanvasElement): CanvasRenderingContext2D {
@@ -50,6 +54,22 @@ function contexto(c: HTMLCanvasElement): CanvasRenderingContext2D {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   return ctx;
+}
+
+/** El fondo de la marca con el logo encima. El fondo es un SVG nuestro, sin nada del archivo del dueño. */
+async function dibujarTarjeta(c: HTMLCanvasElement, cuadro: HTMLCanvasElement, lado: number): Promise<void> {
+  const url = URL.createObjectURL(new Blob([fondoDeTarjeta()], { type: 'image/svg+xml' }));
+  try {
+    const fondo = await abrir(url, 'fondo', 'No pude preparar el logo. Intenta otra vez.');
+    const { logo } = TARJETA;
+    const chico = reducir(cuadro, { ancho: lado, alto: lado }, { ancho: logo.lado, alto: logo.lado });
+    const ctx = contexto(c);
+    ctx.drawImage(fondo, 0, 0, TARJETA.ancho, TARJETA.alto);
+    ctx.drawImage(chico, logo.x, logo.y, logo.lado, logo.lado);
+    soltar(chico);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 /** Deja el logo listo para subir. Lanza ErrorDeFoto con un mensaje para el dueño. */
@@ -106,18 +126,23 @@ export async function prepararLogo(archivo: File): Promise<LogoPreparado> {
       return icono;
     });
 
+    const tarjeta = lienzo({ ancho: TARJETA.ancho, alto: TARJETA.alto });
+    usados.push(tarjeta);
+    await dibujarTarjeta(tarjeta, cuadro, lado);
+
     // Todos a la vez: Chrome deja los PNG para cuando la página está libre (hasta 1 s cada uno).
     const webp = await codificaWebp();
-    const [logo, ...pngs] = await Promise.all([
+    const [logo, compartir, ...pngs] = await Promise.all([
       webp ? aBlob(cuadro, 'image/webp', 0.92) : aBlob(cuadro, 'image/png'),
+      aBlob(tarjeta, 'image/jpeg', 0.86),
       ...lienzos.map((icono) => aBlob(icono, 'image/png')),
     ]);
-    if (!logo) throw new ErrorDeFoto('No pude preparar el logo. Prueba exportándolo como PNG.');
+    if (!logo || !compartir) throw new ErrorDeFoto('No pude preparar el logo. Prueba exportándolo como PNG.');
     const iconos = new Map(ICON_SIZES.map((tamano, i) => [tamano, pngs[i]] as const));
     if ([...iconos.values()].some((icono) => !icono)) {
       throw new ErrorDeFoto('No pude preparar el logo. Prueba exportándolo como PNG.');
     }
-    return { logo, lado, iconos: iconos as ReadonlyMap<number, Blob> };
+    return { logo, lado, iconos: iconos as ReadonlyMap<number, Blob>, tarjeta: compartir };
   } catch (error) {
     throw error instanceof ErrorDeFoto
       ? error

@@ -49,7 +49,12 @@ export default function LogoYDatos({ inicial, sitio }: { inicial: NegocioEditabl
           <span className="logo-placa">
             <img src={media(logoKey)} alt={`El logo de ${datos.name}`} width="480" height="480" />
           </span>
-          <Muestras nombre={datos.name} icono32={media(`${logoKey}@32`)} icono180={media(`${logoKey}@180`)} />
+          <Muestras
+            nombre={datos.name}
+            icono32={media(`${logoKey}@32`)}
+            icono180={media(`${logoKey}@180`)}
+            tarjeta={media(`${logoKey}@1200`)}
+          />
         </div>
         <input
           ref={elegir}

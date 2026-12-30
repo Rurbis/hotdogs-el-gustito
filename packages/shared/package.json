@@ -11,6 +11,8 @@
     "./maps-link": "./src/maps-link.ts",
     "./avisos": "./src/avisos.ts",
     "./media": "./src/media.ts",
+    "./compartir": "./src/compartir.ts",
+    "./seo": "./src/seo.ts",
     "./quote": "./src/quote.ts",
     "./pedido": "./src/pedido.ts"
   },

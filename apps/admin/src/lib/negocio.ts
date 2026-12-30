@@ -7,7 +7,10 @@
  * mismo tiempo no se pisen.
  */
 import {
+  ANCHO_COMPARTIR,
   ICON_SIZES,
+  TAMANOS_DEL_LOGO,
+  TARJETA,
   businessSettingsSchema,
   displayPhone,
   textsSettingsSchema,
@@ -142,7 +145,7 @@ const sinPreparar = () =>
 
 /**
  * Cambia el logo. Llega del panel como formulario: `logo` (cuadrado, WebP o PNG, de 256 a 1024 px)
- * y los íconos `32`, `180` y `512` en PNG, todos hechos en el navegador. El logo anterior se borra
+ * los íconos `32`, `180` y `512` en PNG y la imagen para compartir `1200` en JPG, todo hecho en el navegador. El logo anterior se borra
  * de R2 si lo subió el panel; el del seed se queda.
  */
 export async function subirLogo(
@@ -167,6 +170,17 @@ export async function subirLogo(
     }
     archivos.push({ sufijo: lado, bytes, tipo: 'image/png' });
   }
+  const tarjeta = await leerArchivo(formulario, String(ANCHO_COMPARTIR));
+  const medidaTarjeta = tarjeta && medirImagen(tarjeta);
+  if (
+    !tarjeta ||
+    medidaTarjeta?.tipo !== 'image/jpeg' ||
+    medidaTarjeta.ancho !== TARJETA.ancho ||
+    medidaTarjeta.alto !== TARJETA.alto
+  ) {
+    throw sinPreparar();
+  }
+  archivos.push({ sufijo: ANCHO_COMPARTIR, bytes: tarjeta, tipo: 'image/jpeg' });
 
   await revisarTopeDiario(db, hoy);
   const { negocio } = await leerAjustes(db);
@@ -192,7 +206,7 @@ export async function subirLogo(
   const anterior = negocio.logoKey;
   if (anterior.startsWith('logos/')) {
     await cubeta
-      .delete([anterior, ...ICON_SIZES.map((lado) => variantKey(anterior, lado))])
+      .delete([anterior, ...TAMANOS_DEL_LOGO.map((lado) => variantKey(anterior, lado))])
       .catch((e: unknown) => console.error('No se pudo borrar el logo anterior', e));
   }
   return leerNegocio(db);

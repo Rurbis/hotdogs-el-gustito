@@ -331,6 +331,11 @@ A cream pill rotated -2deg: a live dot, the Anton caps state ("Abierto ahora" / 
 - **Stars:** drawn outlines in chile brown, filled with mustard. They appear only on Google reviews.
 - **Layout:** centered rows of up to three on desktop. On phones, three or more slide sideways with the next one peeking in.
 
+### Share card (WhatsApp, Facebook)
+- **What it is:** 1200 × 630 JPEG drawn from the logo (`packages/shared/src/compartir.ts`). The panel makes it in the browser when the logo changes; the seed makes the first one.
+- **Composition:** the logo at 510px, centered so it survives a square crop, over a full-bleed chile-brown brush band on the orange ground. One hot dog on each side with a cream sticker outline; outlined dogs above and below the band.
+- **No text:** the logo already carries the name, and the title and description sit next to the card.
+
 ### Location selector and map frame
 - **Location cards:** cream buttons (`card` radius) with a red pin, an Anton name, a bold address and hours. The pressed card turns brown, and its pin turns mustard with a springy bounce.
 - **Map frame:** the Google Maps embed in a print-paper frame (12px border, `map` radius), tilted 1.2deg and taped twice. Changing location wipes an orange cover with the logo across the frame (1s ease-io) while the iframe swaps.

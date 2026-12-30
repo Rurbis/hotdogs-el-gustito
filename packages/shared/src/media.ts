@@ -13,6 +13,14 @@ export const MEDIA_WIDTHS = [360, 540, 720] as const;
  * /media sirve el logo original.
  */
 export const ICON_SIZES = [32, 180, 512] as const;
+/** El ícono más grande: Android y el logo que lee Google. */
+export const ICONO_GRANDE = 512;
+
+/** La imagen para compartir el link (`<logo>@1200`, ver compartir.ts). También sale del logo. */
+export const ANCHO_COMPARTIR = 1200;
+
+/** Todo lo que se guarda junto al logo, además del original. */
+export const TAMANOS_DEL_LOGO = [...ICON_SIZES, ANCHO_COMPARTIR] as const;
 
 /** Clave en R2 de un tamaño de la foto. */
 export const variantKey = (key: string, width: number): string => `${key}@${width}`;
@@ -22,7 +30,7 @@ export function parseVariantKey(key: string): { key: string; width: number } | n
   const match = /^(.+)@(\d+)$/.exec(key);
   if (!match?.[1] || !match[2]) return null;
   const width = Number(match[2]);
-  const conocidos: readonly number[] = [...MEDIA_WIDTHS, ...ICON_SIZES];
+  const conocidos: readonly number[] = [...MEDIA_WIDTHS, ...TAMANOS_DEL_LOGO];
   return conocidos.includes(width) ? { key: match[1], width } : null;
 }
 

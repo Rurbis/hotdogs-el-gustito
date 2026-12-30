@@ -733,7 +733,7 @@
 **Depende de:** T19 · **Tamaño:** M · **Skills:** `ci-cd-and-automation`, `documentation-and-adrs`
 
 ### T25 · Lanzamiento
-**Qué:** quitar el `noindex`; dominio propio si el dueño lo quiere (es un gasto: se pregunta antes); alta en Search Console y link en su ficha de Google Maps.
+**Qué:** quitar el `noindex` (`INDEXAR` en `apps/web/wrangler.jsonc`, ver `docs/deploy.md`); dominio propio si el dueño lo quiere (es un gasto: se pregunta antes); alta en Search Console y link en su ficha de Google Maps.
 
 **Aceptación:**
 - [ ] Se cumplen los criterios de éxito del SPEC §11.

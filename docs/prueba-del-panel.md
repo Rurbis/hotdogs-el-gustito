@@ -43,7 +43,7 @@ La idea es que el dueño use el panel **solo**, desde su celular, con sus datos 
 | Cambiar un precio | Tarda menos de 1 minuto |
 | Subir una foto | Tarda menos de 2 minutos |
 | Horario de Los Viñedos | La página deja de decir "Horario por confirmar" |
-| Logo | Cambia arriba de la página, en el pie y en la pestaña |
+| Logo | Cambia arriba de la página, en el pie, en la pestaña y en la imagen que sale al mandar el link por WhatsApp |
 
 ## Si algo sale mal
 
