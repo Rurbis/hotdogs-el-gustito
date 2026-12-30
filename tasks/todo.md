@@ -718,10 +718,19 @@
 **Qué:** títulos, descripciones, imagen para compartir (OG), JSON-LD `FoodEstablishment` con las sucursales y el horario desde D1, `sitemap.xml` y `robots.txt`.
 
 **Aceptación:**
-- [ ] Pasa la prueba de resultados enriquecidos de Google.
-- [ ] SEO = 100 en Lighthouse.
+- [x] Pasa la prueba de resultados enriquecidos de Google. *(Los datos son válidos. La prueba también avisa que la página no se puede indexar: es el `noindex`, que se quita en la T25.)*
+- [x] SEO = 100 en Lighthouse. *(Medido con `INDEXAR` en "si"; publicado marca menos por el `noindex`.)*
 
 **Depende de:** T10 · **Tamaño:** S · **Skills:** `shipping-and-launch`
+
+**Resultado (2026-12-29):**
+- **Datos para Google (JSON-LD):** el sitio, el negocio y una ficha por sucursal con dirección, teléfono, horario, avisos que lo cambian, rango de precios, menú y fotos. Todo sale de D1; lo que el dueño no ha capturado no va (hoy, el horario de Los Viñedos y los dos pines). Se usa `FastFoodRestaurant`, el tipo más específico de `FoodEstablishment`.
+- **Las reseñas no van en los datos:** Google no acepta estrellas que un negocio publica de sí mismo.
+- **Título y descripción:** "Hot Dog's El Gustito · Dogos estilo Sonora en Hermosillo". La descripción es la frase de arriba del panel y, si cabe, lo que hay en la página.
+- **Imagen para compartir:** 1200 × 630, hecha del logo. La arma el panel en el navegador al cambiar el logo y se ve en "Logo y datos". La del logo provisional ya está en R2.
+- **`robots.txt`, `sitemap.xml` y dirección canónica.** `SITIO_URL` e `INDEXAR` (`apps/web/wrangler.jsonc`) controlan todo; las vistas previas por rama nunca se indexan. Cómo abrirlo: `docs/deploy.md`.
+- **Pruebas:** 20 nuevas en la raíz (514 en total). Lighthouse del inicio en celular, ya compilado y en local: 100 en las cuatro categorías; `/eventos`, SEO 100. Validador de schema.org: 0 errores y 0 avisos. Google: las dos sucursales sin observaciones.
+- **Falta:** ver la imagen en un chat real de WhatsApp.
 
 ### T24 · CI, README y ADRs
 **Qué:** GitHub Actions (lint, test, build, E2E y Lighthouse CI en cada PR) y un README de portafolio con capturas, demo y decisiones; ADRs completos.
