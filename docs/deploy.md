@@ -57,6 +57,22 @@ Dos variables de `apps/web/wrangler.jsonc` lo controlan todo:
   npx lighthouse http://localhost:4330 --only-categories=seo
   ```
 
+### Pasos, cuando el dueño dé el visto bueno
+
+1. **Abrir:** `INDEXAR` a `"si"` en `apps/web/wrangler.jsonc`, commit y push. En unos 2 minutos está publicado.
+2. **Comprobar:** `curl -sI https://gustito-web.rurbis.workers.dev/` ya no trae `X-Robots-Tag`, y `/robots.txt` trae la línea del sitemap.
+3. **Search Console** (con la cuenta de Google de quien cuide el sitio): agrega una propiedad del tipo **Prefijo de la URL** con la dirección de `SITIO_URL` y verifica con la opción **Etiqueta HTML**. La etiqueta que da Google va en el `<head>` de `apps/web/src/layouts/Base.astro`. Ya verificada, manda `sitemap.xml` en **Sitemaps** y pide la indexación de `/` y `/eventos` en **Inspección de URLs**. Google puede tardar días en mostrarla.
+4. **Ficha de Google Maps:** la edita quien la administra (el dueño), poniendo la dirección del sitio en el campo del sitio web.
+
+### Si algo sale mal
+
+- **La página falla después de un cambio:** `npx wrangler rollback --name gustito-web` regresa a la versión anterior. Luego se corrige en `main`, porque el siguiente push vuelve a publicar lo que haya ahí. Las fallas se ven en **Workers & Pages → `gustito-web` → Observability**.
+- **No debía salir en Google todavía:** `INDEXAR` de regreso a `"no"`. Lo que Google ya haya registrado tarda en quitarse; para apurarlo está **Retiradas** en Search Console.
+
+### Si después hay dominio propio
+
+`hotdogselgustito.com` aparecía libre el 2026-12-29 (un .com cuesta alrededor de 11 dólares al año). Al conectarlo se cambia `SITIO_URL` en los dos Workers: la dirección de `workers.dev` pasa sola a `noindex` y Google registra la nueva desde cero, así que hay que repetir los pasos 3 y 4.
+
 ## Límites del plan gratis (2026-12-07)
 
 | Qué | Gratis |

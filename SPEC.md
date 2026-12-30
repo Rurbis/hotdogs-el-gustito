@@ -228,16 +228,16 @@ export function isOpenAt(schedule: DaySchedule[], now: Date, tz = "America/Hermo
 
 ## 11. Criterios de éxito
 
-- [ ] Lighthouse móvil: **Rendimiento ≥ 90, Accesibilidad ≥ 95, SEO = 100, Buenas prácticas ≥ 95**.
-- [ ] **LCP < 2.5 s** en 4G y **CLS < 0.1**, aun con animaciones.
-- [ ] Animaciones a 60 fps en un Android de gama media, y versión tranquila con `prefers-reduced-motion`.
+- [x] Lighthouse móvil: **Rendimiento ≥ 90, Accesibilidad ≥ 95, SEO = 100, Buenas prácticas ≥ 95**. *(2026-12-29, como quedará al abrirse: inicio 100/100/100/100 y `/eventos` 99/100/100/100. La CI lo vuelve a medir en cada push.)*
+- [x] **LCP < 2.5 s** en 4G y **CLS < 0.1**, aun con animaciones. *(1.1 s en el inicio, 2.0 s en `/eventos`, CLS 0; 4G simulado por Lighthouse.)*
+- [ ] Animaciones a 60 fps en un Android de gama media, y versión tranquila con `prefers-reduced-motion`. *(Va fluida con el procesador simulado 4 veces más lento; falta verla en un Android de verdad.)*
 - [ ] Desde su celular, el dueño **cambia un precio en < 1 min** y **sube una foto en < 2 min**, sin ayuda.
-- [ ] El indicador "abierto ahora" es correcto en horario de Hermosillo (sin horario de verano), incluidos los cierres a medianoche.
+- [x] El indicador "abierto ahora" es correcto en horario de Hermosillo (sin horario de verano), incluidos los cierres a medianoche. *(Pruebas en `packages/shared/src/schedule.test.ts`.)*
 - [x] El cotizador y el pedido generan un mensaje de WhatsApp correcto y legible.
 - [ ] **Costo mensual: $0** (el dominio es opcional y aparte).
 - [ ] El sitio está indexado en Google, con sitemap y datos estructurados válidos (Rich Results Test).
-- [ ] El diseño pasa una revisión "anti-genérico" (skills `taste-skill` / `impeccable`): identidad propia basada en el carrito y la marca, no una plantilla.
-- [ ] El repo público tiene un README con capturas, demo en vivo y decisiones técnicas.
+- [x] El diseño pasa una revisión "anti-genérico" (skills `taste-skill` / `impeccable`): identidad propia basada en el carrito y la marca, no una plantilla. *(Punto de control F2.)*
+- [x] El repo público tiene un README con capturas, demo en vivo y decisiones técnicas. *(T24.)*
 
 ---
 

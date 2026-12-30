@@ -88,8 +88,8 @@
 **Depende de:** T3 · **Archivos:** `db/migrations/0001_init.sql`, `db/seed/*`, `packages/shared/src/{schema,content}.ts` · **Tamaño:** M · **Skills:** `api-and-interface-design`, `test-driven-development`
 
 ### ✅ Punto de control F0–F1
-- [ ] La vista previa se publica sola con cada push.
-- [ ] Las pruebas están en verde y la base local está completa.
+- [x] La vista previa se publica sola con cada push.
+- [x] Las pruebas están en verde y la base local está completa.
 - [ ] Revisión contigo antes de seguir.
 
 ---
@@ -754,5 +754,12 @@
 
 **Aceptación:**
 - [ ] Se cumplen los criterios de éxito del SPEC §11.
+
+**Avance (2026-12-29): todo listo, falta el visto bueno del dueño.** Él todavía no ve la página, así que sigue cerrada a Google (`INDEXAR` en `"no"`) y con la dirección gratis de `workers.dev`.
+- **Páginas de error propias:** la 404 salía en inglés y sin la marca, y no había 500. Ya son nuestras, en español y con una salida. La 500 no lee la base ni las fotos; se probó con una base vacía.
+- **Cabeceras de seguridad** en todo lo que contesta el Worker del sitio (CSP básica, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`).
+- **Pasos para abrir, comprobar y dar marcha atrás:** en `docs/deploy.md`.
+- **SPEC §11:** 6 de 10 criterios cumplidos con evidencia. Faltan: verla en un Android de verdad, que el dueño cambie un precio y suba una foto solo, confirmar el costo de $0 en la facturación de Cloudflare y que salga en Google.
+- **Para abrirla:** su visto bueno, precios y menú confirmados y el horario de Los Viñedos.
 
 **Depende de:** T23, T24 y el visto bueno del dueño · **Tamaño:** S
