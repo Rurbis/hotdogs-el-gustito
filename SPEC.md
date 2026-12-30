@@ -159,7 +159,8 @@ Dev público:   npm run dev -w apps/web
 Dev panel:     npm run dev -w apps/admin
 Migraciones:   npx wrangler d1 migrations apply gustito-db --local
 Tests:         npm test
-E2E:           npm run test:e2e
+E2E:           npm run e2e
+Lighthouse:    npm run lighthouse
 Lint/format:   npm run lint && npm run format
 Build:         npm run build
 Deploy:        npm run deploy   (wrangler deploy de ambos Workers)

@@ -315,9 +315,9 @@ const sucursal = content.locations.length > 1 ? location?.name : undefined;
     /* El contorno que hereda mide según el tamaño del h1: en computadora quedaba muy delgado para
        leerse bien sobre el naranja. Así guarda la misma proporción que en el celular. */
     -webkit-text-stroke-width: 0.035em;
-    margin-top: -0.08em;
+    /* abajo, espacio para que la cola de la G no pise el texto */
+    margin-block: -0.08em 0.06em;
   }
-  /* que la cola de la G no pise el texto de abajo */
   @media (min-width: 760px) {
     .lema__2 {
       margin-bottom: 0.14em;

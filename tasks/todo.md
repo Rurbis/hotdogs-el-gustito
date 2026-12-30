@@ -736,10 +736,18 @@
 **Qué:** GitHub Actions (lint, test, build, E2E y Lighthouse CI en cada PR) y un README de portafolio con capturas, demo y decisiones; ADRs completos.
 
 **Aceptación:**
-- [ ] La CI está en verde en `main`.
-- [ ] El README explica la arquitectura en menos de 2 minutos de lectura.
+- [x] La CI está en verde en `main`.
+- [x] El README explica la arquitectura en menos de 2 minutos de lectura. *(Menos de 1 minuto; todo el README, unos 2 y medio.)*
 
 **Depende de:** T19 · **Tamaño:** M · **Skills:** `ci-cd-and-automation`, `documentation-and-adrs`
+
+**Resultado (2026-12-29):**
+- **CI en GitHub Actions**, en cada PR y en cada push a `main`: lint, tipos y pruebas; panel contra el Worker compilado; recorridos en el navegador; Lighthouse. Van a la vez y tardan minuto y medio. No usa secretos. Aún no se ha abierto un PR que la estrene.
+- **Recorridos con Playwright** (`npm run e2e`, 30 pruebas en celular y computadora): ver el menú, mandar un pedido, cotizar, cambiar un precio en el panel y verlo en la página, subir una foto, accesibilidad y nada que se salga de la pantalla. Corren contra los dos Workers compilados, con el acceso de Cloudflare simulado.
+- **Fallas que encontró, ya corregidas:** en laptops de pantalla baja las fotos del inicio tapaban "Pedir por WhatsApp" y "Ver el menú"; "Gustito!" tenía poco contraste en computadora; con movimiento reducido, la tira de fotos no se podía recorrer con el teclado.
+- **Seed:** crea las tablas si faltan, tarda unos 7 segundos en vez de casi un minuto y trae dibujos con los colores de la marca para quien no tiene las fotos.
+- **README** con capturas, diagrama y decisiones; sus instrucciones se probaron en un clon limpio. **ADRs nuevos:** 0004 a 0007.
+- **Pendiente:** la CI avisa pero no detiene la publicación (ADR 0007). `npm audit` marca 6 vulnerabilidades en `svgo`, que solo se usa al compilar; se quitan cuando Astro lo actualice.
 
 ### T25 · Lanzamiento
 **Qué:** quitar el `noindex` (`INDEXAR` en `apps/web/wrangler.jsonc`, ver `docs/deploy.md`); dominio propio si el dueño lo quiere (es un gasto: se pregunta antes); alta en Search Console y link en su ficha de Google Maps.

@@ -89,7 +89,7 @@ test('sin reseñas no hay sección de reseñas', async ({ page }) => {
 
 test('lo que leen los buscadores', async ({ page, request }) => {
   const respuesta = await page.goto('/');
-  // Hasta el lanzamiento (T25) no se indexa. Al abrirlo, esta prueba cambia junto con INDEXAR.
+  // servidores.ts abre el sitio sin indexar, como está hasta el lanzamiento (T25).
   expect(respuesta?.headers()['x-robots-tag']).toBe('noindex, nofollow');
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `${SITIO}/`);
 

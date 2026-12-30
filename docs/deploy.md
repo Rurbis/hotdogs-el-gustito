@@ -30,6 +30,8 @@ Esto se configura **una sola vez** desde el panel de Cloudflare. No hace falta c
 6. **Save and Deploy.** El primer build tarda unos 2 minutos.
 7. En **Settings → Build → Branch control**, activa **Enable Preview Builds** para que las ramas tengan su propia URL de vista previa.
 
+> La CI de GitHub ([`ci.yml`](../.github/workflows/ci.yml)) corre en cada push, pero **no detiene la publicación**: Cloudflare publica `main` aunque algo falle. Si la CI sale en rojo, corrige y vuelve a subir.
+
 ## Cómo saber que quedó
 
 - El link `https://gustito-web.<tu-subdominio>.workers.dev` abre la página "¡Date un Gustito!".
