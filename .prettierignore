@@ -3,6 +3,10 @@
 **/.astro/
 **/.wrangler/
 **/worker-configuration.d.ts
+e2e/.estado/
+playwright-report/
+test-results/
+.lighthouseci/
 package-lock.json
 
 # Prototipos de diseño y archivos de herramientas: se dejan como están

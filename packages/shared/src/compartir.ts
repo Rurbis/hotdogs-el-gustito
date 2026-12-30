@@ -14,7 +14,7 @@ export const TARJETA = {
 } as const;
 
 /** Con borde crema, como calcomanía: sobre la banda café se perdería el contorno. */
-const DOGO = `<g fill="#fff3dc" stroke="#fff3dc" stroke-width="15" stroke-linejoin="round">
+export const DOGO = `<g fill="#fff3dc" stroke="#fff3dc" stroke-width="15" stroke-linejoin="round">
 <path d="M-50-14C-48-36 48-36 50-14"/>
 <rect x="-66" y="-24" width="132" height="27" rx="13.5"/>
 <rect x="-58" y="-8" width="116" height="36" rx="18"/>

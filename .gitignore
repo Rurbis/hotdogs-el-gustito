@@ -3,6 +3,13 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+
+# Pruebas en el navegador
+e2e/.estado/
+playwright-report/
+test-results/
+.lighthouseci/
+
 .dev.vars
 .env
 .env.*

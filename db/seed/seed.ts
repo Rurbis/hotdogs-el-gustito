@@ -5,9 +5,13 @@
  *   npm run seed -- --remote --force  → la base de Cloudflare. Borra lo que haya: solo para arrancar.
  *   npm run seed -- --peor-caso       → la base local con datos extremos (peor-caso.ts), para probar
  *                                       que nada se rompa. `npm run seed` la deja como estaba.
+ *   npm run seed -- --demo            → la base local con dibujos, aunque estén las fotos reales.
+ *   … --persist-to <carpeta>          → otra base local (la usan las pruebas de e2e/).
+ *
+ * En local crea las tablas si faltan: en un clon nuevo basta con `npm run seed`.
  *
  * Las fotos reales viven fuera del repo, en design/_ref/v2. Si no están (por ejemplo, en un
- * clon del repo público), se suben imágenes de demostración en SVG con el mismo nombre.
+ * clon del repo público), se suben dibujos de demostración con el mismo nombre (demo.ts).
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -15,10 +19,12 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import sharp from 'sharp';
+import { getPlatformProxy } from 'wrangler';
 import { TARJETA, fondoDeTarjeta } from '../../packages/shared/src/compartir.ts';
 import { ANCHO_COMPARTIR, ICON_SIZES, mediaWidths, variantKey } from '../../packages/shared/src/media.ts';
 import { getLocalTime } from '../../packages/shared/src/schedule.ts';
 import { seedData } from './data.ts';
+import { fotoDeDemo, logoDeDemo } from './demo.ts';
 import { peorCaso, sqlPeorCaso } from './peor-caso.ts';
 import { buildSeedSql, seedKey } from './sql.ts';
 
@@ -36,13 +42,19 @@ if (remote && !args.includes('--force')) {
   );
   process.exit(1);
 }
-const target = remote ? '--remote' : '--local';
 const extremo = args.includes('--peor-caso');
 if (extremo && remote) {
   console.error('El peor caso es solo para la base local: nunca va a Cloudflare.');
   process.exit(1);
 }
 const data = extremo ? peorCaso : seedData;
+const soloDemo = args.includes('--demo');
+if (soloDemo && remote) {
+  console.error('Los dibujos de demostración son solo para la base local.');
+  process.exit(1);
+}
+const carpeta = args.includes('--persist-to') ? args[args.indexOf('--persist-to') + 1] : undefined;
+const ESTADO = carpeta ? resolve(carpeta) : join(WEB, '.wrangler/state');
 
 const wranglerBin = join(
   dirname(createRequire(import.meta.url).resolve('wrangler/package.json')),
@@ -54,37 +66,35 @@ const wrangler = (...wranglerArgs: string[]) =>
     stdio: ['ignore', 'ignore', 'inherit'],
   });
 
-const escapeXml = (value: string) => value.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-/** Imagen de demostración con los colores de la marca y el texto de la foto. */
-function demoSvg(label: string, width: number, height: number): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-<rect width="100%" height="100%" fill="#f88f21"/>
-<circle cx="50%" cy="45%" r="${Math.min(width, height) / 4}" fill="#4a1003" opacity=".18"/>
-<text x="50%" y="88%" text-anchor="middle" font-family="sans-serif" font-size="${Math.round(width / 16)}" fill="#4a1003">${escapeXml(label)}</text>
-</svg>`;
+/** Lo único que se usa del R2 local. */
+interface CubetaLocal {
+  put(key: string, bytes: Uint8Array, options: { httpMetadata: { contentType: string } }): Promise<unknown>;
 }
 
 const workDir = mkdtempSync(join(tmpdir(), 'gustito-seed-'));
 const uploads = new Map<string, { path: string; contentType: string; bytes: number }>();
 let demos = 0;
 
+const recortes = new Set(
+  Object.values(data.menuPhotos)
+    .filter((foto) => foto.cutout)
+    .map((foto) => foto.file),
+);
 const files = [
-  { file: data.business.logoFile, label: 'Logo', width: 480, height: 480 },
-  ...data.media.map((m) => ({
-    file: m.file,
-    label: m.caption ?? m.alt,
-    width: m.width,
-    height: m.height,
-  })),
+  { file: data.business.logoFile, width: 480, height: 480 },
+  ...data.media.map(({ file, width, height }) => ({ file, width, height })),
 ];
-for (const { file, label, width, height } of files) {
+for (const [turno, { file, width, height }] of files.entries()) {
   const photo = join(PHOTOS, `${file}.webp`);
-  if (existsSync(photo)) {
+  if (!soloDemo && existsSync(photo)) {
     uploads.set(file, { path: photo, contentType: 'image/webp', bytes: statSync(photo).size });
   } else {
     const path = join(workDir, `${file}.svg`);
-    writeFileSync(path, demoSvg(label, width, height));
+    const medida = { width, height };
+    writeFileSync(
+      path,
+      file === data.business.logoFile ? logoDeDemo(medida) : fotoDeDemo(medida, turno, recortes.has(file)),
+    );
     uploads.set(file, { path, contentType: 'image/svg+xml', bytes: statSync(path).size });
     demos++;
   }
@@ -152,10 +162,18 @@ if (logo) {
   });
 }
 
+// Un dibujo no lleva el crédito del fotógrafo.
+const sinCreditosAjenos = {
+  ...data,
+  media: data.media.map((m) =>
+    uploads.get(m.file)?.contentType === 'image/svg+xml' ? { ...m, credit: null } : m,
+  ),
+};
+
 const sqlPath = join(workDir, 'seed.sql');
 writeFileSync(
   sqlPath,
-  buildSeedSql(data, (file) => {
+  buildSeedSql(sinCreditosAjenos, (file) => {
     const upload = uploads.get(file);
     if (!upload) throw new Error(`Falta el archivo ${file}`);
     return { contentType: upload.contentType, bytes: upload.bytes };
@@ -165,14 +183,31 @@ writeFileSync(
 console.log(
   `Base ${DATABASE} (${remote ? 'Cloudflare' : 'local'}): ${readFileSync(sqlPath, 'utf8').split('\n').length} líneas de SQL…`,
 );
-wrangler('d1', 'execute', DATABASE, target, '--file', sqlPath, '--yes');
+const target = remote ? ['--remote'] : ['--local', '--persist-to', ESTADO];
+if (!remote) wrangler('d1', 'migrations', 'apply', DATABASE, ...target);
+wrangler('d1', 'execute', DATABASE, ...target, '--file', sqlPath, '--yes');
 
 console.log(
   `Fotos a R2 ${BUCKET}: ${uploads.size} (${demos} de demostración) y ${variants.length} tamaños chicos…`,
 );
 const objects = [...[...uploads].map(([file, upload]) => ({ key: seedKey(file), ...upload })), ...variants];
-for (const { key, path, contentType } of objects) {
-  wrangler('r2', 'object', 'put', `${BUCKET}/${key}`, '--file', path, '--content-type', contentType, target);
+if (remote) {
+  for (const { key, path, contentType } of objects) {
+    wrangler(
+      ...['r2', 'object', 'put', `${BUCKET}/${key}`, '--file', path],
+      ...['--content-type', contentType, '--remote'],
+    );
+  }
+} else {
+  // En local se escribe directo en el R2 de Miniflare: abrir Wrangler por cada archivo tarda un segundo.
+  const { env, dispose } = await getPlatformProxy<{ MEDIA: CubetaLocal }>({
+    configPath: join(WEB, 'wrangler.jsonc'),
+    persist: { path: join(ESTADO, 'v3') },
+  });
+  for (const { key, path, contentType } of objects) {
+    await env.MEDIA.put(key, new Uint8Array(readFileSync(path)), { httpMetadata: { contentType } });
+  }
+  await dispose();
 }
 
 console.log('Listo.');

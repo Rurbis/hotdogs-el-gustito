@@ -133,7 +133,8 @@ const sizes = [
     inset: 0;
   }
   .carrusel {
-    --w: clamp(186px, 19vw, 270px);
+    /* también según el alto: en una laptop de pantalla baja las fotos subían hasta tapar los botones */
+    --w: clamp(186px, min(19vw, 27vh), 270px);
   }
   .foto {
     width: var(--w);

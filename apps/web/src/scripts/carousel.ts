@@ -68,7 +68,16 @@ export function iniciarCarrusel(esc: HTMLElement) {
   const MODOS: Record<Modo, () => Control> = {
     tira() {
       // La segunda vuelta de fotos es una copia muda: sin ella la tira dejaría un hueco al dar la vuelta.
-      if (reduce) return { limpiar() {}, pausar() {} };
+      // Con movimiento reducido no corre: se recorre a mano, así que también tiene que poderse con el teclado.
+      if (reduce) {
+        marco.tabIndex = 0;
+        marco.setAttribute('role', 'group');
+        marco.setAttribute('aria-label', 'Recorre las fotos hacia los lados');
+        return {
+          limpiar: () => ['tabindex', 'role', 'aria-label'].forEach((a) => marco.removeAttribute(a)),
+          pausar() {},
+        };
+      }
       const copias = fotos.map((li) => {
         const copia = li.cloneNode(true) as HTMLElement;
         copia.setAttribute('aria-hidden', 'true');
