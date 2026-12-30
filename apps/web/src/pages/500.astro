@@ -1,0 +1,13 @@
+---
+import Tropiezo from '../layouts/Tropiezo.astro';
+---
+
+<Tropiezo titulo="Algo falló de nuestro lado">
+  La página no cargó. Espera un momento y vuelve a intentar.
+  <Fragment slot="botones">
+    <!-- Vacío a propósito: recarga la misma dirección, sin necesitar JavaScript. -->
+    <a class="btn" href="">
+      Volver a intentar
+    </a>
+  </Fragment>
+</Tropiezo>

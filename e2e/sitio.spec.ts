@@ -111,6 +111,29 @@ test('lo que leen los buscadores', async ({ page, request }) => {
   expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>${SITIO}/eventos</loc>`);
 });
 
+test('las cabeceras de seguridad van en páginas y fotos', async ({ page, request }) => {
+  const pagina = await page.goto('/');
+  const logo = await page.locator('link[rel=apple-touch-icon]').getAttribute('href');
+  for (const cabeceras of [pagina?.headers(), (await request.get(logo ?? '')).headers()]) {
+    expect(cabeceras?.['content-security-policy']).toContain("frame-ancestors 'self'");
+    expect(cabeceras?.['x-content-type-options']).toBe('nosniff');
+  }
+});
+
+for (const { ruta, estado, titulo, boton } of [
+  { ruta: '/no-existe', estado: 404, titulo: 'Esta página no existe', boton: 'Ver el menú' },
+  { ruta: '/500', estado: 500, titulo: 'Algo falló de nuestro lado', boton: 'Volver a intentar' },
+]) {
+  test(`la página de error ${estado} es nuestra y ofrece salida`, async ({ page }) => {
+    expect((await page.goto(ruta))?.status()).toBe(estado);
+    await expect(page.getByRole('heading', { level: 1, name: titulo })).toBeVisible();
+    await expect(page.getByRole('link', { name: boton })).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 640 });
+    await sinDesborde(page);
+    await sinFallasDeAccesibilidad(page);
+  });
+}
+
 for (const ruta of ['/', '/eventos']) {
   test(`${ruta} es accesible y nada se sale de la pantalla`, async ({ page }) => {
     await page.goto(ruta);
